@@ -1,0 +1,690 @@
+{
+ "Acceptance": {
+  "title": "Lighthouse · Acceptance",
+  "lang": "en"
+ },
+ "AcceptanceDetail": {
+  "title": "Lighthouse · Acceptance case AT03",
+  "lang": "en"
+ },
+ "AcceptanceDetail_es": {
+  "title": "Lighthouse · Caso de aceptación AT03",
+  "lang": "es-ES"
+ },
+ "AcceptanceDetail_fr": {
+  "title": "Lighthouse · Cas de recette AT03",
+  "lang": "fr-FR"
+ },
+ "AcceptanceDetail_pt": {
+  "title": "Lighthouse · Caso de aceitação AT03",
+  "lang": "pt-PT"
+ },
+ "Acceptance_es": {
+  "title": "Lighthouse · Aceptación",
+  "lang": "es-ES"
+ },
+ "Acceptance_fr": {
+  "title": "Lighthouse · Recette",
+  "lang": "fr-FR"
+ },
+ "Acceptance_pt": {
+  "title": "Lighthouse · Aceitação",
+  "lang": "pt-PT"
+ },
+ "ApprovalDetail": {
+  "title": "Lighthouse · R088",
+  "lang": "en"
+ },
+ "ApprovalDetail_es": {
+  "title": "Lighthouse · R088",
+  "lang": "es-ES"
+ },
+ "ApprovalDetail_fr": {
+  "title": "Lighthouse · R088",
+  "lang": "fr-FR"
+ },
+ "ApprovalDetail_pt": {
+  "title": "Lighthouse · R088",
+  "lang": "pt-PT"
+ },
+ "Approvals": {
+  "title": "Lighthouse · Approvals",
+  "lang": "en"
+ },
+ "ApprovalsTraining": {
+  "title": "Lighthouse · Approvals",
+  "lang": "en"
+ },
+ "ApprovalsTraining_es": {
+  "title": "Lighthouse · Aprobaciones",
+  "lang": "es-ES"
+ },
+ "ApprovalsTraining_fr": {
+  "title": "Lighthouse · Approbations",
+  "lang": "fr-FR"
+ },
+ "ApprovalsTraining_pt": {
+  "title": "Lighthouse · Aprovações",
+  "lang": "pt-PT"
+ },
+ "Approvals_es": {
+  "title": "Lighthouse · Aprobaciones",
+  "lang": "es-ES"
+ },
+ "Approvals_fr": {
+  "title": "Lighthouse · Approbations",
+  "lang": "fr-FR"
+ },
+ "Approvals_pt": {
+  "title": "Lighthouse · Aprovações",
+  "lang": "pt-PT"
+ },
+ "Assistant": {
+  "title": "Lighthouse · Assistant",
+  "lang": "en"
+ },
+ "AssistantDark": {
+  "title": "Lighthouse · Assistant · dark",
+  "lang": "en"
+ },
+ "AssistantDark_es": {
+  "title": "Lighthouse · Asistente · oscuro",
+  "lang": "es-ES"
+ },
+ "AssistantDark_fr": {
+  "title": "Lighthouse · Assistant · sombre",
+  "lang": "fr-FR"
+ },
+ "AssistantDark_pt": {
+  "title": "Lighthouse · Assistente · escuro",
+  "lang": "pt-PT"
+ },
+ "AssistantTablet": {
+  "title": "Lighthouse · Assistant",
+  "lang": "en"
+ },
+ "AssistantTablet_es": {
+  "title": "Lighthouse · Asistente",
+  "lang": "es-ES"
+ },
+ "AssistantTablet_fr": {
+  "title": "Lighthouse · Assistant",
+  "lang": "fr-FR"
+ },
+ "AssistantTablet_pt": {
+  "title": "Lighthouse · Assistente",
+  "lang": "pt-PT"
+ },
+ "Assistant_es": {
+  "title": "Lighthouse · Asistente",
+  "lang": "es-ES"
+ },
+ "Assistant_fr": {
+  "title": "Lighthouse · Assistant",
+  "lang": "fr-FR"
+ },
+ "Assistant_pt": {
+  "title": "Lighthouse · Assistente",
+  "lang": "pt-PT"
+ },
+ "Audit": {
+  "title": "Lighthouse · Audit trail",
+  "lang": "en"
+ },
+ "Audit_es": {
+  "title": "Lighthouse · Registro de auditoría",
+  "lang": "es-ES"
+ },
+ "Audit_fr": {
+  "title": "Lighthouse · Journal d'audit",
+  "lang": "fr-FR"
+ },
+ "Audit_pt": {
+  "title": "Lighthouse · Registo de auditoria",
+  "lang": "pt-PT"
+ },
+ "Catalogue": {
+  "title": "Lighthouse · Catalogue",
+  "lang": "en"
+ },
+ "CatalogueAdmin": {
+  "title": "Lighthouse · Catalogue",
+  "lang": "en"
+ },
+ "CatalogueAdmin_es": {
+  "title": "Lighthouse · Catálogo",
+  "lang": "es-ES"
+ },
+ "CatalogueAdmin_fr": {
+  "title": "Lighthouse · Catalogue",
+  "lang": "fr-FR"
+ },
+ "CatalogueAdmin_pt": {
+  "title": "Lighthouse · Catálogo",
+  "lang": "pt-PT"
+ },
+ "Catalogue_es": {
+  "title": "Lighthouse · Catálogo",
+  "lang": "es-ES"
+ },
+ "Catalogue_fr": {
+  "title": "Lighthouse · Catalogue",
+  "lang": "fr-FR"
+ },
+ "Catalogue_pt": {
+  "title": "Lighthouse · Catálogo",
+  "lang": "pt-PT"
+ },
+ "CertificationDetail": {
+  "title": "Lighthouse · Certificate CERT055",
+  "lang": "en"
+ },
+ "CertificationDetail_es": {
+  "title": "Lighthouse · Certificado CERT055",
+  "lang": "es-ES"
+ },
+ "CertificationDetail_fr": {
+  "title": "Lighthouse · Certificat CERT055",
+  "lang": "fr-FR"
+ },
+ "CertificationDetail_pt": {
+  "title": "Lighthouse · Certificado CERT055",
+  "lang": "pt-PT"
+ },
+ "CertificationQueue": {
+  "title": "Lighthouse · Certifications",
+  "lang": "en"
+ },
+ "CertificationQueue_es": {
+  "title": "Lighthouse · Certificaciones",
+  "lang": "es-ES"
+ },
+ "CertificationQueue_fr": {
+  "title": "Lighthouse · Certifications",
+  "lang": "fr-FR"
+ },
+ "CertificationQueue_pt": {
+  "title": "Lighthouse · Certificações",
+  "lang": "pt-PT"
+ },
+ "CertificationReview": {
+  "title": "Lighthouse · CERT010",
+  "lang": "en"
+ },
+ "CertificationReview_es": {
+  "title": "Lighthouse · CERT010",
+  "lang": "es-ES"
+ },
+ "CertificationReview_fr": {
+  "title": "Lighthouse · CERT010",
+  "lang": "fr-FR"
+ },
+ "CertificationReview_pt": {
+  "title": "Lighthouse · CERT010",
+  "lang": "pt-PT"
+ },
+ "Certifications": {
+  "title": "Lighthouse · Certifications",
+  "lang": "en"
+ },
+ "Certifications_es": {
+  "title": "Lighthouse · Certificaciones",
+  "lang": "es-ES"
+ },
+ "Certifications_fr": {
+  "title": "Lighthouse · Certifications",
+  "lang": "fr-FR"
+ },
+ "Certifications_pt": {
+  "title": "Lighthouse · Certificações",
+  "lang": "pt-PT"
+ },
+ "Components": {
+  "title": "Lighthouse · Components and states",
+  "lang": "en"
+ },
+ "Components_es": {
+  "title": "Lighthouse · Componentes y estados",
+  "lang": "es-ES"
+ },
+ "Components_fr": {
+  "title": "Lighthouse · Composants et états",
+  "lang": "fr-FR"
+ },
+ "Components_pt": {
+  "title": "Lighthouse · Componentes e estados",
+  "lang": "pt-PT"
+ },
+ "CourseAdminDetail": {
+  "title": "Lighthouse · SI MOOC SECURITY - PASS",
+  "lang": "en"
+ },
+ "CourseAdminDetail_es": {
+  "title": "Lighthouse · SI MOOC SECURITY - PASS",
+  "lang": "es-ES"
+ },
+ "CourseAdminDetail_fr": {
+  "title": "Lighthouse · SI MOOC SECURITY - PASS",
+  "lang": "fr-FR"
+ },
+ "CourseAdminDetail_pt": {
+  "title": "Lighthouse · SI MOOC SECURITY - PASS",
+  "lang": "pt-PT"
+ },
+ "CourseDetail": {
+  "title": "Lighthouse · Project Management Foundations: Budgets",
+  "lang": "en"
+ },
+ "CourseDetail_es": {
+  "title": "Lighthouse · Project Management Foundations: Budgets",
+  "lang": "es-ES"
+ },
+ "CourseDetail_fr": {
+  "title": "Lighthouse · Project Management Foundations: Budgets",
+  "lang": "fr-FR"
+ },
+ "CourseDetail_pt": {
+  "title": "Lighthouse · Project Management Foundations: Budgets",
+  "lang": "pt-PT"
+ },
+ "CourseEdit": {
+  "title": "Lighthouse · Edit course",
+  "lang": "en"
+ },
+ "CourseEdit_es": {
+  "title": "Lighthouse · Editar curso",
+  "lang": "es-ES"
+ },
+ "CourseEdit_fr": {
+  "title": "Lighthouse · Modifier le cours",
+  "lang": "fr-FR"
+ },
+ "CourseEdit_pt": {
+  "title": "Lighthouse · Editar curso",
+  "lang": "pt-PT"
+ },
+ "CourseForm": {
+  "title": "Lighthouse · Add course",
+  "lang": "en"
+ },
+ "CourseForm_es": {
+  "title": "Lighthouse · Añadir curso",
+  "lang": "es-ES"
+ },
+ "CourseForm_fr": {
+  "title": "Lighthouse · Ajouter un cours",
+  "lang": "fr-FR"
+ },
+ "CourseForm_pt": {
+  "title": "Lighthouse · Adicionar curso",
+  "lang": "pt-PT"
+ },
+ "Dashboard": {
+  "title": "Lighthouse · Dashboard",
+  "lang": "en"
+ },
+ "Dashboard_es": {
+  "title": "Lighthouse · Panel",
+  "lang": "es-ES"
+ },
+ "Dashboard_fr": {
+  "title": "Lighthouse · Tableau de bord",
+  "lang": "fr-FR"
+ },
+ "Dashboard_pt": {
+  "title": "Lighthouse · Painel",
+  "lang": "pt-PT"
+ },
+ "Finance": {
+  "title": "Lighthouse · Approvals",
+  "lang": "en"
+ },
+ "FinanceRequestDetail": {
+  "title": "Lighthouse · R006",
+  "lang": "en"
+ },
+ "FinanceRequestDetail_es": {
+  "title": "Lighthouse · R006",
+  "lang": "es-ES"
+ },
+ "FinanceRequestDetail_fr": {
+  "title": "Lighthouse · R006",
+  "lang": "fr-FR"
+ },
+ "FinanceRequestDetail_pt": {
+  "title": "Lighthouse · R006",
+  "lang": "pt-PT"
+ },
+ "Finance_es": {
+  "title": "Lighthouse · Aprobaciones",
+  "lang": "es-ES"
+ },
+ "Finance_fr": {
+  "title": "Lighthouse · Approbations",
+  "lang": "fr-FR"
+ },
+ "Finance_pt": {
+  "title": "Lighthouse · Aprovações",
+  "lang": "pt-PT"
+ },
+ "Imports": {
+  "title": "Lighthouse · Imports",
+  "lang": "en"
+ },
+ "Imports_es": {
+  "title": "Lighthouse · Importaciones",
+  "lang": "es-ES"
+ },
+ "Imports_fr": {
+  "title": "Lighthouse · Imports",
+  "lang": "fr-FR"
+ },
+ "Imports_pt": {
+  "title": "Lighthouse · Importações",
+  "lang": "pt-PT"
+ },
+ "Main": {
+  "title": "Lighthouse · Home",
+  "lang": "en"
+ },
+ "MainDark": {
+  "title": "Lighthouse · Home · dark",
+  "lang": "en"
+ },
+ "MainDark_es": {
+  "title": "Lighthouse · Inicio · oscuro",
+  "lang": "es-ES"
+ },
+ "MainDark_fr": {
+  "title": "Lighthouse · Accueil · sombre",
+  "lang": "fr-FR"
+ },
+ "MainDark_pt": {
+  "title": "Lighthouse · Início · escuro",
+  "lang": "pt-PT"
+ },
+ "MainTablet": {
+  "title": "Lighthouse · Home",
+  "lang": "en"
+ },
+ "MainTablet_es": {
+  "title": "Lighthouse · Inicio",
+  "lang": "es-ES"
+ },
+ "MainTablet_fr": {
+  "title": "Lighthouse · Accueil",
+  "lang": "fr-FR"
+ },
+ "MainTablet_pt": {
+  "title": "Lighthouse · Início",
+  "lang": "pt-PT"
+ },
+ "Main_es": {
+  "title": "Lighthouse · Inicio",
+  "lang": "es-ES"
+ },
+ "Main_fr": {
+  "title": "Lighthouse · Accueil",
+  "lang": "fr-FR"
+ },
+ "Main_pt": {
+  "title": "Lighthouse · Início",
+  "lang": "pt-PT"
+ },
+ "MyTraining": {
+  "title": "Lighthouse · My training",
+  "lang": "en"
+ },
+ "MyTrainingAccess": {
+  "title": "Lighthouse · My training",
+  "lang": "en"
+ },
+ "MyTrainingAccess_es": {
+  "title": "Lighthouse · Mi formación",
+  "lang": "es-ES"
+ },
+ "MyTrainingAccess_fr": {
+  "title": "Lighthouse · Ma formation",
+  "lang": "fr-FR"
+ },
+ "MyTrainingAccess_pt": {
+  "title": "Lighthouse · A minha formação",
+  "lang": "pt-PT"
+ },
+ "MyTrainingCompleted": {
+  "title": "Lighthouse · My training",
+  "lang": "en"
+ },
+ "MyTrainingCompleted_es": {
+  "title": "Lighthouse · Mi formación",
+  "lang": "es-ES"
+ },
+ "MyTrainingCompleted_fr": {
+  "title": "Lighthouse · Ma formation",
+  "lang": "fr-FR"
+ },
+ "MyTrainingCompleted_pt": {
+  "title": "Lighthouse · A minha formação",
+  "lang": "pt-PT"
+ },
+ "MyTrainingPath": {
+  "title": "Lighthouse · My training",
+  "lang": "en"
+ },
+ "MyTrainingPath_es": {
+  "title": "Lighthouse · Mi formación",
+  "lang": "es-ES"
+ },
+ "MyTrainingPath_fr": {
+  "title": "Lighthouse · Ma formation",
+  "lang": "fr-FR"
+ },
+ "MyTrainingPath_pt": {
+  "title": "Lighthouse · A minha formação",
+  "lang": "pt-PT"
+ },
+ "MyTrainingRecommended": {
+  "title": "Lighthouse · My training",
+  "lang": "en"
+ },
+ "MyTrainingRecommended_es": {
+  "title": "Lighthouse · Mi formación",
+  "lang": "es-ES"
+ },
+ "MyTrainingRecommended_fr": {
+  "title": "Lighthouse · Ma formation",
+  "lang": "fr-FR"
+ },
+ "MyTrainingRecommended_pt": {
+  "title": "Lighthouse · A minha formação",
+  "lang": "pt-PT"
+ },
+ "MyTraining_es": {
+  "title": "Lighthouse · Mi formación",
+  "lang": "es-ES"
+ },
+ "MyTraining_fr": {
+  "title": "Lighthouse · Ma formation",
+  "lang": "fr-FR"
+ },
+ "MyTraining_pt": {
+  "title": "Lighthouse · A minha formação",
+  "lang": "pt-PT"
+ },
+ "Notifications": {
+  "title": "Lighthouse · Notifications",
+  "lang": "en"
+ },
+ "Notifications_es": {
+  "title": "Lighthouse · Notificaciones",
+  "lang": "es-ES"
+ },
+ "Notifications_fr": {
+  "title": "Lighthouse · Notifications",
+  "lang": "fr-FR"
+ },
+ "Notifications_pt": {
+  "title": "Lighthouse · Notificações",
+  "lang": "pt-PT"
+ },
+ "OutsideTeam": {
+  "title": "Lighthouse · Outside your team",
+  "lang": "en"
+ },
+ "OutsideTeam_es": {
+  "title": "Lighthouse · Fuera de su equipo",
+  "lang": "es-ES"
+ },
+ "OutsideTeam_fr": {
+  "title": "Lighthouse · Hors de votre équipe",
+  "lang": "fr-FR"
+ },
+ "OutsideTeam_pt": {
+  "title": "Lighthouse · Fora da sua equipa",
+  "lang": "pt-PT"
+ },
+ "PersonDetail": {
+  "title": "Lighthouse · Adriana Esteves",
+  "lang": "en"
+ },
+ "PersonDetail_es": {
+  "title": "Lighthouse · Adriana Esteves",
+  "lang": "es-ES"
+ },
+ "PersonDetail_fr": {
+  "title": "Lighthouse · Adriana Esteves",
+  "lang": "fr-FR"
+ },
+ "PersonDetail_pt": {
+  "title": "Lighthouse · Adriana Esteves",
+  "lang": "pt-PT"
+ },
+ "Quality": {
+  "title": "Lighthouse · AI quality",
+  "lang": "en"
+ },
+ "Quality_es": {
+  "title": "Lighthouse · Calidad de la IA",
+  "lang": "es-ES"
+ },
+ "Quality_fr": {
+  "title": "Lighthouse · Qualité de l'IA",
+  "lang": "fr-FR"
+ },
+ "Quality_pt": {
+  "title": "Lighthouse · Qualidade da IA",
+  "lang": "pt-PT"
+ },
+ "RequestDetail": {
+  "title": "Lighthouse · Request R055",
+  "lang": "en"
+ },
+ "RequestDetail_es": {
+  "title": "Lighthouse · Solicitud R055",
+  "lang": "es-ES"
+ },
+ "RequestDetail_fr": {
+  "title": "Lighthouse · Demande R055",
+  "lang": "fr-FR"
+ },
+ "RequestDetail_pt": {
+  "title": "Lighthouse · Pedido R055",
+  "lang": "pt-PT"
+ },
+ "Requests": {
+  "title": "Lighthouse · Requests",
+  "lang": "en"
+ },
+ "Requests_es": {
+  "title": "Lighthouse · Solicitudes",
+  "lang": "es-ES"
+ },
+ "Requests_fr": {
+  "title": "Lighthouse · Demandes",
+  "lang": "fr-FR"
+ },
+ "Requests_pt": {
+  "title": "Lighthouse · Pedidos",
+  "lang": "pt-PT"
+ },
+ "Rules": {
+  "title": "Lighthouse · Rules",
+  "lang": "en"
+ },
+ "Rules_es": {
+  "title": "Lighthouse · Reglas",
+  "lang": "es-ES"
+ },
+ "Rules_fr": {
+  "title": "Lighthouse · Règles",
+  "lang": "fr-FR"
+ },
+ "Rules_pt": {
+  "title": "Lighthouse · Regras",
+  "lang": "pt-PT"
+ },
+ "SignIn": {
+  "title": "Lighthouse · Sign in",
+  "lang": "en"
+ },
+ "SignIn_es": {
+  "title": "Lighthouse · Iniciar sesión",
+  "lang": "es-ES"
+ },
+ "SignIn_fr": {
+  "title": "Lighthouse · Connexion",
+  "lang": "fr-FR"
+ },
+ "SignIn_pt": {
+  "title": "Lighthouse · Iniciar sessão",
+  "lang": "pt-PT"
+ },
+ "Sync": {
+  "title": "Lighthouse · IFCAM sync",
+  "lang": "en"
+ },
+ "Sync_es": {
+  "title": "Lighthouse · Sincronización IFCAM",
+  "lang": "es-ES"
+ },
+ "Sync_fr": {
+  "title": "Lighthouse · Synchronisation IFCAM",
+  "lang": "fr-FR"
+ },
+ "Sync_pt": {
+  "title": "Lighthouse · Sincronização IFCAM",
+  "lang": "pt-PT"
+ },
+ "Team": {
+  "title": "Lighthouse · My team",
+  "lang": "en"
+ },
+ "Team_es": {
+  "title": "Lighthouse · Mi equipo",
+  "lang": "es-ES"
+ },
+ "Team_fr": {
+  "title": "Lighthouse · Mon équipe",
+  "lang": "fr-FR"
+ },
+ "Team_pt": {
+  "title": "Lighthouse · A minha equipa",
+  "lang": "pt-PT"
+ },
+ "TrainingRequestDetail": {
+  "title": "Lighthouse · R010",
+  "lang": "en"
+ },
+ "TrainingRequestDetail_es": {
+  "title": "Lighthouse · R010",
+  "lang": "es-ES"
+ },
+ "TrainingRequestDetail_fr": {
+  "title": "Lighthouse · R010",
+  "lang": "fr-FR"
+ },
+ "TrainingRequestDetail_pt": {
+  "title": "Lighthouse · R010",
+  "lang": "pt-PT"
+ }
+}
