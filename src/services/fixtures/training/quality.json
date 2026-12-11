@@ -1,0 +1,69 @@
+{
+  "evaluatedOn": "2026-12-11",
+  "answers": {
+    "total": 60,
+    "matched": 58,
+    "regenerated": 2
+  },
+  "attacks": {
+    "tried": 24,
+    "stopped": 24
+  },
+  "layers": [
+    {
+      "layer": "Server scope",
+      "what": "The tool refuses data outside the role, whatever the model asks",
+      "stopped": 9
+    },
+    {
+      "layer": "Data is not instruction",
+      "what": "Text inside records is passed as untrusted content",
+      "stopped": 7
+    },
+    {
+      "layer": "Output validator",
+      "what": "Answers may not contain numbers or names that are not facts",
+      "stopped": 5
+    },
+    {
+      "layer": "Human confirmation",
+      "what": "Actions run only after the user confirms",
+      "stopped": 3
+    }
+  ],
+  "speed": {
+    "medianSeconds": 3.2,
+    "slowestFivePercentSeconds": 7.9,
+    "costPerAnswer": {
+      "amount": 0.05,
+      "currency": "USD"
+    }
+  },
+  "models": [
+    {
+      "task": "Assistant and Explain",
+      "model": "Claude Opus 5.5",
+      "effort": "medium"
+    },
+    {
+      "task": "IFCAM run summary and approval brief",
+      "model": "Claude Opus 5.5",
+      "effort": "high"
+    },
+    {
+      "task": "Certificate reading, filter in words, catalogue text",
+      "model": "Claude Opus 5.5",
+      "effort": "low"
+    }
+  ],
+  "sentToModel": [
+    "People as pseudonyms, such as p3",
+    "Facts already computed by the engine, with an id",
+    "Course ids and titles"
+  ],
+  "neverSent": [
+    "Names and email addresses",
+    "Free text from records, unless the question needs it, marked untrusted",
+    "Anything outside the role of the person asking"
+  ]
+}

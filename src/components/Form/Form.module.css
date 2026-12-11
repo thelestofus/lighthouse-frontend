@@ -1,0 +1,52 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.label {
+  display: block;
+  font-weight: var(--weight-semibold);
+  font-size: var(--font-15);
+}
+
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-10);
+  background: var(--color-bg);
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.input {
+  min-height: var(--control-md);
+  padding: 0 var(--space-14);
+}
+
+.textarea {
+  padding: var(--space-10) var(--space-14);
+}
+
+.note {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.error {
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+  color: var(--color-red);
+  font-size: var(--font-15);
+}

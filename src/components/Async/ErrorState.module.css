@@ -1,0 +1,18 @@
+.error {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.title {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  font-weight: var(--weight-semibold);
+}
+
+.text {
+  color: var(--color-muted);
+}

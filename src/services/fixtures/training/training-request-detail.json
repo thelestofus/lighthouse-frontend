@@ -1,0 +1,39 @@
+{
+  "referenceDate": "2026-12-10",
+  "reviewer": "Pedro Almeida Luar",
+  "records": {
+    "R010": {
+      "justification": "Synthetic professional development request",
+      "manager": null,
+      "costCentre": null,
+      "decisions": [
+        {
+          "role": "Manager",
+          "outcome": "Approved",
+          "date": "2026-11-21"
+        }
+      ],
+      "brief": {
+        "completedOn": "2021-08-03",
+        "assignment": {
+          "id": "A0010",
+          "type": "Mandatory",
+          "assignedOn": "2026-11-20",
+          "targetDate": "2026-12-01",
+          "row": 11
+        }
+      },
+      "completion": {
+        "code": "FOR-3161",
+        "spentHours": 0.6666666666666666,
+        "session": "Conformité_KLx_avril 21",
+        "registeredOn": "2021-04-20",
+        "scanCode": "FOR-3161-S",
+        "scanCompletedOn": "2025-12-29",
+        "scanRow": 3082,
+        "sourceFile": "20261118_Extract_IFCAM - Copia.csv",
+        "sourceRow": 2947
+      }
+    }
+  }
+}

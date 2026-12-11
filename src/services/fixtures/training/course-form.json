@@ -1,0 +1,25 @@
+{
+  "referenceDate": "2026-12-10",
+  "reviewer": "Pedro Almeida Luar",
+  "newCourse": {
+    "title": "",
+    "provider": "",
+    "providerContentId": "",
+    "category": "",
+    "durationHours": "",
+    "durationMinutes": "",
+    "cost": "0",
+    "url": "",
+    "active": true,
+    "description": "",
+    "descriptionOrigin": ""
+  },
+  "edit": {
+    "C00006": {
+      "url": "https://learning.example.invalid/ifcam/FOR-8020",
+      "description": "IFCAM online course (MOOC) on security, Pass level, of about 1 h 08 min. It fulfils PIFOR code GRGDP1, which all 9 training groups must complete.",
+      "descriptionOrigin": "generated"
+    }
+  },
+  "pifor": { "code": "GRGDP1", "groupCount": 9, "obligations": 1244 }
+}

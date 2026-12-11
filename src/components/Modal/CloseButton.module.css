@@ -1,0 +1,17 @@
+.close {
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-10);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.close:hover {
+  background: var(--color-hover);
+}

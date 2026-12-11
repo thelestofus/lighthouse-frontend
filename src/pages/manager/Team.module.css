@@ -1,0 +1,81 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-md);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-15);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.chipOn {
+  border: 2px solid var(--color-ink);
+  background: var(--color-selected);
+}
+
+.chipCount {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.bulk {
+  position: sticky;
+  z-index: var(--z-sticky);
+  bottom: var(--space-16);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-10);
+  padding: var(--space-10) var(--space-10) var(--space-10) var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-14);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-raised);
+}
+
+.bulkCount {
+  flex: 1 1 auto;
+  font-weight: var(--weight-semibold);
+}
+
+.elsewhere {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.elsewhereLink {
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: var(--size-3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.hoursLine {
+  white-space: nowrap;
+}
+
+.weekAction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}

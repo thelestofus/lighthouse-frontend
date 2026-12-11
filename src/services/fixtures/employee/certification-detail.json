@@ -1,0 +1,37 @@
+{
+  "referenceDate": "2026-12-10",
+  "owner": "Adriana Esteves",
+  "certificate": {
+    "id": "CERT055",
+    "name": "Synthetic Professional Certificate",
+    "issuer": "Example Institute",
+    "obtainedOn": "2026-01-10",
+    "expiresOn": "2026-12-01",
+    "daysSinceExpiry": 9,
+    "state": "Pending",
+    "validationLabel": "Pending validation",
+    "evidenceRef": "evidence://synthetic/CERT055",
+    "roleRelevant": true,
+    "costEur": 0
+  },
+  "evidenceNote": "Evidence reference from the certificate record",
+  "warningWindowDays": 60,
+  "warningWindowStartsOn": "2026-10-02",
+  "renews": null,
+  "renewedBy": null,
+  "renewalFileName": "certificate-renewal.pdf",
+  "history": [
+    {
+      "date": null,
+      "actor": "Training",
+      "what": "Waiting for Training to validate it",
+      "state": "Pending"
+    },
+    {
+      "date": null,
+      "actor": "Adriana Esteves",
+      "what": "Certificate registered",
+      "state": "Added"
+    }
+  ]
+}

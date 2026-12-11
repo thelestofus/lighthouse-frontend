@@ -1,0 +1,82 @@
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  padding: var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.briefHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.briefTitle {
+  margin: 0;
+  font-size: var(--font-18);
+  font-weight: var(--weight-semibold);
+}
+
+.briefLabel {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.alternatives {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-20);
+}
+
+.briefNote {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.quote {
+  margin: 0;
+  padding: var(--space-14) var(--space-18);
+  border-left: var(--size-3) solid var(--color-border-strong);
+  border-radius: 0 var(--radius-12) var(--radius-12) 0;
+  background: var(--color-surface-subtle);
+}
+
+.small {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.missing {
+  color: var(--color-muted);
+}
+
+.decided {
+  color: var(--color-muted);
+}
+
+.lead {
+  margin: 0;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.reasonsLabel {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.reasonChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}

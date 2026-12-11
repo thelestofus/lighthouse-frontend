@@ -1,0 +1,270 @@
+{
+  "referenceDate": "2026-12-10",
+  "inbox": {
+    "waitingForFinance": 0,
+    "paidWithTraining": 10,
+    "paidWithManagers": 10
+  },
+  "rows": [
+    {
+      "id": "R002",
+      "person": "Pedro Almeida Luar",
+      "businessUnit": "Corporate Services",
+      "course": "Règlement général de protection des données (RGPD)",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R006",
+      "person": "Hugo Almeida",
+      "businessUnit": "Corporate Services",
+      "course": "SI MOOC SECURITY - PASS",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R012",
+      "person": "Salvador Barros",
+      "businessUnit": "AZQORE",
+      "course": "L'Ethique & Vous – Ethics & You",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R016",
+      "person": "Teresa Barros",
+      "businessUnit": "One Shot",
+      "course": "L'IA Générative & le groupe Crédit Agricole",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R022",
+      "person": "Daniela Barros",
+      "businessUnit": "One Shot",
+      "course": "Connaissance du Groupe Crédit Agricole",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R026",
+      "person": "Diana Cardoso",
+      "businessUnit": "CACEIS",
+      "course": "Organisation du système bancaire",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R032",
+      "person": "Sofia Dias",
+      "businessUnit": "CACIB",
+      "course": "La neutralité carbone pour tous",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R036",
+      "person": "Rodrigo Dias",
+      "businessUnit": "CALF",
+      "course": "Acheter Responsable",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R042",
+      "person": "Duarte Esteves",
+      "businessUnit": "CACEIS",
+      "course": "Fondements coopératifs et mutualistes",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R046",
+      "person": "Clara Esteves",
+      "businessUnit": "CACEIS",
+      "course": "Monitor near-critical paths",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R052",
+      "person": "Patricia Esteves",
+      "businessUnit": "CACEIS",
+      "course": "Copilot Agents: Build Your Own AI Assistant in Copilot and Teams (No Code Required)",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R056",
+      "person": "Ricardo Esteves",
+      "businessUnit": "CACEIS",
+      "course": "Role Play: Selecting your AI entry point",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R062",
+      "person": "Eva Faria",
+      "businessUnit": "CAPF&M",
+      "course": "Generative AI Skills for Creative Content: Opportunities, Issues, and Ethics",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R066",
+      "person": "Sofia Gomes",
+      "businessUnit": "One Shot",
+      "course": "Donner et recevoir du feedback",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R072",
+      "person": "Santiago Gomes",
+      "businessUnit": "CALF",
+      "course": "Project Management Foundations: Schedules",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R076",
+      "person": "Adriana Gomes",
+      "businessUnit": "LCL",
+      "course": "Amplify Your Communication Skills with Generative AI",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R082",
+      "person": "Luisa Henriques",
+      "businessUnit": "CACEIS",
+      "course": "Ethics in the Age of Generative AI",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R086",
+      "person": "Manuel Henriques",
+      "businessUnit": "LCL",
+      "course": "Software Development Life Cycle (SDLC)",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R092",
+      "person": "Andre Henriques",
+      "businessUnit": "LCL",
+      "course": "Top Ten AI Prompts",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    },
+    {
+      "id": "R096",
+      "person": "Leonor Iglesias",
+      "businessUnit": "LCL",
+      "course": "Creative uses for milestones",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "reachedFinance": "2026-11-22",
+      "decided": "2026-11-23",
+      "decision": "Approved"
+    }
+  ]
+}

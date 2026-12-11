@@ -1,0 +1,650 @@
+{
+  "referenceDate": "2026-12-10",
+  "interval": {
+    "from": "2026-01-01",
+    "to": "2026-12-10"
+  },
+  "coverage": {
+    "ifcamExtract": "2026-11-18",
+    "linkedin": {
+      "from": "2026-09-30",
+      "to": "2026-10-31"
+    },
+    "pluralsight": "2026-10"
+  },
+  "filterExample": "CACIB people this year",
+  "scopes": {
+    "all": {
+      "headline": {
+        "rate": 4.18,
+        "people": 52,
+        "population": 1244,
+        "hoursToClear": 5299,
+        "nonCompliant": 1192,
+        "atRisk": 20,
+        "compliant": 32,
+        "unresolved": 2,
+        "obligations": {
+          "rate": 9.77,
+          "count": 856,
+          "total": 8760,
+          "courseRate": {
+            "from": 5.28,
+            "to": 50
+          }
+        }
+      },
+      "status": {
+        "completed": 952,
+        "notCompleted": 346,
+        "inProgress": 111,
+        "notStarted": 320,
+        "missingHours": 887
+      },
+      "kpis": [
+        {
+          "key": "req",
+          "title": "Training requests",
+          "unit": "count",
+          "value": 100,
+          "how": "Requests created in the interval.",
+          "rows": [
+            {
+              "label": "Approved",
+              "value": 40,
+              "digits": 0
+            },
+            {
+              "label": "Pending",
+              "value": 40,
+              "digits": 0
+            },
+            {
+              "label": "Rejected",
+              "value": 20,
+              "digits": 0
+            }
+          ],
+          "source": "Training_Requests.csv, 100 rows",
+          "narrative": "All 100 requests were created on 20/11/2026, so the interval does not change this number."
+        },
+        {
+          "key": "impl",
+          "title": "Implemented trainings",
+          "unit": "count",
+          "value": 20,
+          "how": "Approved requests whose linked activity shows progress, completion or hours.",
+          "rows": [
+            {
+              "label": "Approved requests",
+              "value": 40,
+              "digits": 0
+            },
+            {
+              "label": "With linked activity",
+              "value": 20,
+              "digits": 0
+            }
+          ],
+          "source": "Supplementary_Learning_Activity.csv, RequestID",
+          "narrative": "Only activity that names the request counts. A course record without that link does not."
+        },
+        {
+          "key": "rate",
+          "title": "Implementation rate",
+          "unit": "percent",
+          "value": 50,
+          "how": "Implemented / approved requests created in the interval × 100.",
+          "rows": [
+            {
+              "label": "Numerator",
+              "value": 20,
+              "digits": 0
+            },
+            {
+              "label": "Denominator",
+              "value": 40,
+              "digits": 0
+            }
+          ],
+          "source": "Training_Requests.csv and Supplementary_Learning_Activity.csv",
+          "narrative": "Half of the approved requests already show activity."
+        },
+        {
+          "key": "hours",
+          "title": "Total training hours",
+          "unit": "hours",
+          "value": 677.2125,
+          "how": "Sum of observed hours of active people, activity dated in the interval. Estimated durations are never added.",
+          "rows": [
+            {
+              "label": "IFCAM",
+              "value": 431.1,
+              "digits": 4
+            },
+            {
+              "label": "LinkedIn",
+              "value": 204.6858,
+              "digits": 4
+            },
+            {
+              "label": "Pluralsight",
+              "value": 41.4267,
+              "digits": 4
+            },
+            {
+              "label": "Records with missing hours",
+              "value": 887,
+              "digits": 0
+            }
+          ],
+          "source": "IFCAM extract, LinkedIn and Pluralsight files",
+          "narrative": "LinkedIn and Pluralsight cover October 2026 only, so most hours come from IFCAM. 887 records have no hours and are not counted as zero."
+        },
+        {
+          "key": "avg",
+          "title": "Average training hours",
+          "unit": "hours",
+          "value": 0.5435,
+          "how": "Total observed hours / active people, including people with no activity.",
+          "rows": [
+            {
+              "label": "Total hours",
+              "value": 677.2125,
+              "digits": 4
+            },
+            {
+              "label": "Active people",
+              "value": 1246,
+              "digits": 0
+            }
+          ],
+          "source": "HR file and provider files",
+          "narrative": "People with no activity stay in the denominator, as the rule requires."
+        },
+        {
+          "key": "dist",
+          "title": "Distinct courses",
+          "unit": "count",
+          "value": 372,
+          "how": "Courses with at least one dated record in the interval, each counted once.",
+          "rows": [
+            {
+              "label": "Activity records",
+              "value": 1729,
+              "digits": 0
+            }
+          ],
+          "source": "Provider files mapped to Training_Catalogue.csv",
+          "narrative": "A course taken by many people counts once here."
+        },
+        {
+          "key": "part",
+          "title": "Individual participations",
+          "unit": "count",
+          "value": 1416,
+          "how": "Distinct pairs of person and course in the interval.",
+          "rows": [
+            {
+              "label": "Activity records",
+              "value": 1729,
+              "digits": 0
+            },
+            {
+              "label": "Distinct courses",
+              "value": 372,
+              "digits": 0
+            }
+          ],
+          "source": "Provider files",
+          "narrative": "Repeated attempts by the same person on the same course count once."
+        },
+        {
+          "key": "status",
+          "title": "Training status",
+          "unit": "records",
+          "value": 1729,
+          "how": "Activity records in the interval, each in one status.",
+          "rows": [
+            {
+              "label": "Completed",
+              "value": 952,
+              "digits": 0
+            },
+            {
+              "label": "Not Completed",
+              "value": 346,
+              "digits": 0
+            },
+            {
+              "label": "In Progress",
+              "value": 111,
+              "digits": 0
+            },
+            {
+              "label": "Not Started",
+              "value": 320,
+              "digits": 0
+            }
+          ],
+          "source": "Provider files",
+          "narrative": "Assignment and obligation statuses are shown elsewhere and never mixed with these."
+        },
+        {
+          "key": "comp",
+          "title": "Compliance rate, employees",
+          "unit": "percent",
+          "value": 4.18,
+          "how": "(Compliant + At Risk) / employees whose status can be determined × 100. At Risk counts as compliant.",
+          "rows": [
+            {
+              "label": "Compliant",
+              "value": 32,
+              "digits": 0
+            },
+            {
+              "label": "At Risk",
+              "value": 20,
+              "digits": 0
+            },
+            {
+              "label": "Non-Compliant",
+              "value": 1192,
+              "digits": 0
+            },
+            {
+              "label": "Unresolved, not counted",
+              "value": 2,
+              "digits": 0
+            }
+          ],
+          "source": "Obligations on 10/12/2026",
+          "narrative": "Almost everyone has at least one overdue course. The median gap is about 4 hours of short courses."
+        }
+      ]
+    },
+    "cacib": {
+      "headline": {
+        "rate": 7.1,
+        "people": 13,
+        "population": 183,
+        "hoursToClear": 583,
+        "nonCompliant": 170,
+        "atRisk": 8,
+        "compliant": 5,
+        "unresolved": 0,
+        "obligations": {
+          "rate": 18.65,
+          "count": 177,
+          "total": 949,
+          "courseRate": null
+        }
+      },
+      "status": {
+        "completed": 168,
+        "notCompleted": 28,
+        "inProgress": 16,
+        "notStarted": 39,
+        "missingHours": 89
+      },
+      "kpis": [
+        {
+          "key": "req",
+          "title": "Training requests",
+          "unit": "count",
+          "value": 9,
+          "how": "Requests created in the interval by CACIB people.",
+          "rows": [
+            {
+              "label": "Approved",
+              "value": 5,
+              "digits": 0
+            },
+            {
+              "label": "Pending",
+              "value": 2,
+              "digits": 0
+            },
+            {
+              "label": "Rejected",
+              "value": 2,
+              "digits": 0
+            }
+          ],
+          "source": "Training_Requests.csv, 9 rows",
+          "narrative": "All requests were created on 20/11/2026."
+        },
+        {
+          "key": "impl",
+          "title": "Implemented trainings",
+          "unit": "count",
+          "value": 1,
+          "how": "Approved requests whose linked activity shows progress, completion or hours.",
+          "rows": [
+            {
+              "label": "Approved requests",
+              "value": 5,
+              "digits": 0
+            },
+            {
+              "label": "With linked activity",
+              "value": 1,
+              "digits": 0
+            }
+          ],
+          "source": "Supplementary_Learning_Activity.csv, RequestID",
+          "narrative": "One of the five approved requests shows activity."
+        },
+        {
+          "key": "rate",
+          "title": "Implementation rate",
+          "unit": "percent",
+          "value": 20,
+          "how": "Implemented / approved requests created in the interval × 100.",
+          "rows": [
+            {
+              "label": "Numerator",
+              "value": 1,
+              "digits": 0
+            },
+            {
+              "label": "Denominator",
+              "value": 5,
+              "digits": 0
+            }
+          ],
+          "source": "Training_Requests.csv and Supplementary_Learning_Activity.csv",
+          "narrative": "Small numbers: one more implemented request moves this by 20 points."
+        },
+        {
+          "key": "hours",
+          "title": "Total training hours",
+          "unit": "hours",
+          "value": 153.71,
+          "how": "Sum of observed hours of active CACIB people in the interval.",
+          "rows": [
+            {
+              "label": "Records with missing hours",
+              "value": 89,
+              "digits": 0
+            }
+          ],
+          "source": "IFCAM extract, LinkedIn and Pluralsight files",
+          "narrative": "89 records have no hours and are not counted as zero."
+        },
+        {
+          "key": "avg",
+          "title": "Average training hours",
+          "unit": "hours",
+          "value": 0.8399,
+          "how": "Total observed hours / active CACIB people, including people with no activity.",
+          "rows": [
+            {
+              "label": "Total hours",
+              "value": 153.71,
+              "digits": 4
+            },
+            {
+              "label": "Active people",
+              "value": 183,
+              "digits": 0
+            }
+          ],
+          "source": "HR file and provider files",
+          "narrative": "Higher than the company average of 0.5435 h."
+        },
+        {
+          "key": "dist",
+          "title": "Distinct courses",
+          "unit": "count",
+          "value": 105,
+          "how": "Courses with at least one dated record in the interval, each counted once.",
+          "rows": [
+            {
+              "label": "Activity records",
+              "value": 251,
+              "digits": 0
+            }
+          ],
+          "source": "Provider files",
+          "narrative": "A course taken by many people counts once here."
+        },
+        {
+          "key": "part",
+          "title": "Individual participations",
+          "unit": "count",
+          "value": 226,
+          "how": "Distinct pairs of person and course in the interval.",
+          "rows": [
+            {
+              "label": "Activity records",
+              "value": 251,
+              "digits": 0
+            }
+          ],
+          "source": "Provider files",
+          "narrative": "Repeated attempts count once."
+        },
+        {
+          "key": "status",
+          "title": "Training status",
+          "unit": "records",
+          "value": 251,
+          "how": "Activity records in the interval, each in one status.",
+          "rows": [
+            {
+              "label": "Completed",
+              "value": 168,
+              "digits": 0
+            },
+            {
+              "label": "Not Completed",
+              "value": 28,
+              "digits": 0
+            },
+            {
+              "label": "In Progress",
+              "value": 16,
+              "digits": 0
+            },
+            {
+              "label": "Not Started",
+              "value": 39,
+              "digits": 0
+            }
+          ],
+          "source": "Provider files",
+          "narrative": "Obligation statuses are shown elsewhere."
+        },
+        {
+          "key": "comp",
+          "title": "Compliance rate, employees",
+          "unit": "percent",
+          "value": 7.1,
+          "how": "(Compliant + At Risk) / CACIB employees whose status can be determined × 100.",
+          "rows": [
+            {
+              "label": "Compliant",
+              "value": 5,
+              "digits": 0
+            },
+            {
+              "label": "At Risk",
+              "value": 8,
+              "digits": 0
+            },
+            {
+              "label": "Non-Compliant",
+              "value": 170,
+              "digits": 0
+            }
+          ],
+          "source": "Obligations on 10/12/2026",
+          "narrative": "CACIB needs the fewest hours per Non-Compliant person of all units."
+        }
+      ]
+    }
+  },
+  "businessUnits": [
+    {
+      "id": "b0",
+      "name": "CACIB",
+      "activePeople": 183,
+      "compliantRate": 7.1,
+      "compliant": 13,
+      "determinable": 183,
+      "hoursToClear": 583.4167,
+      "hoursPerNonCompliant": 3.43
+    },
+    {
+      "id": "b1",
+      "name": "Doxallia",
+      "activePeople": 4,
+      "compliantRate": 0,
+      "compliant": 0,
+      "determinable": 4,
+      "hoursToClear": 16.2,
+      "hoursPerNonCompliant": 4.05
+    },
+    {
+      "id": "b2",
+      "name": "CAIWM",
+      "activePeople": 30,
+      "compliantRate": 0,
+      "compliant": 0,
+      "determinable": 30,
+      "hoursToClear": 125.3667,
+      "hoursPerNonCompliant": 4.18
+    },
+    {
+      "id": "b3",
+      "name": "AZQORE",
+      "activePeople": 375,
+      "compliantRate": 2.13,
+      "compliant": 8,
+      "determinable": 375,
+      "hoursToClear": 1614.7667,
+      "hoursPerNonCompliant": 4.4
+    },
+    {
+      "id": "b4",
+      "name": "CAA",
+      "activePeople": 78,
+      "compliantRate": 10.26,
+      "compliant": 8,
+      "determinable": 78,
+      "hoursToClear": 307.7667,
+      "hoursPerNonCompliant": 4.4
+    },
+    {
+      "id": "b5",
+      "name": "Expertise Development",
+      "activePeople": 16,
+      "compliantRate": 6.25,
+      "compliant": 1,
+      "determinable": 16,
+      "hoursToClear": 67.2333,
+      "hoursPerNonCompliant": 4.48
+    },
+    {
+      "id": "b6",
+      "name": "CAPS",
+      "activePeople": 123,
+      "compliantRate": 4.07,
+      "compliant": 5,
+      "determinable": 123,
+      "hoursToClear": 534.6333,
+      "hoursPerNonCompliant": 4.53
+    },
+    {
+      "id": "b7",
+      "name": "LCL",
+      "activePeople": 75,
+      "compliantRate": 5.33,
+      "compliant": 4,
+      "determinable": 75,
+      "hoursToClear": 321.2833,
+      "hoursPerNonCompliant": 4.53
+    },
+    {
+      "id": "b8",
+      "name": "CAGIP",
+      "activePeople": 47,
+      "compliantRate": 0,
+      "compliant": 0,
+      "determinable": 47,
+      "hoursToClear": 212.9667,
+      "hoursPerNonCompliant": 4.53
+    },
+    {
+      "id": "b9",
+      "name": "CALF",
+      "activePeople": 107,
+      "compliantRate": 4.67,
+      "compliant": 5,
+      "determinable": 107,
+      "hoursToClear": 478.0167,
+      "hoursPerNonCompliant": 4.69
+    },
+    {
+      "id": "b10",
+      "name": "One Shot",
+      "activePeople": 30,
+      "compliantRate": 3.33,
+      "compliant": 1,
+      "determinable": 30,
+      "hoursToClear": 136.65,
+      "hoursPerNonCompliant": 4.71
+    },
+    {
+      "id": "b11",
+      "name": "Business Development",
+      "activePeople": 11,
+      "compliantRate": 0,
+      "compliant": 0,
+      "determinable": 11,
+      "hoursToClear": 52.4667,
+      "hoursPerNonCompliant": 4.77
+    },
+    {
+      "id": "b12",
+      "name": "CAPF&M",
+      "activePeople": 23,
+      "compliantRate": 4.35,
+      "compliant": 1,
+      "determinable": 23,
+      "hoursToClear": 105.6,
+      "hoursPerNonCompliant": 4.8
+    },
+    {
+      "id": "b13",
+      "name": "CACEIS",
+      "activePeople": 75,
+      "compliantRate": 2.67,
+      "compliant": 2,
+      "determinable": 75,
+      "hoursToClear": 385.75,
+      "hoursPerNonCompliant": 5.28
+    },
+    {
+      "id": "b14",
+      "name": "Corporate Services",
+      "activePeople": 67,
+      "compliantRate": 5.97,
+      "compliant": 4,
+      "determinable": 67,
+      "hoursToClear": 357.1833,
+      "hoursPerNonCompliant": 5.67
+    },
+    {
+      "id": "b15",
+      "name": "Unknown",
+      "activePeople": 2,
+      "compliantRate": null,
+      "compliant": 0,
+      "determinable": 0,
+      "hoursToClear": null,
+      "hoursPerNonCompliant": null
+    }
+  ]
+}

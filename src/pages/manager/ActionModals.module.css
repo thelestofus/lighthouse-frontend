@@ -1,0 +1,48 @@
+.lead {
+  margin: 0;
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: var(--size-260);
+  overflow-y: auto;
+  border-top: 1px solid var(--color-line);
+}
+
+.person {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-4) var(--space-8) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.time {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.messageLabel {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.messageText {
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}

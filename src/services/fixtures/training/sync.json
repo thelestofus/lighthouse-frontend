@@ -1,0 +1,484 @@
+{
+  "referenceDate": "2026-12-10",
+  "previousDirectoryDate": "2026-11-06",
+  "hrExportDate": "2026-11-18",
+  "inputs": [
+    {
+      "title": "HR export",
+      "file": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+      "count": {
+        "value": 2360,
+        "unit": "rows"
+      }
+    },
+    {
+      "title": "Previous directory",
+      "file": "generic_KLx_AC_PIFOR_20261106.csv",
+      "count": {
+        "value": 1155,
+        "unit": "rows"
+      }
+    },
+    {
+      "title": "Movements",
+      "file": "Employee_Movements.csv",
+      "count": {
+        "value": 9,
+        "unit": "scenarios"
+      }
+    },
+    {
+      "title": "PIFOR training list",
+      "file": "IFCAM_PIFOR_Training_List_2026.xlsx",
+      "count": null
+    },
+    {
+      "title": "Structure reference",
+      "file": "Referencial_IFCAM_Structure_2026.xlsx",
+      "count": null
+    }
+  ],
+  "manualEffortPersonDays": 24,
+  "run": {
+    "steps": [
+      {
+        "label": "Comparing directory rows with HR",
+        "rowsCompared": 1155,
+        "progressPercent": 60,
+        "durationMs": 1200
+      }
+    ]
+  },
+  "result": {
+    "kept": 1118,
+    "added": 128,
+    "removed": 24,
+    "exceptions": 13,
+    "fieldChanges": 1980,
+    "insight": "The old directory says Consultant for 1,100 people; HR has the real role. 136 people get the fallback manager because their HR manager is not a known person. 13 people are missing from HR and need a decision.",
+    "causes": [
+      {
+        "key": "title",
+        "title": "Job title refreshed from HR",
+        "count": 1100,
+        "why": "The old directory says Consultant for almost everyone. HR has the real role."
+      },
+      {
+        "key": "manager",
+        "title": "Manager updated",
+        "count": 468,
+        "why": "HR names a different manager who exists in the directory."
+      },
+      {
+        "key": "fallback",
+        "title": "Manager fallback applied",
+        "count": 136,
+        "why": "The HR manager is not a known person, so the PRM I9000035 is used."
+      },
+      {
+        "key": "pifor",
+        "title": "PIFOR list recalculated",
+        "count": 148,
+        "why": "Training groups change after a business unit or role change."
+      },
+      {
+        "key": "start",
+        "title": "Job start date corrected",
+        "count": 76,
+        "why": "JobStartedOn# follows the internalization date, or else the entry date."
+      },
+      {
+        "key": "structure",
+        "title": "Structure changed",
+        "count": 48,
+        "why": "The business unit maps to another structure."
+      },
+      {
+        "key": "code",
+        "title": "Code and category changed",
+        "count": 4,
+        "why": "I9000424 and I9000534 became internal."
+      },
+      {
+        "key": "movements",
+        "title": "Movements applied",
+        "count": 9,
+        "why": "The nine movement scenarios of 02/12/2026."
+      }
+    ],
+    "changes": [
+      {
+        "id": "c0",
+        "externalId": "I9000001",
+        "field": "PositionTitle",
+        "type": "Modified",
+        "before": "Consultant",
+        "after": "Developer Backend",
+        "hr": "Developer Backend",
+        "rule": "None",
+        "cause": "Job title refreshed from HR"
+      },
+      {
+        "id": "c1",
+        "externalId": "I9000002",
+        "field": "PositionTitle",
+        "type": "Modified",
+        "before": "Consultant",
+        "after": "QA tester",
+        "hr": "QA tester",
+        "rule": "None",
+        "cause": "Job title refreshed from HR"
+      },
+      {
+        "id": "c2",
+        "externalId": "I9000003",
+        "field": "PositionTitle",
+        "type": "Modified",
+        "before": "Consultant",
+        "after": "Systems Admin",
+        "hr": "Systems Admin",
+        "rule": "None",
+        "cause": "Job title refreshed from HR"
+      },
+      {
+        "id": "c3",
+        "externalId": "I9000004",
+        "field": "PositionTitle",
+        "type": "Modified",
+        "before": "Consultant",
+        "after": "Developer Backend",
+        "hr": "Developer Backend",
+        "rule": "None",
+        "cause": "Job title refreshed from HR"
+      },
+      {
+        "id": "c4",
+        "externalId": "I9000002",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000011",
+        "after": "I9000027",
+        "hr": "Beatriz Almeida",
+        "rule": "None",
+        "cause": "Manager updated"
+      },
+      {
+        "id": "c5",
+        "externalId": "I9000003",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000011",
+        "after": "I9000502",
+        "hr": "Bruno Figueira",
+        "rule": "None",
+        "cause": "Manager updated"
+      },
+      {
+        "id": "c6",
+        "externalId": "I9000010",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000068",
+        "after": "I9000075",
+        "hr": "Duarte Esteves",
+        "rule": "None",
+        "cause": "Manager updated"
+      },
+      {
+        "id": "c7",
+        "externalId": "I9000013",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000138",
+        "after": "I9000280",
+        "hr": "Santiago Valente",
+        "rule": "None",
+        "cause": "Manager updated"
+      },
+      {
+        "id": "c8",
+        "externalId": "I9000001",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000138",
+        "after": "I9000035",
+        "hr": "A manager who is not a person in HR",
+        "rule": "Fallback to the PRM I9000035",
+        "cause": "Manager fallback applied"
+      },
+      {
+        "id": "c9",
+        "externalId": "I9000026",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000011",
+        "after": "I9000035",
+        "hr": "A manager who is not a person in HR",
+        "rule": "Fallback to the PRM I9000035",
+        "cause": "Manager fallback applied"
+      },
+      {
+        "id": "c10",
+        "externalId": "I9000049",
+        "field": "ManagerExternalId#",
+        "type": "Modified",
+        "before": "I9000008",
+        "after": "I9000035",
+        "hr": "A manager who is not a person in HR",
+        "rule": "Fallback to the PRM I9000035",
+        "cause": "Manager fallback applied"
+      },
+      {
+        "id": "c11",
+        "externalId": "I9000028",
+        "field": "PositionTitle",
+        "type": "Modified",
+        "before": "Consultant",
+        "after": "Senior Synthetic Specialist",
+        "hr": "Project Manager",
+        "rule": "M005 Employee Data Change, 02/12/2026",
+        "cause": "Movements applied"
+      },
+      {
+        "id": "c12",
+        "externalId": "I9000021",
+        "field": "Structures.Structure.ExternalId",
+        "type": "Modified",
+        "before": "KLx_LCL",
+        "after": "KLx_CACIB",
+        "hr": "LCL",
+        "rule": "M004 BU Change, 02/12/2026",
+        "cause": "Movements applied"
+      },
+      {
+        "id": "c13",
+        "externalId": "I9000278",
+        "field": "Code",
+        "type": "Modified",
+        "before": "X000045",
+        "after": "K000045",
+        "hr": "External X000045",
+        "rule": "M002 Internalization, 02/12/2026",
+        "cause": "Movements applied"
+      },
+      {
+        "id": "c14",
+        "externalId": "I9000278",
+        "field": "Category",
+        "type": "Modified",
+        "before": "KLx_Ext",
+        "after": "KLx_Int",
+        "hr": "External",
+        "rule": "M002 Internalization, 02/12/2026",
+        "cause": "Movements applied"
+      },
+      {
+        "id": "c15",
+        "externalId": "NEW-K999999",
+        "field": "*",
+        "type": "Added",
+        "before": "(blank)",
+        "after": "Complete row as JSON, 28 columns",
+        "hr": "Aurora Vale, Internal, AZQORE, Synthetic Analyst",
+        "rule": "M000 New Joiner, 02/12/2026",
+        "cause": "Movements applied"
+      },
+      {
+        "id": "c16",
+        "externalId": "I9000146",
+        "field": "*",
+        "type": "Removed",
+        "before": "Complete row as JSON, 28 columns",
+        "after": "(blank)",
+        "hr": "Is Active false, leave date 02/12/2026",
+        "rule": "M001 Departure, 02/12/2026",
+        "cause": "Movements applied"
+      },
+      {
+        "id": "c17",
+        "externalId": "15 rows",
+        "field": "Structures.Structure.ExternalId",
+        "type": "Modified",
+        "before": "KLx_CAMCA",
+        "after": "KLx_OneShot",
+        "hr": "CAA - OneShot",
+        "rule": "None",
+        "cause": "Structure changed"
+      },
+      {
+        "id": "c18",
+        "externalId": "14 rows",
+        "field": "Structures.Structure.ExternalId",
+        "type": "Modified",
+        "before": "KLx_Support",
+        "after": "KLx_EXP",
+        "hr": "Expertise Development",
+        "rule": "None",
+        "cause": "Structure changed"
+      },
+      {
+        "id": "c19",
+        "externalId": "148 rows",
+        "field": "OptionalField4#",
+        "type": "Modified",
+        "before": "Previous code set",
+        "after": "Recalculated code set",
+        "hr": "Training group of the person",
+        "rule": "None",
+        "cause": "PIFOR list recalculated"
+      },
+      {
+        "id": "c20",
+        "externalId": "76 rows",
+        "field": "JobStartedOn#",
+        "type": "Modified",
+        "before": "Previous date",
+        "after": "Internalization or entry date",
+        "hr": "HR dates",
+        "rule": "None",
+        "cause": "Job start date corrected"
+      },
+      {
+        "id": "c21",
+        "externalId": "I9000424",
+        "field": "Category",
+        "type": "Modified",
+        "before": "KLx_Ext",
+        "after": "KLx_Int",
+        "hr": "Internal",
+        "rule": "None",
+        "cause": "Code and category changed"
+      }
+    ],
+    "exceptionList": [
+      {
+        "id": "x0",
+        "kind": "Absent from HR",
+        "people": 13,
+        "status": "Needs a decision",
+        "rule": "Without departure evidence, an employee absent from HR keeps the previous directory row and an exception is recorded.",
+        "outcome": "Kept in the directory with an exception. Decide whether they left.",
+        "source": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx against generic_KLx_AC_PIFOR_20261106.csv"
+      },
+      {
+        "id": "x1",
+        "kind": "New joiner without a business unit",
+        "people": 1,
+        "status": "Held back",
+        "rule": "A new record whose primary business unit is missing or unsupported is quarantined. An existing row would be preserved and flagged.",
+        "outcome": "Held in quarantine, not exported.",
+        "source": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx"
+      },
+      {
+        "id": "x2",
+        "kind": "Empty manager in HR",
+        "people": 487,
+        "status": "Open question",
+        "rule": "The functional design does not say what an empty manager means, so the previous manager is kept.",
+        "outcome": "Open question for the business analyst. AT03 cannot be confirmed until it is answered.",
+        "source": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx, Manager column"
+      },
+      {
+        "id": "x3",
+        "kind": "Manager pointing to an EXT- id that does not exist",
+        "people": 17,
+        "status": "Reported",
+        "rule": "Manager references must exist in the final export, so these are reported.",
+        "outcome": "Shown as exceptions in the Change Report.",
+        "source": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx, Manager column"
+      }
+    ]
+  },
+  "downloads": {
+    "directory": {
+      "columns": [
+        "ExternalId",
+        "Login",
+        "LastName",
+        "FirstName",
+        "Mail",
+        "Import_DomainExternalId",
+        "Structures.Structure.ExternalId",
+        "Import_CodeProfils",
+        "Prefix",
+        "PositionTitle",
+        "JobStartedOn#",
+        "Category",
+        "ManagerExternalId#",
+        "Code",
+        "PasswordClear!",
+        "Gender",
+        "BornOn",
+        "DomainStartedOn#",
+        "StartedOn#",
+        "FinishedOn#",
+        "Language!",
+        "OptionalField1",
+        "OptionalField2",
+        "OptionalField3",
+        "OptionalField4#",
+        "OptionalEnumField4#",
+        "OptionalField5",
+        "ImportName"
+      ],
+      "facts": [
+        {
+          "label": "Format",
+          "value": "UTF-8 with BOM, semicolon delimiter, CRLF lines"
+        },
+        {
+          "label": "Dates",
+          "value": "dd/MM/yyyy, blank if unknown"
+        },
+        {
+          "label": "Category",
+          "value": "KLx_Int or KLx_Ext"
+        },
+        {
+          "label": "Passwords and OptionalField5",
+          "value": "Cleared in every row"
+        },
+        {
+          "label": "Order",
+          "value": "Surviving rows keep their order, new rows follow sorted by ExternalId"
+        }
+      ]
+    },
+    "changeReport": {
+      "columns": [
+        "ExternalId",
+        "Action",
+        "Field",
+        "Before",
+        "After"
+      ],
+      "facts": [
+        {
+          "label": "Format",
+          "value": "UTF-8 with BOM, comma delimiter, CRLF lines"
+        },
+        {
+          "label": "Modified",
+          "value": "One row per changed field"
+        },
+        {
+          "label": "Added and Removed",
+          "value": "Field is *, the complete row as JSON on the side that has it"
+        },
+        {
+          "label": "Field changes",
+          "value": 1980
+        },
+        {
+          "label": "Exceptions",
+          "value": "Listed with the changes"
+        }
+      ]
+    }
+  },
+  "initial": {
+    "step": "ready",
+    "lineId": "c11",
+    "exceptionId": "x2"
+  }
+}

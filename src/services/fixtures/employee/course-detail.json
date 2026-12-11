@@ -1,0 +1,67 @@
+{
+  "providerContentId": "4312094",
+  "externalUrl": "https://learning.example.invalid/linkedin/4312094",
+  "similarCourseIds": ["C00339", "C00199", "C00081"],
+  "record": {
+    "referenceDate": "2026-12-10",
+    "manager": "Adriana Ramos",
+    "overallStatus": "Non-Compliant",
+    "overdueTrainings": 4,
+    "description": {
+      "text": "Part of the Project Management Foundations series on LinkedIn Learning. It covers how to build a project budget and follow it while the project runs.",
+      "skills": ["Budget Development", "Project Management"]
+    },
+    "obligation": {
+      "assignmentId": "A0175",
+      "type": "Mandatory",
+      "deadlineFrom": "Assignment target date",
+      "assignedOn": "2026-11-20",
+      "dueDate": "2026-12-15",
+      "daysLeft": 5,
+      "warningDays": 15,
+      "atRiskFrom": "2026-11-30",
+      "overdueFrom": "2026-12-16",
+      "status": "At Risk"
+    },
+    "timeline": [
+      { "date": "2026-12-10", "kind": "Today", "state": "At Risk" },
+      { "date": "2026-12-15", "kind": "Due date", "state": "At Risk" },
+      { "date": "2026-12-16", "kind": "Overdue if not completed", "state": "Non-Compliant" }
+    ],
+    "progress": { "percent": 0, "state": "Not Started", "fileFrom": "2026-09-30", "fileTo": "2026-10-31" },
+    "access": { "state": "Unknown", "activePlatform": "IFCAM", "renewalOn": "2027-01-31" },
+    "dueEvidence": {
+      "value": { "date": "2026-12-15" },
+      "how": "Target date of the mandatory assignment A0175. The course duration is missing, so the short-course warning window of 15 days applies. The window is inclusive: At Risk from 30/11/2026 to 15/12/2026, Non-Compliant from 16/12/2026.",
+      "sources": [
+        "Training_Assignments.csv, row 176 (A0175)",
+        "Training_Catalogue.csv, C00175: DurationHours empty",
+        "Warning window for short courses: 15 days",
+        "Reference date 10/12/2026"
+      ],
+      "lines": [
+        { "label": "Assignment", "value": "A0175" },
+        { "label": "Type", "value": "Mandatory" },
+        { "label": "Assigned", "value": { "date": "2026-11-20" } },
+        { "label": "Target date", "value": { "date": "2026-12-15" } },
+        { "label": "Days left on 10/12/2026", "value": 5 },
+        { "label": "At Risk from", "value": { "date": "2026-11-30" } },
+        { "label": "Non-Compliant from", "value": { "date": "2026-12-16" } }
+      ]
+    },
+    "progressEvidence": {
+      "value": { "percent": 0 },
+      "how": "No completion and no viewing time is recorded for you on this course. With no progress and a target date still ahead, the training status is Not Started.",
+      "sources": [
+        "LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv, content 4312094: no row for you",
+        "Supplementary_Learning_Activity.csv, C00175: no row for you",
+        "Reference date 10/12/2026"
+      ],
+      "lines": [
+        { "label": "LinkedIn Learning rows for you", "value": 0 },
+        { "label": "Supplementary activity rows for you", "value": 0 },
+        { "label": "Training status", "value": "Not Started" }
+      ]
+    }
+  }
+}

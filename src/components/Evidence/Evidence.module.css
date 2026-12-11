@@ -1,0 +1,17 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+}
+
+.big {
+  font-size: var(--font-30);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+}
+
+.label {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}

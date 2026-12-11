@@ -1,0 +1,209 @@
+.dateBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-20);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.dateMain {
+  flex: 1 1 var(--size-260);
+}
+
+.dateLabel {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.dateValue {
+  font-size: var(--font-34);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.dateArrows {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.arrow {
+  box-sizing: border-box;
+  width: var(--size-44);
+  height: var(--size-44);
+  padding: 0;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-10);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  display: grid;
+  place-items: center;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.arrow:disabled {
+  border-color: var(--color-line);
+  color: var(--color-field-border);
+  cursor: default;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+}
+
+.previewShort {
+  gap: var(--space-10);
+}
+
+.previewLong {
+  gap: var(--space-14);
+}
+
+.hint {
+  color: var(--color-muted);
+}
+
+.comparedWith {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--font-18);
+}
+
+.detail {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.affectedMain {
+  flex: 1 1 var(--size-360);
+  min-width: 0;
+}
+
+.affectedName {
+  font-weight: var(--weight-semibold);
+}
+
+.affectedMeta {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.transition {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.arrowGlyph {
+  color: var(--color-muted);
+}
+
+.more {
+  color: var(--color-muted);
+}
+
+.parameter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.parameterLast {
+  border-bottom: 0;
+}
+
+.parameterLabel {
+  flex: 1 1 var(--size-260);
+}
+
+.parameterControl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.parameterInput {
+  width: var(--size-88);
+  box-sizing: border-box;
+  min-height: var(--control-md);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-10);
+  background: var(--color-bg);
+  font: inherit;
+  text-align: right;
+  color: var(--color-ink);
+}
+
+.parameterUnit {
+  width: var(--size-44);
+  color: var(--color-muted);
+}
+
+.alert {
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+  color: var(--color-red);
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  padding: var(--space-10) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.changeLabel {
+  color: var(--color-muted);
+}
+
+.changeValue {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.impact {
+  display: flex;
+  gap: var(--space-10);
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.dateSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}

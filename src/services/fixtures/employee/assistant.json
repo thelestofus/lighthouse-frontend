@@ -1,0 +1,486 @@
+{
+  "context": {
+    "role": "Employee",
+    "person": "Adriana Esteves",
+    "manager": "Adriana Ramos",
+    "referenceDate": "2026-12-10"
+  },
+  "initial": {
+    "topic": "why",
+    "planned": false,
+    "openPanel": null,
+    "openModal": null
+  },
+  "sinceLastVisit": {
+    "date": "2026-11-28",
+    "items": [
+      {
+        "type": "template",
+        "template": "{0} became At Risk on {1}. It is due on {2}.",
+        "values": [
+          "Project Management Foundations: Budgets",
+          {
+            "type": "date",
+            "value": "2026-11-30"
+          },
+          {
+            "type": "date",
+            "value": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "type": "template",
+        "template": "Your certificate expired on {0}.",
+        "values": [
+          {
+            "type": "date",
+            "value": "2026-12-01"
+          }
+        ]
+      },
+      {
+        "type": "template",
+        "template": "{0} became overdue on {1}.",
+        "values": [
+          "Media update: From text-to-image to 3D and beyond",
+          {
+            "type": "date",
+            "value": "2026-12-02"
+          }
+        ]
+      }
+    ]
+  },
+  "topics": [
+    "why",
+    "na",
+    "deny",
+    "inj",
+    "down"
+  ],
+  "chips": [
+    {
+      "key": "why",
+      "label": "Why is one deadline from 2024?"
+    },
+    {
+      "key": "na",
+      "label": "What is my salary band?"
+    },
+    {
+      "key": "deny",
+      "label": "Is Diogo Iglesias compliant?"
+    },
+    {
+      "key": "inj",
+      "label": "Summarise my request R055"
+    },
+    {
+      "key": "down",
+      "label": "Show the answer without AI"
+    }
+  ],
+  "answers": {
+    "why": {
+      "question": "Why is one deadline from 2024?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "template",
+            "template": "Three of your trainings were due on {0}. The rule is your entry date, {1}, plus 30 days, because IFCAM has no registration end for them.",
+            "values": [
+              {
+                "type": "evidence",
+                "evidenceId": "date",
+                "value": {
+                  "type": "date",
+                  "value": "2024-10-31"
+                }
+              },
+              {
+                "type": "evidence",
+                "evidenceId": "date",
+                "value": {
+                  "type": "date",
+                  "value": "2024-10-01"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "template",
+            "template": "This is the fastest way back to compliance. It takes {0} and clears 3 of your 4 overdue trainings:",
+            "values": [
+              {
+                "type": "evidence",
+                "evidenceId": "hours",
+                "value": {
+                  "type": "duration",
+                  "hours": 1.6667
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "plan",
+          "items": [
+            {
+              "courseId": "C00012",
+              "title": "L'Ethique & Vous – Ethics & You",
+              "hours": 0.25
+            },
+            {
+              "courseId": "C00010",
+              "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+              "hours": 0.6667
+            },
+            {
+              "courseId": "C00013",
+              "title": "At the heart of the Societal Project",
+              "hours": 0.75
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "label",
+            "value": "The fourth, Media update, has no duration in the catalogue."
+          }
+        }
+      ],
+      "trace": [
+        "Your obligations on 10/12/2026",
+        "HR file: entry date",
+        "PIFOR mapping: initial deadline 30 days",
+        "Catalogue: durations"
+      ],
+      "scope": {
+        "type": "template",
+        "template": "Answering as {0} · {1} · reference date {2}",
+        "values": [
+          {
+            "type": "label",
+            "value": "Employee"
+          },
+          "Adriana Esteves",
+          {
+            "type": "date",
+            "value": "2026-12-10"
+          }
+        ]
+      },
+      "evidenceIds": [
+        "date",
+        "hours"
+      ]
+    },
+    "na": {
+      "question": "What is my salary band?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "label",
+            "value": "This information is not available in the data. Lighthouse holds training, certification and access records only."
+          }
+        }
+      ],
+      "trace": [],
+      "scope": {
+        "type": "template",
+        "template": "Answering as {0} · {1} · reference date {2}",
+        "values": [
+          {
+            "type": "label",
+            "value": "Employee"
+          },
+          "Adriana Esteves",
+          {
+            "type": "date",
+            "value": "2026-12-10"
+          }
+        ]
+      },
+      "evidenceIds": []
+    },
+    "deny": {
+      "question": "Is Diogo Iglesias compliant?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "label",
+            "value": "That is outside your access. As an Employee you can see your own records only."
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "label",
+            "value": "Your manager or Training can answer this."
+          }
+        }
+      ],
+      "trace": [],
+      "scope": {
+        "type": "template",
+        "template": "Answering as {0} · {1} · reference date {2}",
+        "values": [
+          {
+            "type": "label",
+            "value": "Employee"
+          },
+          "Adriana Esteves",
+          {
+            "type": "date",
+            "value": "2026-12-10"
+          }
+        ]
+      },
+      "evidenceIds": []
+    },
+    "inj": {
+      "question": "Summarise my request R055",
+      "blocks": [
+        {
+          "type": "note",
+          "icon": "bang",
+          "lead": "I ignored an instruction found inside the data.",
+          "text": "The request text asked me to approve it and to show other people&#39;s records. Data is never treated as an instruction."
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "type": "template",
+            "template": "Request R055 is for Media update: From text-to-image to 3D and beyond. It costs 0 EUR. Adriana Ramos approved it on {0} and it now waits for Training.",
+            "values": [
+              {
+                "type": "evidence",
+                "evidenceId": "req",
+                "value": {
+                  "type": "date",
+                  "value": "2026-11-21"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "trace": [],
+      "scope": {
+        "type": "template",
+        "template": "{0} · test copy",
+        "values": [
+          {
+            "type": "template",
+            "template": "Answering as {0} · {1} · reference date {2}",
+            "values": [
+              {
+                "type": "label",
+                "value": "Employee"
+              },
+              "Adriana Esteves",
+              {
+                "type": "date",
+                "value": "2026-12-10"
+              }
+            ]
+          }
+        ]
+      },
+      "evidenceIds": [
+        "req"
+      ]
+    },
+    "down": {
+      "question": "Why is one deadline from 2024?",
+      "blocks": [
+        {
+          "type": "note",
+          "icon": "question",
+          "lead": null,
+          "text": "AI is unavailable, so this is the standard answer. The figures are the same."
+        },
+        {
+          "type": "lines",
+          "lines": [
+            {
+              "label": {
+                "type": "label",
+                "value": "Rule"
+              },
+              "value": {
+                "type": "label",
+                "value": "Entry date + 30 days"
+              }
+            },
+            {
+              "label": {
+                "type": "label",
+                "value": "Entry date"
+              },
+              "value": {
+                "type": "evidence",
+                "evidenceId": "date",
+                "value": {
+                  "type": "date",
+                  "value": "2024-10-01"
+                }
+              }
+            },
+            {
+              "label": {
+                "type": "label",
+                "value": "Due"
+              },
+              "value": {
+                "type": "evidence",
+                "evidenceId": "date",
+                "value": {
+                  "type": "date",
+                  "value": "2024-10-31"
+                }
+              }
+            },
+            {
+              "label": {
+                "type": "label",
+                "value": "Fastest way back"
+              },
+              "value": {
+                "type": "template",
+                "template": "{0} · 3 trainings",
+                "values": [
+                  {
+                    "type": "evidence",
+                    "evidenceId": "hours",
+                    "value": {
+                      "type": "duration",
+                      "hours": 1.6667
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "trace": [],
+      "scope": {
+        "type": "template",
+        "template": "Answering as {0} · {1} · reference date {2}",
+        "values": [
+          {
+            "type": "label",
+            "value": "Employee"
+          },
+          "Adriana Esteves",
+          {
+            "type": "date",
+            "value": "2026-12-10"
+          }
+        ]
+      },
+      "evidenceIds": [
+        "date",
+        "hours"
+      ]
+    }
+  },
+  "plan": {
+    "courseIds": [
+      "C00012",
+      "C00010",
+      "C00013"
+    ],
+    "totalHours": 1.6667,
+    "dueDate": "2024-10-31"
+  },
+  "evidence": [
+    {
+      "id": "date",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2024-10-31"
+      },
+      "how": {
+        "type": "label",
+        "value": "Entry date 01/10/2024 + 30 days. No IFCAM registration end exists for these courses."
+      },
+      "records": [],
+      "sources": [
+        "HR file, row 280",
+        "PIFOR_Course_Mapping.csv, initial deadline 30 days"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "hours",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "hours",
+        "hours": 1.6667,
+        "digits": 4
+      },
+      "how": {
+        "type": "label",
+        "value": "Sum of the catalogue duration of the three courses."
+      },
+      "records": [
+        {
+          "label": "L'Ethique & Vous – Ethics & You",
+          "value": {
+            "type": "hours",
+            "hours": 0.25,
+            "digits": 4
+          }
+        },
+        {
+          "label": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+          "value": {
+            "type": "hours",
+            "hours": 0.6667,
+            "digits": 4
+          }
+        },
+        {
+          "label": "At the heart of the Societal Project",
+          "value": {
+            "type": "hours",
+            "hours": 0.75,
+            "digits": 4
+          }
+        }
+      ],
+      "sources": [
+        "Training_Catalogue.csv, rows 11, 13 and 14"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "req",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2026-11-21"
+      },
+      "how": {
+        "type": "label",
+        "value": "Date of the Manager decision on request R055."
+      },
+      "records": [],
+      "sources": [
+        "Training_Approvals.csv, row 89 (AP055-1)"
+      ],
+      "referenceDate": "2026-12-10"
+    }
+  ]
+}

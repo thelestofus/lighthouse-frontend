@@ -1,0 +1,26 @@
+.message {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  font-weight: var(--weight-semibold);
+}
+
+.blue {
+  color: var(--color-blue);
+}
+
+.red {
+  color: var(--color-red);
+}
+
+.amber {
+  color: var(--color-amber);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.ink {
+  color: var(--color-ink);
+}

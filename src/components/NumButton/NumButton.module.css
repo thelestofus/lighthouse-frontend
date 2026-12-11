@@ -1,0 +1,16 @@
+.num {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-decoration-color: var(--color-num-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-4);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.num:hover {
+  text-decoration-color: var(--color-teal);
+}

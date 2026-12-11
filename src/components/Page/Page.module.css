@@ -1,0 +1,47 @@
+.page {
+  flex: 1 1 auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--space-36) var(--space-32) var(--space-28);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-36);
+  animation: page-in var(--dur-page) var(--ease-out);
+}
+
+.narrow {
+  max-width: var(--page-narrow);
+}
+
+.medium {
+  max-width: var(--page-medium);
+}
+
+.wide {
+  max-width: var(--page-wide);
+}
+
+.bare {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  font-size: var(--font-16);
+  line-height: var(--leading-body);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-48);
+  animation: page-in var(--dur-page) var(--ease-out);
+}
+
+.barePadded {
+  padding: var(--space-56) var(--space-64);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}

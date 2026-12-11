@@ -1,0 +1,282 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-20) var(--space-28);
+}
+
+.cover {
+  flex: 0 0 var(--size-200);
+}
+
+.headline {
+  flex: 1 1 var(--size-480);
+  min-width: 0;
+}
+
+.stackLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.lead,
+.aboutNote {
+  margin: 0;
+}
+
+.lead {
+  font-size: var(--font-17);
+}
+
+.aboutNote {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.skillsLabel {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.tile {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tileLabel,
+.tileSub {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.tileValue {
+  font-size: var(--font-20);
+  line-height: 1.3;
+  font-weight: var(--weight-semibold);
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.nextTitle {
+  margin: 0;
+  font-size: var(--font-16);
+  font-weight: var(--weight-semibold);
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  position: relative;
+  display: flex;
+  gap: var(--space-16);
+  padding-bottom: var(--space-20);
+}
+
+.timelineItem:last-child {
+  padding-bottom: 0;
+}
+
+.rail {
+  position: absolute;
+  left: calc(var(--space-6) - var(--space-1));
+  top: var(--size-26);
+  bottom: var(--space-2);
+  width: var(--space-2);
+  background: var(--color-line);
+}
+
+.dot {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-top: var(--space-8);
+  border-radius: var(--radius-6);
+}
+
+.amber {
+  background: var(--color-amber);
+}
+
+.red {
+  background: var(--color-red);
+}
+
+.blue {
+  background: var(--color-blue);
+}
+
+.muted {
+  background: var(--color-muted);
+}
+
+.ink {
+  background: var(--color-ink);
+}
+
+.timelineBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+}
+
+.timelineText {
+  flex: 1 1 var(--size-300);
+  min-width: 0;
+}
+
+.timelineWhen {
+  font-weight: var(--weight-semibold);
+}
+
+.mutedText {
+  color: var(--color-muted);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.progressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.progressText {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.callout {
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.calloutTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  padding: var(--space-4) 0;
+}
+
+.simCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  overflow: hidden;
+}
+
+.simBody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-14) var(--space-16) var(--space-16);
+}
+
+.simTitle {
+  margin: 0;
+  font-size: var(--font-16);
+  line-height: var(--leading-title);
+  font-weight: var(--weight-semibold);
+}
+
+.simAction {
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.enrolBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.enrolCourse {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  padding: var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.miniCover {
+  flex: none;
+  width: var(--size-112);
+}
+
+.enrolText {
+  min-width: 0;
+}
+
+.enrolTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.enrolList {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.enrolDone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.enrolDone p {
+  margin: 0;
+}

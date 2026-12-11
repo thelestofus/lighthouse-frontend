@@ -1,0 +1,23 @@
+{
+ "referenceDate": "2026-12-10",
+ "status": "Non-Compliant",
+ "overdueCount": 4,
+ "start": [
+  { "courseId": "C00012", "title": "L'Ethique & Vous – Ethics & You", "durationHours": 0.25, "catalogueRow": 11 },
+  { "courseId": "C00010", "title": "Ethique professionnelle et déontologie / Ethics and professional conduct", "durationHours": 0.6667, "catalogueRow": 13 },
+  { "courseId": "C00013", "title": "At the heart of the Societal Project", "durationHours": 0.75, "catalogueRow": 14 }
+ ],
+ "next": [
+  { "courseId": "C00055", "title": "Media update: From text-to-image to 3D and beyond", "progress": 0, "trainingStatus": "Not Started", "due": "2026-12-01", "overdue": true, "state": "Non-Compliant" },
+  { "courseId": "C00175", "title": "Project Management Foundations: Budgets", "progress": 0, "trainingStatus": "Not Started", "due": "2026-12-15", "overdue": false, "state": "At Risk" },
+  { "courseId": "C00295", "title": "SQL Essential Training", "progress": 0, "trainingStatus": "Not Started", "due": "2027-02-01", "overdue": false, "state": "Compliant" }
+ ],
+ "deadline": {
+  "entryDate": "2024-10-01",
+  "due": "2024-10-31",
+  "initialDays": 30,
+  "hrRow": 280,
+  "mappingFile": "PIFOR_Course_Mapping.csv"
+ },
+ "catalogueFile": "Training_Catalogue.csv"
+}

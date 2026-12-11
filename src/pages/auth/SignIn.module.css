@@ -1,0 +1,119 @@
+.screen {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-nav-bg);
+}
+
+.topBar {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-14) var(--space-24);
+  font-size: var(--font-14);
+}
+
+.main {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-40) var(--space-16) var(--space-64);
+}
+
+.card {
+  width: 100%;
+  max-width: var(--size-460);
+  box-sizing: border-box;
+  padding: var(--space-36) var(--space-32);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-16);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-22);
+}
+
+.signedOut {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-10);
+  background: var(--color-hover);
+  font-size: var(--font-15);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-28);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+}
+
+.lead {
+  margin: var(--space-8) 0 0;
+  color: var(--color-muted);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--color-muted);
+  font-size: var(--font-14);
+}
+
+.rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--color-line);
+}
+
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.session {
+  box-sizing: content-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: var(--size-56);
+  padding: var(--space-8) var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-10);
+  background: none;
+  color: var(--color-ink);
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.session:hover {
+  background: var(--color-hover);
+}
+
+.sessionText {
+  display: flex;
+  flex-direction: column;
+}
+
+.sessionRole {
+  font-weight: var(--weight-semibold);
+}
+
+.sessionSummary {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}

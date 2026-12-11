@@ -1,0 +1,29 @@
+.strong {
+  font-weight: var(--weight-semibold);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.sub {
+  font-size: var(--font-14);
+  font-weight: var(--weight-regular);
+  color: var(--color-muted);
+}
+
+.open {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.open:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}

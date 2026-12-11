@@ -1,0 +1,137 @@
+{
+  "id": "AT03",
+  "lastRun": "2026-12-11",
+  "referenceDate": "2026-12-10",
+  "given": "the previous directory, HR register, reference workbooks, rules in section 3 and all nine Employee_Movements records.",
+  "when": "Training runs a full synchronization at 10/12/2026, compares with the supplied previous directory and repeats the run against that same baseline.",
+  "then": [
+    "Export the exact 28-column contract and the field-level Change Report.",
+    "New Joiner is Added and Departure is Removed.",
+    "Internalization preserves ExternalId and changes current identity, code, category, date and PIFOR.",
+    "Manager Change changes the manager. BU Change changes structure and applicable PIFOR.",
+    "Employee Data Change updates current personal fields. Internal Mobility changes its supplied attributes.",
+    "PIFOR Recalculation changes applicable codes. Unchanged creates no business diff.",
+    "Preserve existing presence, including blank, and set new presence to 1. Apply the internalization date before the entry date.",
+    "Retain history, valid manager references and deterministic ordering.",
+    "A repeat run reproduces the same baseline comparison without accumulation."
+  ],
+  "outcome": {
+    "summary": "28-column file generated. 487 rows depend on the open question about empty managers.",
+    "directoryFile": "28 columns generated",
+    "changeReport": "Generated, field level",
+    "exceptions": "13 absent from HR, 1 quarantine, 487 empty manager, 17 EXT- managers"
+  },
+  "failure": {
+    "title": "487 rows depend on an open question",
+    "emptyManagerPeople": 487,
+    "paragraphs": [
+      "487 people have an empty manager in HR. The functional design does not say whether an empty manager clears the manager or keeps the previous one. The run kept the previous manager, so the expected result for those 487 rows cannot be confirmed.",
+      "It is an open question for the business analyst. Every other part of the case was produced: the 28-column file and the field-level Change Report."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "report",
+      "name": "test-report.csv",
+      "meta": "CSV · case AT03 · test copy of 11/12/2026"
+    },
+    {
+      "id": "changes",
+      "name": "change-report.csv",
+      "meta": "CSV · Change Report of the run of 10/12/2026"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-11",
+      "time": null,
+      "who": "Training · test copy",
+      "what": "Repeat run against the same baseline. Failed on the same open question.",
+      "state": "Failed"
+    },
+    {
+      "date": "2026-12-10",
+      "time": "18:03",
+      "who": "Pedro Almeida Luar · Training",
+      "what": "First full synchronisation: 128 added, 24 removed, 1,118 kept. Failed on the open question.",
+      "state": "Failed"
+    }
+  ],
+  "previews": {
+    "report": {
+      "fileName": "test-report.csv",
+      "columns": [
+        "CaseID",
+        "Result",
+        "Actor and role",
+        "Observed outcome",
+        "Evidence"
+      ],
+      "rows": [
+        [
+          "AT03",
+          "Failed",
+          "Training",
+          "28-column file generated. 487 rows depend on the open question about empty managers.",
+          "Change Report, directory CSV"
+        ]
+      ],
+      "note": "Showing the row for this case. The full report has one row per case."
+    },
+    "changes": {
+      "fileName": "change-report.csv",
+      "columns": [
+        "ExternalId",
+        "Action",
+        "Field",
+        "Before",
+        "After"
+      ],
+      "rows": [
+        [
+          "I9000001",
+          "Modified",
+          "PositionTitle",
+          "Consultant",
+          "Developer Backend"
+        ],
+        [
+          "I9000002",
+          "Modified",
+          "ManagerExternalId#",
+          "I9000011",
+          "I9000027"
+        ],
+        [
+          "I9000278",
+          "Modified",
+          "Code",
+          "X000045",
+          "K000045"
+        ],
+        [
+          "I9000278",
+          "Modified",
+          "Category",
+          "KLx_Ext",
+          "KLx_Int"
+        ],
+        [
+          "NEW-K999999",
+          "Added",
+          "*",
+          "",
+          "Complete row as JSON"
+        ],
+        [
+          "I9000146",
+          "Removed",
+          "*",
+          "Complete row as JSON",
+          ""
+        ]
+      ],
+      "note": "Showing sample rows. The full report has 1,980 field changes plus the Added and Removed rows."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "referenceDate": "2026-12-10",
+  "windowDays": 60,
+  "reviewer": "Pedro Almeida Luar",
+  "obligations": { "total": 8760, "compliant": 856 },
+  "employeeRatePercent": 4.18,
+  "rejectionReasons": [
+    "The evidence is not readable.",
+    "The document is for another person.",
+    "The dates do not match the document."
+  ],
+  "records": {
+    "CERT010": {
+      "reference": "evidence://synthetic/CERT010",
+      "document": {
+        "name": "Synthetic Professional Certificate",
+        "issuer": "Example Institute",
+        "person": "Joao Barros",
+        "obtained": "2026-01-10",
+        "expires": "2026-12-01"
+      },
+      "overdueTrainings": [
+        { "courseId": "C00006", "title": "SI MOOC SECURITY - PASS", "due": "2021-12-31" },
+        { "courseId": "C00013", "title": "At the heart of the Societal Project", "due": "2020-01-31" }
+      ],
+      "earlierCertificates": 0
+    }
+  }
+}

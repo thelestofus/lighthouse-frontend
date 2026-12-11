@@ -1,0 +1,114 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.toolbarWide {
+  position: relative;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 var(--size-280);
+  min-width: 0;
+}
+
+.searchWide {
+  flex: 1 1 var(--size-280);
+  min-width: 0;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: 0 var(--space-8) 0 var(--space-14);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-10);
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--size-42);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.clear {
+  flex: none;
+  width: var(--size-32);
+  height: var(--size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--color-muted);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.clear:hover,
+.suggestion:hover {
+  background: var(--color-hover);
+}
+
+.list {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: calc(100% + var(--space-4));
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--space-6);
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-popover);
+  animation: list-in var(--dur-fast) var(--ease-out);
+}
+
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--shift-menu)));
+  }
+}
+
+.suggestion {
+  width: 100%;
+  min-height: var(--size-40);
+  padding: 0 var(--space-10);
+  border: 0;
+  border-radius: var(--radius-8);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.listWide {
+  right: auto;
+  box-sizing: border-box;
+  width: min(var(--size-560), 100%);
+}

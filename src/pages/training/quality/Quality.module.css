@@ -1,0 +1,31 @@
+.speed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.metric {
+  padding: var(--space-18) var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.metricLabel {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.metricValue {
+  margin-top: var(--space-6);
+  font-size: var(--font-26);
+  font-variant-numeric: tabular-nums;
+}
+
+.listTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  margin: var(--space-6) 0 0;
+  padding-left: var(--space-20);
+}

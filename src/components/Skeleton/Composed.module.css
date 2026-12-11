@@ -1,0 +1,39 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.tableRow {
+  display: flex;
+  padding: var(--space-14) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tableRow:last-child {
+  border-bottom: 0;
+}
+
+.cell {
+  box-sizing: border-box;
+  padding-right: var(--space-16);
+}
+
+.catalogueCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  overflow: hidden;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  padding: var(--space-20);
+}
+
+.catalogueCard .cardBody {
+  padding: var(--space-16);
+}

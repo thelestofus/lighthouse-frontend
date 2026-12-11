@@ -1,0 +1,164 @@
+.lead {
+  margin: 0;
+  font-size: var(--font-18);
+}
+
+.phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: stretch;
+}
+
+.phase {
+  flex: 1 1 var(--size-190);
+  box-sizing: border-box;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.phaseNow {
+  border-width: 2px;
+}
+
+.phaseBlue {
+  border-color: var(--color-blue);
+}
+
+.phaseAmber {
+  border-color: var(--color-amber);
+}
+
+.phaseRed {
+  border-color: var(--color-red);
+}
+
+.dates {
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.today {
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  color: var(--color-ink);
+  font-size: var(--font-14);
+}
+
+.effectTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.soft {
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.softTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.softList {
+  margin: var(--space-6) 0 0;
+  padding-left: var(--space-20);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.ruleLink {
+  color: var(--color-teal);
+  font-weight: var(--weight-semibold);
+}
+
+.relBox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+  cursor: pointer;
+}
+
+.relCheck {
+  flex: none;
+  width: var(--size-20);
+  height: var(--size-20);
+  margin: var(--space-2) 0 0;
+  accent-color: var(--color-teal);
+}
+
+.block {
+  display: block;
+}
+
+.strong {
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--space-20);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.doneTitle {
+  font-size: var(--font-18);
+}
+
+.hint {
+  font-weight: var(--weight-regular);
+  color: var(--color-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.stack8 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.stack10 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.stack12 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}

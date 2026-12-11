@@ -1,0 +1,33 @@
+{
+  "requestId": "R006",
+  "courseId": "C00006",
+  "durationHours": 1.1333,
+  "catalogueCost": {
+    "amount": 0,
+    "currency": "EUR"
+  },
+  "costCentre": null,
+  "sent": "2026-11-20",
+  "justification": "Synthetic professional development request",
+  "steps": [
+    {
+      "role": "Manager",
+      "date": "2026-11-21",
+      "approvalRef": "AP006-1"
+    },
+    {
+      "role": "Training",
+      "date": "2026-11-22",
+      "approvalRef": "AP006-2"
+    },
+    {
+      "role": "Finance",
+      "date": "2026-11-23",
+      "approvalRef": "AP006-3"
+    }
+  ],
+  "priceEvidence": {
+    "catalogueRow": 7,
+    "requestRow": 7
+  }
+}

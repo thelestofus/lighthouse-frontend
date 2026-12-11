@@ -1,0 +1,171 @@
+.attachment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.pdf {
+  width: var(--size-40);
+  height: var(--size-48);
+  flex: none;
+  border-radius: var(--radius-6);
+  background: var(--color-pdf-bg);
+  color: var(--color-red);
+  display: grid;
+  place-items: center;
+  font-size: var(--font-11);
+  font-weight: var(--weight-semibold);
+}
+
+.csv {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.attachmentText {
+  flex: 1 1 var(--size-200);
+  min-width: 0;
+}
+
+.attachmentName {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.stage {
+  padding: var(--space-24);
+  border-radius: var(--radius-12);
+  background: var(--color-doc-bg);
+  display: flex;
+  justify-content: center;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--size-420);
+  aspect-ratio: 210 / 297;
+  box-sizing: border-box;
+  padding: var(--space-40) var(--space-36);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-document);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  text-align: center;
+}
+
+.kind {
+  font-size: var(--font-12);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-doc-muted);
+}
+
+.docTitle {
+  font-size: var(--font-22);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+}
+
+.docMuted {
+  color: var(--color-doc-muted);
+}
+
+.person {
+  font-size: var(--font-20);
+}
+
+.docLines {
+  margin-top: auto;
+  text-align: left;
+}
+
+.docLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--color-doc-line);
+  font-size: var(--font-14);
+}
+
+.dropzone {
+  padding: var(--space-32) var(--space-20);
+  border: 1px dashed var(--color-field-border);
+  border-radius: var(--radius-12);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.dropHint {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.filePdf {
+  width: var(--size-32);
+  height: var(--size-38);
+  flex: none;
+  border-radius: var(--radius-6);
+  background: var(--color-pdf-bg);
+  color: var(--color-red);
+  display: grid;
+  place-items: center;
+  font-size: var(--font-11);
+  font-weight: var(--weight-semibold);
+}
+
+.fileName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.summaryRow:last-child {
+  border-bottom: 0;
+}
+
+.summaryLabel {
+  color: var(--color-muted);
+}
+
+.summaryValue {
+  text-align: right;
+  overflow-wrap: anywhere;
+}

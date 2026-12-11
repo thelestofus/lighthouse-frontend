@@ -1,0 +1,68 @@
+{
+  "referenceDate": "2026-12-10",
+  "recommendable": [
+    {
+      "id": "C00125",
+      "title": "Everyday AI Concepts",
+      "provider": "LinkedIn",
+      "durationHours": null
+    },
+    {
+      "id": "C00045",
+      "title": "Introduction to Prompt Engineering for Generative AI",
+      "provider": "LinkedIn",
+      "durationHours": null
+    },
+    {
+      "id": "C00073",
+      "title": "Microsoft Copilot Essentials by Microsoft Press",
+      "provider": "LinkedIn",
+      "durationHours": null
+    },
+    {
+      "id": "C00119",
+      "title": "Learning Microsoft 365 Copilot for Work",
+      "provider": "LinkedIn",
+      "durationHours": null
+    },
+    {
+      "id": "C00294",
+      "title": "Cybersecurity Foundations",
+      "provider": "LinkedIn",
+      "durationHours": null
+    }
+  ],
+  "assignable": [
+    {
+      "id": "C00017",
+      "title": "Determine the risks and limitations of AI",
+      "provider": "IFCAM",
+      "durationHours": 0.25
+    },
+    {
+      "id": "C00027",
+      "title": "Conflit d'intérêts / Conflict of Interest",
+      "provider": "IFCAM",
+      "durationHours": 0.5
+    },
+    {
+      "id": "C00033",
+      "title": "Sensibilisation au numérique responsable",
+      "provider": "IFCAM",
+      "durationHours": 0.5
+    },
+    {
+      "id": "C00018",
+      "title": "Éléments clés du standard PCI-DSS",
+      "provider": "IFCAM",
+      "durationHours": 0.6667
+    },
+    {
+      "id": "C00015",
+      "title": "Communication de crise",
+      "provider": "IFCAM",
+      "durationHours": 0.3333
+    }
+  ],
+  "teamReminderMessage": "You have overdue training. Your fastest way back to compliance is in Lighthouse, under Home."
+}

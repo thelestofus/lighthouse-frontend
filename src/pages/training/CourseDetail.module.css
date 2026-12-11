@@ -1,0 +1,138 @@
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-12);
+}
+
+.stat {
+  flex: 1 1 var(--size-120);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.statValue {
+  font-size: var(--font-26);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-stat);
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.descriptionText {
+  margin: 0;
+  font-size: var(--font-17);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.itemMain {
+  flex: 1 1 var(--size-380);
+  min-width: 0;
+}
+
+.itemTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.itemText {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.offBox {
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.offTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.link,
+.link:hover {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  color: var(--color-teal);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.linkIcon {
+  flex: none;
+  display: flex;
+  margin-top: var(--space-4);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--size-240), 100%), 1fr));
+  gap: var(--space-12);
+}
+
+.soft {
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.softTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.bullets {
+  margin: var(--space-6) 0 0;
+  padding-left: var(--space-20);
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.outcomeBadge {
+  font-size: var(--font-18);
+}
+
+.quote {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-left: var(--space-3) solid var(--color-border);
+  color: var(--color-ink);
+}

@@ -1,0 +1,385 @@
+import type { StateKey } from '../../components/StateBadge/StateBadge'
+
+export interface DateRange {
+  from: string
+  to: string
+}
+
+export type DashboardScope = 'all' | 'cacib'
+
+export type KpiKey = 'req' | 'impl' | 'rate' | 'hours' | 'avg' | 'dist' | 'part' | 'status' | 'comp'
+
+export type KpiUnit = 'count' | 'percent' | 'hours' | 'records'
+
+export interface EvidenceRow {
+  label: string
+  value: number
+  digits: number
+}
+
+export interface DashboardKpi {
+  key: KpiKey
+  title: string
+  unit: KpiUnit
+  value: number
+  how: string
+  rows: EvidenceRow[]
+  source: string
+  narrative: string
+}
+
+export interface CourseRateRange {
+  from: number
+  to: number
+}
+
+export interface ObligationsSummary {
+  rate: number
+  count: number
+  total: number
+  courseRate: CourseRateRange | null
+}
+
+export interface ComplianceHeadline {
+  rate: number
+  people: number
+  population: number
+  hoursToClear: number
+  nonCompliant: number
+  atRisk: number
+  compliant: number
+  unresolved: number
+  obligations: ObligationsSummary
+}
+
+export interface TrainingStatusCounts {
+  completed: number
+  notCompleted: number
+  inProgress: number
+  notStarted: number
+  missingHours: number
+}
+
+export interface DashboardScopeData {
+  headline: ComplianceHeadline
+  status: TrainingStatusCounts
+  kpis: DashboardKpi[]
+}
+
+export interface BusinessUnitRow {
+  id: string
+  name: string
+  activePeople: number
+  compliantRate: number | null
+  compliant: number
+  determinable: number
+  hoursToClear: number | null
+  hoursPerNonCompliant: number | null
+}
+
+export interface DashboardCoverage {
+  ifcamExtract: string
+  linkedin: DateRange
+  pluralsight: string
+}
+
+export interface DashboardData {
+  referenceDate: string
+  interval: DateRange
+  coverage: DashboardCoverage
+  filterExample: string
+  scopes: Record<DashboardScope, DashboardScopeData>
+  businessUnits: BusinessUnitRow[]
+}
+
+export type SyncStep = 'ready' | 'running' | 'done'
+
+export type CauseKey = 'title' | 'manager' | 'fallback' | 'pifor' | 'start' | 'structure' | 'code' | 'movements'
+
+export type ChangeType = Extract<StateKey, 'Added' | 'Removed' | 'Modified'>
+
+export interface SyncInput {
+  title: string
+  file: string
+  count: { value: number; unit: 'rows' | 'scenarios' } | null
+}
+
+export interface SyncRunStep {
+  label: string
+  rowsCompared: number
+  progressPercent: number
+  durationMs: number
+}
+
+export interface SyncCause {
+  key: CauseKey
+  title: string
+  count: number
+  why: string
+}
+
+export interface FieldChange {
+  id: string
+  externalId: string
+  field: string
+  type: ChangeType
+  before: string
+  after: string
+  hr: string
+  rule: string
+  cause: string
+}
+
+export type ExceptionStatus = 'Needs a decision' | 'Open question' | 'Held back' | 'Reported'
+
+export interface SyncException {
+  id: string
+  kind: string
+  people: number
+  status: ExceptionStatus
+  rule: string
+  outcome: string
+  source: string
+}
+
+export interface DownloadFact {
+  label: string
+  value: string | number
+}
+
+export interface DownloadSpec {
+  columns: string[]
+  facts: DownloadFact[]
+}
+
+export interface SyncResult {
+  kept: number
+  added: number
+  removed: number
+  exceptions: number
+  fieldChanges: number
+  insight: string
+  causes: SyncCause[]
+  changes: FieldChange[]
+  exceptionList: SyncException[]
+}
+
+export interface SyncData {
+  referenceDate: string
+  previousDirectoryDate: string
+  hrExportDate: string
+  inputs: SyncInput[]
+  manualEffortPersonDays: number
+  run: { steps: SyncRunStep[] }
+  result: SyncResult
+  downloads: { directory: DownloadSpec; changeReport: DownloadSpec }
+  initial: { step: SyncStep; lineId: string; exceptionId: string }
+}
+
+export type ImportDataset = 'Reference' | 'Complementary'
+
+export interface ImportFile {
+  id: string
+  title: string
+  fileName: string
+  dataset: ImportDataset
+  rowsRead: number
+  accepted: number
+  unmatched: number
+  secondImport: { added: number; skipped: number }
+}
+
+export interface ImportDiagnostic {
+  id: string
+  type: string
+  file: string
+  row: number | null
+  raw: string
+  outcome: string
+  rule: string
+  next: string
+}
+
+export interface UnresolvedPeople {
+  count: number
+  how: string
+  file: string
+  sampleRows: number[]
+  moreRows: number
+}
+
+export interface ImportsData {
+  files: ImportFile[]
+  diagnostics: ImportDiagnostic[]
+  unresolved: UnresolvedPeople
+  uploadHints: string[]
+  initial: { fileId: string; diagnosticId: string }
+}
+
+export type ImportFileStatus = 'All rows accepted' | 'Has unmatched rows'
+
+export type RuleUnit = 'hours' | 'days'
+
+export interface RuleParameter {
+  id: string
+  label: string
+  value: number
+  unit: RuleUnit
+}
+
+export interface RuleNotification {
+  label: string
+  options: string[]
+  value: string
+}
+
+export interface AffectedObligation {
+  person: string
+  courseId: string
+  course: string
+  due: string
+}
+
+export interface RuleEvidence {
+  value: number
+  how: string
+  sources: string[]
+}
+
+export interface RulePreview {
+  date: string
+  comparedWith: string | null
+  becomeAtRisk: number
+  becomeNonCompliant: number
+  peopleToAtRisk: number
+  employeeRate: number
+  affected: AffectedObligation[]
+  moreAffected: number
+  evidence: RuleEvidence | null
+}
+
+export interface RulesData {
+  referenceDates: string[]
+  initial: { dateIndex: number; savedDateIndex: number }
+  parameters: RuleParameter[]
+  notification: RuleNotification
+  previews: RulePreview[]
+}
+
+export type AuditRole = 'Employee' | 'Manager' | 'Training' | 'Finance' | 'System'
+
+export type AuditPeriod = 'Last 7 days' | '8 to 14 days ago' | '15 to 30 days ago'
+
+export interface AuditEntry {
+  id: string
+  date: string
+  time: string | null
+  actor: string
+  actorNote: string | null
+  role: AuditRole
+  eventType: string
+  event: string
+  before: string
+  after: string
+  sourceFile: string
+  sourceRow: string
+  period: AuditPeriod
+}
+
+export interface AuditData {
+  referenceDate: string
+  entries: AuditEntry[]
+  exportColumns: string[]
+  initial: { entryId: string }
+}
+
+export interface AttackLayer {
+  layer: string
+  what: string
+  stopped: number
+}
+
+export interface ModelUse {
+  task: string
+  model: string
+  effort: 'low' | 'medium' | 'high'
+}
+
+export interface QualityData {
+  evaluatedOn: string
+  answers: { total: number; matched: number; regenerated: number }
+  attacks: { tried: number; stopped: number }
+  layers: AttackLayer[]
+  speed: { medianSeconds: number; slowestFivePercentSeconds: number; costPerAnswer: { amount: number; currency: 'USD' } }
+  models: ModelUse[]
+  sentToModel: string[]
+  neverSent: string[]
+}
+
+export type AcceptanceResult = Extract<StateKey, 'Passed' | 'Failed' | 'Not executed'>
+
+export type AcceptanceRole = 'Employee' | 'Manager' | 'Training' | 'Finance'
+
+export interface AcceptanceCase {
+  id: string
+  area: string
+  roles: AcceptanceRole[]
+  result: AcceptanceResult
+  observed: string
+}
+
+export interface AcceptanceSummary {
+  total: number
+  passed: number
+  failed: number
+  notExecuted: number
+}
+
+export interface AcceptanceData {
+  evaluatedOn: string
+  cases: AcceptanceCase[]
+  reportColumns: string[]
+}
+
+export interface AcceptanceHistoryItem {
+  date: string
+  time: string | null
+  who: string
+  what: string
+  state: AcceptanceResult
+}
+
+export interface AcceptanceEvidenceFile {
+  id: 'report' | 'changes'
+  name: string
+  meta: string
+}
+
+export interface CsvPreview {
+  fileName: string
+  columns: string[]
+  rows: string[][]
+  note: string
+}
+
+export interface AcceptanceDetailBody {
+  lastRun: string
+  referenceDate: string
+  given: string
+  when: string
+  then: string[]
+  outcome: { summary: string; directoryFile: string; changeReport: string; exceptions: string }
+  failure: { title: string; emptyManagerPeople: number; paragraphs: string[] }
+  evidence: AcceptanceEvidenceFile[]
+  history: AcceptanceHistoryItem[]
+  previews: { report: CsvPreview; changes: CsvPreview }
+}
+
+export interface AcceptanceDetailFixture extends AcceptanceDetailBody {
+  id: string
+}
+
+export interface AcceptanceDetail {
+  summary: AcceptanceCase
+  detail: AcceptanceDetailBody | null
+}

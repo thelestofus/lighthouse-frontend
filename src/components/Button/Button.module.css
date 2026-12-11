@@ -1,0 +1,142 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.md {
+  min-height: var(--control-md);
+  padding: 0 var(--space-18);
+  border-radius: var(--radius-10);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.sm {
+  min-height: var(--control-sm);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-8);
+  font-size: var(--font-14);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.pill {
+  min-height: var(--control-md);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-15);
+  text-align: left;
+}
+
+.full {
+  width: 100%;
+}
+
+.main,
+.main:hover {
+  border: 0;
+  color: var(--color-on-accent);
+}
+
+.main {
+  background: var(--color-teal);
+}
+
+.main:hover {
+  background: var(--color-teal-hover);
+}
+
+.out,
+.out:hover {
+  border: 1px solid var(--color-field-border);
+  color: var(--color-ink);
+}
+
+.pillKind,
+.pillKind:hover {
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+}
+
+.ghost,
+.ghost:hover {
+  border: 0;
+  color: var(--color-ink);
+}
+
+.danger,
+.danger:hover {
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-red);
+}
+
+.out,
+.pillKind,
+.danger {
+  background: var(--color-bg);
+}
+
+.ghost {
+  background: none;
+}
+
+.out:hover,
+.pillKind:hover,
+.ghost:hover,
+.danger:hover {
+  background: var(--color-hover);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.busy {
+  position: relative;
+}
+
+.busyLabel {
+  visibility: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.spinner::before {
+  content: '';
+  width: var(--size-16);
+  height: var(--size-16);
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner::before {
+    animation-duration: 1400ms;
+  }
+}

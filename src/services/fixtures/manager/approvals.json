@@ -1,0 +1,237 @@
+{
+  "manager": "Adriana Ramos",
+  "referenceDate": "2026-12-10",
+  "rows": [
+    {
+      "id": "R088",
+      "type": "Course",
+      "person": "Vasco Henriques",
+      "subject": "Where to learn more about Copilot",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Pending",
+      "status": "Waiting for you",
+      "bucket": "wait",
+      "waitingDays": 20,
+      "lastDecision": null,
+      "document": {
+        "kind": "quote",
+        "fileName": "quote-R088.pdf",
+        "title": "Where to learn more about Copilot",
+        "requestedBy": "Vasco Henriques",
+        "reference": "R088",
+        "provider": "LinkedIn",
+        "amount": {
+          "amount": 150,
+          "currency": "EUR"
+        },
+        "date": "2026-11-20"
+      }
+    },
+    {
+      "id": "R101",
+      "type": "Certification",
+      "person": "Antonio Almeida",
+      "subject": "Synthetic Professional Certificate",
+      "provider": "Example Institute",
+      "durationHours": null,
+      "renews": "CERT005",
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-12-08",
+      "state": "Pending",
+      "status": "Waiting for you",
+      "bucket": "wait",
+      "waitingDays": 2,
+      "lastDecision": null,
+      "document": {
+        "kind": "certificate",
+        "fileName": "certificate-CERT005.pdf",
+        "title": "Synthetic Professional Certificate",
+        "awardedTo": "Antonio Almeida",
+        "issuer": "Example Institute",
+        "obtained": "2026-01-10",
+        "expires": "2026-12-20",
+        "reference": "CERT005",
+        "evidenceRef": "evidence://synthetic/CERT005",
+        "validatedBy": "Training"
+      }
+    },
+    {
+      "id": "R005",
+      "type": "Course",
+      "person": "Antonio Almeida",
+      "subject": "Sanctions internationales : formation générale",
+      "provider": "IFCAM",
+      "durationHours": 0.75,
+      "renews": null,
+      "cost": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Pending",
+      "status": "Waiting for Training",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Manager",
+        "outcome": "approved",
+        "date": "2026-11-21"
+      },
+      "document": null
+    },
+    {
+      "id": "R054",
+      "type": "Course",
+      "person": "Raquel Esteves",
+      "subject": "AWS Certified Machine Learning Engineer - Associate (MLA-C02) Cert Prep",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Rejected",
+      "status": "Rejected by Training",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Training",
+        "outcome": "rejected",
+        "date": "2026-11-22"
+      },
+      "document": null
+    },
+    {
+      "id": "R055",
+      "type": "Course",
+      "person": "Adriana Esteves",
+      "subject": "Media update: From text-to-image to 3D and beyond",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Pending",
+      "status": "Waiting for Training",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Manager",
+        "outcome": "approved",
+        "date": "2026-11-21"
+      },
+      "document": null
+    },
+    {
+      "id": "R074",
+      "type": "Course",
+      "person": "Goncalo Gomes",
+      "subject": "Introduction to Career Skills in Software Development",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Rejected",
+      "status": "Rejected by Training",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Training",
+        "outcome": "rejected",
+        "date": "2026-11-22"
+      },
+      "document": null
+    },
+    {
+      "id": "R086",
+      "type": "Course",
+      "person": "Manuel Henriques",
+      "subject": "Software Development Life Cycle (SDLC)",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Approved",
+      "status": "Approved",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Finance",
+        "outcome": "approved",
+        "date": "2026-11-23"
+      },
+      "document": null
+    },
+    {
+      "id": "R096",
+      "type": "Course",
+      "person": "Leonor Iglesias",
+      "subject": "Creative uses for milestones",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Approved",
+      "status": "Approved",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Finance",
+        "outcome": "approved",
+        "date": "2026-11-23"
+      },
+      "document": null
+    },
+    {
+      "id": "R100",
+      "type": "Course",
+      "person": "Rodrigo Iglesias",
+      "subject": "AI Productivity Hacks to Reimagine Your Workday and Career",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "renews": null,
+      "cost": {
+        "amount": 150,
+        "currency": "EUR"
+      },
+      "sent": "2026-11-20",
+      "state": "Pending",
+      "status": "Waiting for Training",
+      "bucket": "done",
+      "waitingDays": null,
+      "lastDecision": {
+        "by": "Manager",
+        "outcome": "approved",
+        "date": "2026-11-21"
+      },
+      "document": null
+    }
+  ]
+}

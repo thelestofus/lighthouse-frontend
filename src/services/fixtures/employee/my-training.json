@@ -1,0 +1,663 @@
+{
+  "context": {
+    "role": "Employee",
+    "person": "Adriana Esteves",
+    "manager": "Adriana Ramos",
+    "referenceDate": "2026-12-10"
+  },
+  "summary": {
+    "completed": 3,
+    "total": 9,
+    "overdue": 4,
+    "dueSoon": 1,
+    "dueSoonDays": 5
+  },
+  "tabs": [
+    {
+      "key": "todo",
+      "count": 6
+    },
+    {
+      "key": "rec",
+      "count": 2
+    },
+    {
+      "key": "path",
+      "count": 0
+    },
+    {
+      "key": "done",
+      "count": 3
+    },
+    {
+      "key": "acc",
+      "count": 0
+    }
+  ],
+  "initial": {
+    "tab": "todo",
+    "pageSize": 10,
+    "sorts": {
+      "todo": {
+        "column": "due",
+        "direction": 1
+      },
+      "done": {
+        "column": "completedOn",
+        "direction": -1
+      }
+    },
+    "openPanel": null,
+    "openModal": null,
+    "acceptedRecommendations": [],
+    "toast": null
+  },
+  "todo": [
+    {
+      "id": "C00012",
+      "title": "L'Ethique & Vous – Ethics & You",
+      "provider": "IFCAM",
+      "percentComplete": 0,
+      "due": "2024-10-31",
+      "origin": "Entry date + 30 days",
+      "durationHours": 0.25,
+      "state": "Non-Compliant",
+      "evidenceId": "e2024"
+    },
+    {
+      "id": "C00010",
+      "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+      "provider": "IFCAM",
+      "percentComplete": 0,
+      "due": "2024-10-31",
+      "origin": "Entry date + 30 days",
+      "durationHours": 0.6667,
+      "state": "Non-Compliant",
+      "evidenceId": "e2024"
+    },
+    {
+      "id": "C00013",
+      "title": "At the heart of the Societal Project",
+      "provider": "IFCAM",
+      "percentComplete": 0,
+      "due": "2024-10-31",
+      "origin": "Entry date + 30 days",
+      "durationHours": 0.75,
+      "state": "Non-Compliant",
+      "evidenceId": "e2024"
+    },
+    {
+      "id": "C00055",
+      "title": "Media update: From text-to-image to 3D and beyond",
+      "provider": "LinkedIn Learning",
+      "percentComplete": 0,
+      "due": "2026-12-01",
+      "origin": "Assignment target date",
+      "durationHours": null,
+      "state": "Non-Compliant",
+      "evidenceId": "e055"
+    },
+    {
+      "id": "C00175",
+      "title": "Project Management Foundations: Budgets",
+      "provider": "LinkedIn Learning",
+      "percentComplete": 0,
+      "due": "2026-12-15",
+      "origin": "Assignment target date",
+      "durationHours": null,
+      "state": "At Risk",
+      "evidenceId": "e175"
+    },
+    {
+      "id": "C00295",
+      "title": "SQL Essential Training",
+      "provider": "LinkedIn Learning",
+      "percentComplete": 0,
+      "due": "2027-02-01",
+      "origin": "Assignment target date",
+      "durationHours": null,
+      "state": "Compliant",
+      "evidenceId": "e295"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "C00017",
+      "title": "Determine the risks and limitations of AI",
+      "provider": "IFCAM",
+      "durationHours": 0.25
+    },
+    {
+      "id": "C00072",
+      "title": "Project Management Foundations: Schedules",
+      "provider": "LinkedIn Learning",
+      "durationHours": null
+    }
+  ],
+  "path": {
+    "id": "LP001",
+    "title": "Integrated Professional Development",
+    "assignedOn": "2026-11-20",
+    "dueOn": "2026-12-20",
+    "mandatoryModules": 5,
+    "completedModules": 3,
+    "percent": 60,
+    "state": "In Progress",
+    "evidenceId": "lp",
+    "modules": [
+      {
+        "number": 1,
+        "code": "LM01",
+        "courseId": "C00043",
+        "title": "Identify the most important project constraint",
+        "provider": "LinkedIn Learning",
+        "state": "Completed",
+        "completedOn": "2026-11-25",
+        "evidence": "Supplementary activity"
+      },
+      {
+        "number": 2,
+        "code": "LM02",
+        "courseId": "C00044",
+        "title": "Project Management Foundations: Communication",
+        "provider": "LinkedIn Learning",
+        "state": "Completed",
+        "completedOn": "2026-11-25",
+        "evidence": "Supplementary activity"
+      },
+      {
+        "number": 3,
+        "code": "LM03",
+        "courseId": "C00045",
+        "title": "Introduction to Prompt Engineering for Generative AI",
+        "provider": "LinkedIn Learning",
+        "state": "Completed",
+        "completedOn": "2026-11-25",
+        "evidence": "Supplementary activity"
+      },
+      {
+        "number": 4,
+        "code": "LM04",
+        "courseId": "C00046",
+        "title": "Monitor near-critical paths",
+        "provider": "LinkedIn Learning",
+        "state": "Not Started",
+        "completedOn": null,
+        "evidence": null
+      },
+      {
+        "number": 5,
+        "code": "LM05",
+        "courseId": "C00047",
+        "title": "Generative AI: From Prompts to Partnership",
+        "provider": "LinkedIn Learning",
+        "state": "Not Started",
+        "completedOn": null,
+        "evidence": null
+      }
+    ]
+  },
+  "completed": [
+    {
+      "id": "C00006",
+      "title": "SI MOOC SECURITY - PASS",
+      "provider": "IFCAM",
+      "completedOn": "2024-12-30",
+      "due": "2024-12-31",
+      "durationHours": 1.1333,
+      "state": "Completed",
+      "evidenceId": "c006"
+    },
+    {
+      "id": "C00005",
+      "title": "Sanctions internationales : formation générale",
+      "provider": "IFCAM",
+      "completedOn": "2024-11-06",
+      "due": "2024-11-07",
+      "durationHours": 0.75,
+      "state": "Completed",
+      "evidenceId": "c005"
+    },
+    {
+      "id": "C00004",
+      "title": "Lutte contre la fraude / Fight against fraud",
+      "provider": "IFCAM",
+      "completedOn": "2024-10-10",
+      "due": "2024-12-31",
+      "durationHours": 0.5,
+      "state": "Completed",
+      "evidenceId": "c004"
+    }
+  ],
+  "access": [
+    {
+      "platform": "IFCAM",
+      "licenceState": "Active",
+      "renewal": "2027-01-31",
+      "seenInExports": true,
+      "records": 17,
+      "lastAccess": "2025-12-24",
+      "mandatory": {
+        "total": 6,
+        "completed": 3,
+        "open": 3
+      },
+      "licenceEvidenceId": "lic",
+      "recordsEvidenceId": "ifc"
+    },
+    {
+      "platform": "LinkedIn Learning",
+      "licenceState": "Unknown",
+      "renewal": null,
+      "seenInExports": false,
+      "records": null,
+      "lastAccess": null,
+      "mandatory": {
+        "total": 3,
+        "completed": 0,
+        "open": 3
+      },
+      "licenceEvidenceId": null,
+      "recordsEvidenceId": null
+    },
+    {
+      "platform": "Pluralsight",
+      "licenceState": "Unknown",
+      "renewal": null,
+      "seenInExports": false,
+      "records": null,
+      "lastAccess": null,
+      "mandatory": {
+        "total": 0,
+        "completed": 0,
+        "open": 0
+      },
+      "licenceEvidenceId": null,
+      "recordsEvidenceId": null
+    }
+  ],
+  "openOnPlatformWithoutLicence": {
+    "platform": "LinkedIn Learning",
+    "count": 3
+  },
+  "evidence": [
+    {
+      "id": "e2024",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2024-10-31"
+      },
+      "how": {
+        "type": "label",
+        "value": "Entry date 01/10/2024 + 30 days. No IFCAM registration end exists for these courses."
+      },
+      "records": [
+        {
+          "label": "L'Ethique & Vous – Ethics & You",
+          "value": "GROFA4"
+        },
+        {
+          "label": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+          "value": "GRM36A"
+        },
+        {
+          "label": "At the heart of the Societal Project",
+          "value": "GRTASA"
+        }
+      ],
+      "sources": [
+        "HR file, row 280",
+        "PIFOR_Course_Mapping.csv, rows 11, 13 and 14, initial deadline 30 days"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "e055",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2026-12-01"
+      },
+      "how": {
+        "type": "label",
+        "value": "Target date of the mandatory assignment. It has passed, so the training is Non-Compliant since 02/12/2026."
+      },
+      "records": [],
+      "sources": [
+        "Training_Assignments.csv, row 56 (A0055, assigned 20/11/2026)"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "e175",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2026-12-15"
+      },
+      "how": {
+        "type": "label",
+        "value": "Assignment target date. The duration is missing, so the 15-day window for courses up to 20 h applies: At Risk since 30/11/2026, Non-Compliant from 16/12/2026."
+      },
+      "records": [],
+      "sources": [
+        "Training_Assignments.csv, row 176 (A0175, assigned 20/11/2026)"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "e295",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2027-02-01"
+      },
+      "how": {
+        "type": "label",
+        "value": "Assignment target date. It is outside the 15-day warning window, so it is Compliant. It becomes At Risk on 17/01/2027."
+      },
+      "records": [],
+      "sources": [
+        "Training_Assignments.csv, row 296 (A0295, assigned 20/11/2026)"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "c004",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2024-10-10"
+      },
+      "how": {
+        "type": "label",
+        "value": "IFCAM first completion date. It is before the deadline, the IFCAM end of registration 31/12/2024, so the training is Completed."
+      },
+      "records": [
+        {
+          "label": {
+            "type": "label",
+            "value": "Registration"
+          },
+          "value": {
+            "type": "template",
+            "template": "{0} to {1}",
+            "values": [
+              {
+                "type": "date",
+                "value": "2024-10-08"
+              },
+              {
+                "type": "date",
+                "value": "2024-12-31"
+              }
+            ]
+          }
+        },
+        {
+          "label": {
+            "type": "label",
+            "value": "Time spent"
+          },
+          "value": {
+            "type": "hours",
+            "hours": 0.3667,
+            "digits": 4
+          }
+        }
+      ],
+      "sources": [
+        "20261118_Extract_IFCAM - Copia.csv, row 3329 (FOR-3159)",
+        "PIFOR_Course_Mapping.csv, row 5"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "c005",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2024-11-06"
+      },
+      "how": {
+        "type": "label",
+        "value": "IFCAM first completion date. It is before the deadline, the IFCAM end of registration 07/11/2024, so the training is Completed."
+      },
+      "records": [
+        {
+          "label": {
+            "type": "label",
+            "value": "Registration"
+          },
+          "value": {
+            "type": "template",
+            "template": "{0} to {1}",
+            "values": [
+              {
+                "type": "date",
+                "value": "2024-10-09"
+              },
+              {
+                "type": "date",
+                "value": "2024-11-07"
+              }
+            ]
+          }
+        },
+        {
+          "label": {
+            "type": "label",
+            "value": "Time spent"
+          },
+          "value": {
+            "type": "hours",
+            "hours": 5.3667,
+            "digits": 4
+          }
+        }
+      ],
+      "sources": [
+        "20261118_Extract_IFCAM - Copia.csv, row 3330 (FOR-3154)",
+        "PIFOR_Course_Mapping.csv, row 6"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "c006",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2024-12-30"
+      },
+      "how": {
+        "type": "label",
+        "value": "IFCAM first completion date. The Success field is empty; completion relies on the first completion date. It is before the deadline, 31/12/2024."
+      },
+      "records": [
+        {
+          "label": {
+            "type": "label",
+            "value": "Registration"
+          },
+          "value": {
+            "type": "template",
+            "template": "{0} to {1}",
+            "values": [
+              {
+                "type": "date",
+                "value": "2024-10-08"
+              },
+              {
+                "type": "date",
+                "value": "2024-12-31"
+              }
+            ]
+          }
+        },
+        {
+          "label": {
+            "type": "label",
+            "value": "Time spent"
+          },
+          "value": {
+            "type": "hours",
+            "hours": 1.1167,
+            "digits": 4
+          }
+        }
+      ],
+      "sources": [
+        "20261118_Extract_IFCAM - Copia.csv, row 3328 (FOR-8020)",
+        "PIFOR_Course_Mapping.csv, row 7"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "lp",
+      "heading": "Learning path progress",
+      "headline": {
+        "type": "percent",
+        "value": 60
+      },
+      "how": {
+        "type": "template",
+        "template": "{0} completed mandatory modules divided by {1} mandatory modules, times 100. Each module counts once. Optional modules do not change the denominator.",
+        "values": [
+          {
+            "type": "integer",
+            "value": 3
+          },
+          {
+            "type": "integer",
+            "value": 5
+          }
+        ]
+      },
+      "records": [
+        {
+          "label": "Identify the most important project constraint",
+          "value": {
+            "type": "label",
+            "value": "Completed"
+          }
+        },
+        {
+          "label": "Project Management Foundations: Communication",
+          "value": {
+            "type": "label",
+            "value": "Completed"
+          }
+        },
+        {
+          "label": "Introduction to Prompt Engineering for Generative AI",
+          "value": {
+            "type": "label",
+            "value": "Completed"
+          }
+        },
+        {
+          "label": "Monitor near-critical paths",
+          "value": {
+            "type": "label",
+            "value": "Not started"
+          }
+        },
+        {
+          "label": "Generative AI: From Prompts to Partnership",
+          "value": {
+            "type": "label",
+            "value": "Not started"
+          }
+        }
+      ],
+      "sources": [
+        "Learning_Paths.csv, rows 2 to 6 (LP001)",
+        "Module evidence: supplementary activity"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "lic",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "date",
+        "value": "2027-01-31"
+      },
+      "how": {
+        "type": "label",
+        "value": "Renewal date of your IFCAM licence. Its state is Active."
+      },
+      "records": [],
+      "sources": [
+        "Platform_Access.csv, row 56 (ACC055)"
+      ],
+      "referenceDate": "2026-12-10"
+    },
+    {
+      "id": "ifc",
+      "heading": "Where this comes from",
+      "headline": {
+        "type": "template",
+        "template": "{0} records",
+        "values": [
+          {
+            "type": "integer",
+            "value": 17
+          }
+        ]
+      },
+      "how": {
+        "type": "label",
+        "value": "IFCAM registrations matched to your email. Activity shows that you use the platform; it does not grant a licence."
+      },
+      "records": [
+        {
+          "label": {
+            "type": "label",
+            "value": "Registrations"
+          },
+          "value": {
+            "type": "integer",
+            "value": 17
+          }
+        },
+        {
+          "label": {
+            "type": "label",
+            "value": "With a first completion"
+          },
+          "value": {
+            "type": "integer",
+            "value": 8
+          }
+        },
+        {
+          "label": {
+            "type": "label",
+            "value": "Last access"
+          },
+          "value": {
+            "type": "date",
+            "value": "2025-12-24"
+          }
+        },
+        {
+          "label": {
+            "type": "label",
+            "value": "Time spent"
+          },
+          "value": {
+            "type": "hours",
+            "hours": 22.4833,
+            "digits": 4
+          }
+        }
+      ],
+      "sources": [
+        "20261118_Extract_IFCAM - Copia.csv, rows 3325 to 3341"
+      ],
+      "referenceDate": "2026-12-10"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "request": {
+    "id": "R055",
+    "courseId": "C00055",
+    "course": "Media update: From text-to-image to 3D and beyond",
+    "costEur": 0,
+    "sentOn": "2026-11-20",
+    "currentStep": "Training",
+    "afterApprover": "Adriana Ramos",
+    "state": "Pending",
+    "statusLabel": "Waiting for Training",
+    "manager": "Adriana Ramos",
+    "managerDecidedOn": "2026-11-21",
+    "costCentre": null,
+    "steps": [
+      {
+        "role": "Manager",
+        "status": "done",
+        "actor": "Adriana Ramos",
+        "date": "2026-11-21"
+      },
+      {
+        "role": "Training",
+        "status": "now",
+        "actor": null,
+        "date": "2026-11-21"
+      },
+      {
+        "role": "Finance",
+        "status": "skip",
+        "actor": null,
+        "date": null
+      }
+    ]
+  },
+  "employee": "Adriana Esteves",
+  "trainingOwner": "Pedro Almeida Luar",
+  "referenceDate": "2026-12-10",
+  "catalogueCostEur": 0,
+  "justification": "Synthetic professional development request",
+  "attachments": [],
+  "attachmentPreset": {
+    "fileName": "justification.pdf",
+    "kind": "PDF",
+    "addedOn": "2026-12-10"
+  },
+  "history": [
+    {
+      "date": "2026-11-21",
+      "actor": "Training",
+      "what": "Waiting for Training to decide",
+      "state": "Pending"
+    },
+    {
+      "date": "2026-11-21",
+      "actor": "Adriana Ramos",
+      "what": "Approved by the Manager",
+      "state": "Approved"
+    },
+    {
+      "date": "2026-11-20",
+      "actor": "Lighthouse",
+      "what": "Finance step skipped, the request is free",
+      "state": "Not Applicable"
+    },
+    {
+      "date": "2026-11-20",
+      "actor": "Adriana Esteves",
+      "what": "Request sent to Adriana Ramos",
+      "state": "Pending"
+    }
+  ],
+  "cancelledHistory": [
+    {
+      "date": "2026-12-10",
+      "actor": "Adriana Esteves",
+      "what": "Request cancelled",
+      "state": "Rejected"
+    },
+    {
+      "date": "2026-11-21",
+      "actor": "Adriana Ramos",
+      "what": "Approved by the Manager",
+      "state": "Approved"
+    },
+    {
+      "date": "2026-11-20",
+      "actor": "Adriana Esteves",
+      "what": "Request sent to Adriana Ramos",
+      "state": "Pending"
+    }
+  ],
+  "cancelledLabel": "Cancelled",
+  "cancelledState": "Not Applicable"
+}

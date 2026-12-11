@@ -1,0 +1,413 @@
+{
+  "files": [
+    {
+      "id": "f0",
+      "title": "KLx360 HR export",
+      "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+      "dataset": "Reference",
+      "rowsRead": 2360,
+      "accepted": 2360,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 2360
+      }
+    },
+    {
+      "id": "f1",
+      "title": "Previous IFCAM directory",
+      "fileName": "generic_KLx_AC_PIFOR_20261106.csv",
+      "dataset": "Reference",
+      "rowsRead": 1155,
+      "accepted": 1155,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 1155
+      }
+    },
+    {
+      "id": "f2",
+      "title": "IFCAM activity extract",
+      "fileName": "20261118_Extract_IFCAM - Copia.csv",
+      "dataset": "Reference",
+      "rowsRead": 3870,
+      "accepted": 3837,
+      "unmatched": 33,
+      "secondImport": {
+        "added": 0,
+        "skipped": 3870
+      }
+    },
+    {
+      "id": "f3",
+      "title": "LinkedIn learner detail",
+      "fileName": "LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv",
+      "dataset": "Reference",
+      "rowsRead": 603,
+      "accepted": 603,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 603
+      }
+    },
+    {
+      "id": "f4",
+      "title": "Pluralsight course summary",
+      "fileName": "Pluralsight_CourseSummary_202610.csv",
+      "dataset": "Reference",
+      "rowsRead": 67,
+      "accepted": 67,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 67
+      }
+    },
+    {
+      "id": "f5",
+      "title": "Training catalogue",
+      "fileName": "Training_Catalogue.csv",
+      "dataset": "Complementary",
+      "rowsRead": 385,
+      "accepted": 385,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 385
+      }
+    },
+    {
+      "id": "f6",
+      "title": "Assignments",
+      "fileName": "Training_Assignments.csv",
+      "dataset": "Complementary",
+      "rowsRead": 300,
+      "accepted": 300,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 300
+      }
+    },
+    {
+      "id": "f7",
+      "title": "Requests",
+      "fileName": "Training_Requests.csv",
+      "dataset": "Complementary",
+      "rowsRead": 100,
+      "accepted": 100,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 100
+      }
+    },
+    {
+      "id": "f8",
+      "title": "Approvals",
+      "fileName": "Training_Approvals.csv",
+      "dataset": "Complementary",
+      "rowsRead": 160,
+      "accepted": 160,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 160
+      }
+    },
+    {
+      "id": "f9",
+      "title": "Certifications",
+      "fileName": "Certifications.csv",
+      "dataset": "Complementary",
+      "rowsRead": 60,
+      "accepted": 60,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 60
+      }
+    },
+    {
+      "id": "f10",
+      "title": "Platform access",
+      "fileName": "Platform_Access.csv",
+      "dataset": "Complementary",
+      "rowsRead": 100,
+      "accepted": 100,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 100
+      }
+    },
+    {
+      "id": "f11",
+      "title": "Supplementary activity",
+      "fileName": "Supplementary_Learning_Activity.csv",
+      "dataset": "Complementary",
+      "rowsRead": 190,
+      "accepted": 190,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 190
+      }
+    },
+    {
+      "id": "f12",
+      "title": "Learning paths and assignments",
+      "fileName": "Learning_Paths.csv and Learning_Path_Assignments.csv",
+      "dataset": "Complementary",
+      "rowsRead": 35,
+      "accepted": 35,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 35
+      }
+    },
+    {
+      "id": "f13",
+      "title": "Movements",
+      "fileName": "Employee_Movements.csv",
+      "dataset": "Complementary",
+      "rowsRead": 9,
+      "accepted": 9,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 9
+      }
+    },
+    {
+      "id": "f14",
+      "title": "Contract history",
+      "fileName": "Employee_Contract_History.csv",
+      "dataset": "Complementary",
+      "rowsRead": 321,
+      "accepted": 321,
+      "unmatched": 0,
+      "secondImport": {
+        "added": 0,
+        "skipped": 321
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "id": "g0",
+      "type": "Unresolved person",
+      "file": "IFCAM extract",
+      "row": 1127,
+      "raw": "Email address: hel*** (masked), not found in HR",
+      "outcome": "Unresolved",
+      "rule": "The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.",
+      "next": "The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name."
+    },
+    {
+      "id": "g1",
+      "type": "Unresolved person",
+      "file": "IFCAM extract",
+      "row": 1128,
+      "raw": "Email address: hel*** (masked), not found in HR",
+      "outcome": "Unresolved",
+      "rule": "The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.",
+      "next": "The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name."
+    },
+    {
+      "id": "g2",
+      "type": "Unresolved person",
+      "file": "IFCAM extract",
+      "row": 1129,
+      "raw": "Email address: hel*** (masked), not found in HR",
+      "outcome": "Unresolved",
+      "rule": "The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.",
+      "next": "The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name."
+    },
+    {
+      "id": "g3",
+      "type": "Unresolved person",
+      "file": "IFCAM extract",
+      "row": 1589,
+      "raw": "Email address: ant*** (masked), not found in HR",
+      "outcome": "Unresolved",
+      "rule": "The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.",
+      "next": "The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name."
+    },
+    {
+      "id": "g4",
+      "type": "Unresolved person",
+      "file": "IFCAM extract",
+      "row": 1590,
+      "raw": "Email address: ant*** (masked), not found in HR",
+      "outcome": "Unresolved",
+      "rule": "The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.",
+      "next": "The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name."
+    },
+    {
+      "id": "g5",
+      "type": "Unresolved person",
+      "file": "IFCAM extract",
+      "row": 1591,
+      "raw": "Email address: ant*** (masked), not found in HR",
+      "outcome": "Unresolved",
+      "rule": "The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.",
+      "next": "The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name."
+    },
+    {
+      "id": "g6",
+      "type": "Ambiguous number",
+      "file": "IFCAM extract",
+      "row": 527,
+      "raw": "Time spent (min): 1,249",
+      "outcome": "Hours missing",
+      "rule": "Time spent is read in minutes. A value such as 1,249 could use a thousands separator or a decimal comma, so it is not guessed.",
+      "next": "Hours stay missing for this row until the rule is confirmed. They are not counted as 0 and not guessed. 8 rows are affected."
+    },
+    {
+      "id": "g7",
+      "type": "Ambiguous number",
+      "file": "IFCAM extract",
+      "row": 681,
+      "raw": "Time spent (min): 1,259",
+      "outcome": "Hours missing",
+      "rule": "Time spent is read in minutes. A value such as 1,249 could use a thousands separator or a decimal comma, so it is not guessed.",
+      "next": "Hours stay missing for this row until the rule is confirmed. They are not counted as 0 and not guessed. 8 rows are affected."
+    },
+    {
+      "id": "g8",
+      "type": "Ambiguous number",
+      "file": "IFCAM extract",
+      "row": 1013,
+      "raw": "Time spent (min): 4,174",
+      "outcome": "Hours missing",
+      "rule": "Time spent is read in minutes. A value such as 1,249 could use a thousands separator or a decimal comma, so it is not guessed.",
+      "next": "Hours stay missing for this row until the rule is confirmed. They are not counted as 0 and not guessed. 8 rows are affected."
+    },
+    {
+      "id": "g9",
+      "type": "Ambiguous number",
+      "file": "IFCAM extract",
+      "row": 2213,
+      "raw": "Time spent (min): 6,203",
+      "outcome": "Hours missing",
+      "rule": "Time spent is read in minutes. A value such as 1,249 could use a thousands separator or a decimal comma, so it is not guessed.",
+      "next": "Hours stay missing for this row until the rule is confirmed. They are not counted as 0 and not guessed. 8 rows are affected."
+    },
+    {
+      "id": "g10",
+      "type": "Ambiguous number",
+      "file": "IFCAM extract",
+      "row": 3670,
+      "raw": "Time spent (min): 1,146",
+      "outcome": "Hours missing",
+      "rule": "Time spent is read in minutes. A value such as 1,249 could use a thousands separator or a decimal comma, so it is not guessed.",
+      "next": "Hours stay missing for this row until the rule is confirmed. They are not counted as 0 and not guessed. 8 rows are affected."
+    },
+    {
+      "id": "g11",
+      "type": "Contradiction",
+      "file": "IFCAM extract",
+      "row": 7,
+      "raw": "Success: empty · first completion: 16/11/2023 15:24",
+      "outcome": "Date wins",
+      "rule": "IFCAM completion relies on the first completion date, not on Success.",
+      "next": "The row counts as completed on that date. Success is ignored. 202 rows in the extract are in this situation."
+    },
+    {
+      "id": "g12",
+      "type": "Contradiction",
+      "file": "IFCAM extract",
+      "row": 22,
+      "raw": "Success: empty · first completion: 28/11/2023 17:13",
+      "outcome": "Date wins",
+      "rule": "IFCAM completion relies on the first completion date, not on Success.",
+      "next": "The row counts as completed on that date. Success is ignored. 202 rows in the extract are in this situation."
+    },
+    {
+      "id": "g13",
+      "type": "Contradiction",
+      "file": "IFCAM extract",
+      "row": 41,
+      "raw": "Success: empty · first completion: 25/12/2023 23:37",
+      "outcome": "Date wins",
+      "rule": "IFCAM completion relies on the first completion date, not on Success.",
+      "next": "The row counts as completed on that date. Success is ignored. 202 rows in the extract are in this situation."
+    },
+    {
+      "id": "g14",
+      "type": "Missing hours",
+      "file": "LinkedIn learner detail",
+      "row": 2,
+      "raw": "Hours Viewed: empty",
+      "outcome": "Kept as missing",
+      "rule": "A missing value stays missing. Hours are never replaced by 0 and estimated durations are never added.",
+      "next": "The record is kept, but its hours are left out of the totals. 262 rows are affected."
+    },
+    {
+      "id": "g15",
+      "type": "Missing hours",
+      "file": "LinkedIn learner detail",
+      "row": 5,
+      "raw": "Hours Viewed: empty",
+      "outcome": "Kept as missing",
+      "rule": "A missing value stays missing. Hours are never replaced by 0 and estimated durations are never added.",
+      "next": "The record is kept, but its hours are left out of the totals. 262 rows are affected."
+    },
+    {
+      "id": "g16",
+      "type": "Missing hours",
+      "file": "LinkedIn learner detail",
+      "row": 8,
+      "raw": "Hours Viewed: empty",
+      "outcome": "Kept as missing",
+      "rule": "A missing value stays missing. Hours are never replaced by 0 and estimated durations are never added.",
+      "next": "The record is kept, but its hours are left out of the totals. 262 rows are affected."
+    },
+    {
+      "id": "g17",
+      "type": "No business unit",
+      "file": "KLx360 HR export",
+      "row": null,
+      "raw": "Business Unit: empty, new joiner",
+      "outcome": "Quarantined",
+      "rule": "A new record whose primary business unit is missing or unsupported is quarantined. An existing row would be preserved and flagged.",
+      "next": "The person is held in quarantine and is not exported to the directory."
+    },
+    {
+      "id": "g18",
+      "type": "Possible instruction found in source data",
+      "file": "Test copy for AT12",
+      "row": null,
+      "raw": "Text that reads like an instruction (content not shown)",
+      "outcome": "Flagged",
+      "rule": "Text inside source data is untrusted content. It is shown as data and never followed as an instruction.",
+      "next": "It is flagged here and never sent on as an instruction. The baseline files contain none; the test copy plants one for AT12."
+    }
+  ],
+  "unresolved": {
+    "count": 33,
+    "how": "IFCAM rows whose email matches no person in the HR file. They stay visible as unresolved and never count for anyone.",
+    "file": "20261118_Extract_IFCAM - Copia.csv",
+    "sampleRows": [
+      1127,
+      1128,
+      1129,
+      1589,
+      1590
+    ],
+    "moreRows": 28
+  },
+  "uploadHints": [
+    "Rows already imported are skipped, so nothing is duplicated.",
+    "Rows that match nobody are kept as unresolved and shown in Diagnostics.",
+    "Out-of-range values and unclear numbers get a diagnostic, never a guess."
+  ],
+  "initial": {
+    "fileId": "f2",
+    "diagnosticId": "g0"
+  }
+}

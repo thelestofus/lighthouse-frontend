@@ -1,0 +1,37 @@
+import type { IconName } from '../Icon/Icon'
+import { paths } from '../../app/paths'
+import type { Role } from '../../services/session'
+
+export interface NavItem {
+  label: string
+  to: string
+  icon: IconName
+  end?: boolean
+}
+
+export const NAV: Record<Role, readonly NavItem[]> = {
+  Employee: [
+    { label: 'Home', to: paths.employee.home, icon: 'home', end: true },
+    { label: 'My training', to: paths.employee.training(), icon: 'doc' },
+    { label: 'Catalogue', to: paths.employee.catalogue, icon: 'search' },
+    { label: 'Requests', to: paths.employee.requests, icon: 'inbox' },
+    { label: 'Certifications', to: paths.employee.certifications, icon: 'badge' },
+  ],
+  Manager: [
+    { label: 'My team', to: paths.manager.team, icon: 'users' },
+    { label: 'Approvals', to: paths.manager.approvals, icon: 'inbox' },
+  ],
+  Training: [
+    { label: 'Dashboard', to: paths.training.dashboard, icon: 'chart', end: true },
+    { label: 'IFCAM sync', to: paths.training.sync, icon: 'sync' },
+    { label: 'Approvals', to: paths.training.approvals, icon: 'inbox' },
+    { label: 'Catalogue', to: paths.training.catalogue, icon: 'search' },
+    { label: 'Certifications', to: paths.training.certifications, icon: 'badge' },
+    { label: 'Imports', to: paths.training.imports, icon: 'upload' },
+    { label: 'Rules', to: paths.training.rules, icon: 'sliders' },
+    { label: 'Audit trail', to: paths.training.audit, icon: 'list' },
+    { label: 'AI quality', to: paths.training.quality, icon: 'shield' },
+    { label: 'Acceptance', to: paths.training.acceptance, icon: 'board' },
+  ],
+  Finance: [{ label: 'Approvals', to: paths.finance.approvals, icon: 'inbox' }],
+}

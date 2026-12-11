@@ -1,0 +1,9 @@
+.intro {
+  margin: 0;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}

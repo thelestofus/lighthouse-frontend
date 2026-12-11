@@ -1,0 +1,66 @@
+import { paths } from '../../../app/paths'
+import { ButtonLink } from '../../../components/Button/Button'
+import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../../components/DataTable'
+import type { Column } from '../../../components/DataTable'
+import { NumButton } from '../../../components/NumButton/NumButton'
+import { StateBadge } from '../../../components/StateBadge/StateBadge'
+import { useI18n } from '../../../i18n/useI18n'
+import { textSortValue } from '../../../lib/sort'
+import type { TableSort, TodoTraining } from '../../../services/types/employee-learning'
+
+const SEVERITY: Record<string, number> = { 'Non-Compliant': 1, 'At Risk': 2, Compliant: 3 }
+
+export interface TodoPanelProps {
+  rows: readonly TodoTraining[]
+  sort: TableSort
+  pageSize: number
+  openEvidence: (evidenceId: string) => void
+}
+
+export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps) {
+  const { t, fmt } = useI18n()
+  const columns: Column<TodoTraining>[] = [
+    {
+      id: 'title',
+      label: t('Training'),
+      width: 38,
+      render: (row) => (
+        <>
+          <CellLink to={paths.employee.course(row.id)}>{row.title}</CellLink>
+          <CellSub>{t('{0} · {1} complete', row.provider, fmt.percent(row.percentComplete, 0))}</CellSub>
+        </>
+      ),
+      sortValue: (row) => textSortValue(row.title),
+    },
+    {
+      id: 'due',
+      label: t('Due'),
+      width: 11,
+      render: (row) => <NumButton onClick={() => openEvidence(row.evidenceId)}>{fmt.date(row.due)}</NumButton>,
+      sortValue: (row) => row.due,
+    },
+    { id: 'origin', label: t('Deadline from'), width: 20, numeric: true, render: (row) => t(row.origin), sortValue: (row) => textSortValue(row.origin) },
+    {
+      id: 'duration',
+      label: t('Duration'),
+      width: 10,
+      render: (row) => (row.durationHours === null ? <CellMuted>{t('missing')}</CellMuted> : fmt.duration(row.durationHours)),
+      sortValue: (row) => row.durationHours,
+    },
+    { id: 'state', label: t('State'), width: 15, render: (row) => <StateBadge state={row.state} />, sortValue: (row) => SEVERITY[row.state] ?? null },
+    {
+      id: 'actions',
+      label: '',
+      width: 6,
+      align: 'right',
+      sortable: false,
+      render: (row) => (
+        <ButtonLink to={paths.employee.course(row.id)} kind="out" size="sm" ariaLabel={t('Open {0}', row.title)}>
+          {t('Open')}
+        </ButtonLink>
+      ),
+    },
+  ]
+  const table = useTableState(rows, { columns, sortKey: sort.column, direction: sort.direction, pageSize })
+  return <DataTable table={table} columns={columns} caption={t('Mandatory trainings to do')} hidePager />
+}

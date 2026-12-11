@@ -1,0 +1,24 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-14);
+  white-space: nowrap;
+}
+
+.neutral {
+  background: var(--color-neutral-bg);
+  color: var(--color-muted);
+}
+
+.ai {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.warn {
+  background: var(--color-warn-bg);
+  color: var(--color-amber);
+}

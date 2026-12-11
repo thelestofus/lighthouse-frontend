@@ -1,0 +1,91 @@
+.scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  font-size: var(--font-15);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table td,
+.table th {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.table tbody td,
+.table tbody th {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.table tbody tr:hover td,
+.table tbody tr:hover th {
+  background: var(--color-row-hover);
+}
+
+.alignLeft {
+  text-align: left;
+}
+
+.alignRight {
+  text-align: right;
+}
+
+.alignCenter {
+  text-align: center;
+}
+
+.min560 {
+  min-width: var(--size-560);
+}
+
+.min600 {
+  min-width: var(--size-600);
+}
+
+.min620 {
+  min-width: var(--size-620);
+}
+
+.min640 {
+  min-width: var(--size-640);
+}
+
+.min720 {
+  min-width: var(--size-720);
+}
+
+.min760 {
+  min-width: var(--size-760);
+}
+
+.min780 {
+  min-width: var(--size-780);
+}
+
+.min820 {
+  min-width: var(--size-820);
+}
+
+.min860 {
+  min-width: var(--size-860);
+}
+
+.min980 {
+  min-width: var(--size-980);
+}
+
+.min1000 {
+  min-width: var(--size-1000);
+}
+
+.fixed {
+  table-layout: fixed;
+}

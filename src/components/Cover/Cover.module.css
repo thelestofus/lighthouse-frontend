@@ -1,0 +1,48 @@
+.cover {
+  display: grid;
+  place-items: center;
+}
+
+.wide {
+  aspect-ratio: 16 / 9;
+}
+
+.banner {
+  aspect-ratio: 5 / 2;
+}
+
+.radius0 {
+  border-radius: 0;
+}
+
+.radius8 {
+  border-radius: var(--radius-8);
+}
+
+.radius10 {
+  border-radius: var(--radius-10);
+}
+
+.radius12 {
+  border-radius: var(--radius-12);
+}
+
+.ifcam {
+  background: var(--color-cover-ifcam-bg);
+  color: var(--color-cover-ifcam);
+}
+
+.linkedin {
+  background: var(--color-cover-linkedin-bg);
+  color: var(--color-cover-linkedin);
+}
+
+.pluralsight {
+  background: var(--color-cover-pluralsight-bg);
+  color: var(--color-cover-pluralsight);
+}
+
+.fallback {
+  background: var(--color-cover-default-bg);
+  color: var(--color-muted);
+}

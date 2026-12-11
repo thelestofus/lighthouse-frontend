@@ -1,0 +1,136 @@
+{
+  "referenceDates": [
+    "2026-12-10",
+    "2026-12-15",
+    "2026-12-16"
+  ],
+  "initial": {
+    "dateIndex": 1,
+    "savedDateIndex": 0
+  },
+  "parameters": [
+    {
+      "id": "pp0",
+      "label": "Short or long course boundary",
+      "value": 20,
+      "unit": "hours"
+    },
+    {
+      "id": "pp1",
+      "label": "Warning window, short courses",
+      "value": 15,
+      "unit": "days"
+    },
+    {
+      "id": "pp2",
+      "label": "Warning window, long courses",
+      "value": 30,
+      "unit": "days"
+    },
+    {
+      "id": "pp3",
+      "label": "Certification window",
+      "value": 60,
+      "unit": "days"
+    },
+    {
+      "id": "pp4",
+      "label": "Initial deadline for new people",
+      "value": 30,
+      "unit": "days"
+    }
+  ],
+  "notification": {
+    "label": "Notifications",
+    "options": [
+      "When a status changes",
+      "Once a day"
+    ],
+    "value": "When a status changes"
+  },
+  "previews": [
+    {
+      "date": "2026-12-10",
+      "comparedWith": null,
+      "becomeAtRisk": 0,
+      "becomeNonCompliant": 0,
+      "peopleToAtRisk": 0,
+      "employeeRate": 4.18,
+      "affected": [],
+      "moreAffected": 0,
+      "evidence": null
+    },
+    {
+      "date": "2026-12-15",
+      "comparedWith": "2026-12-10",
+      "becomeAtRisk": 53,
+      "becomeNonCompliant": 0,
+      "peopleToAtRisk": 8,
+      "employeeRate": 4.18,
+      "affected": [],
+      "moreAffected": 0,
+      "evidence": {
+        "value": 53,
+        "how": "Incomplete obligations whose target date enters the 15-day or 30-day warning window between 10/12 and 15/12/2026.",
+        "sources": [
+          "Obligations recalculated on a copy, nothing saved"
+        ]
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "comparedWith": "2026-12-15",
+      "becomeAtRisk": 20,
+      "becomeNonCompliant": 31,
+      "peopleToAtRisk": 3,
+      "employeeRate": 4.18,
+      "affected": [
+        {
+          "person": "Adriana Esteves",
+          "courseId": "C00175",
+          "course": "Project Management Foundations: Budgets",
+          "due": "2026-12-15"
+        },
+        {
+          "person": "Daniela Barros",
+          "courseId": "C00022",
+          "course": "Connaissance du Groupe Crédit Agricole",
+          "due": "2026-12-15"
+        },
+        {
+          "person": "Lara Dias",
+          "courseId": "C00031",
+          "course": "Essentiels de la taxonomie européenne",
+          "due": "2026-12-15"
+        },
+        {
+          "person": "Isabel Dias",
+          "courseId": "C00040",
+          "course": "Acculturation du réseau à l'IA et l'IA GEN",
+          "due": "2026-12-15"
+        },
+        {
+          "person": "Gabriel Esteves",
+          "courseId": "C00049",
+          "course": "Tips for writing effective Copilot agent instructions",
+          "due": "2026-12-15"
+        },
+        {
+          "person": "Tiago Faria",
+          "courseId": "C00058",
+          "course": "Python for Data Science and Machine Learning Essential Training Part 1",
+          "due": "2026-12-15"
+        }
+      ],
+      "moreAffected": 25,
+      "evidence": {
+        "value": 31,
+        "how": "Incomplete obligations with target date 15/12/2026. On 16/12/2026 the target date is in the past, so they are Non-Compliant.",
+        "sources": [
+          "Obligations recalculated on a copy, nothing saved",
+          "Warning window for courses under 20 h: 15 days"
+        ]
+      }
+    }
+  ]
+}

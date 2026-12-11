@@ -1,0 +1,57 @@
+import type { Role } from '../services/session'
+
+const id = (value: string): string => encodeURIComponent(value)
+
+export type TrainingTab = 'todo' | 'recommended' | 'path' | 'completed' | 'access'
+
+export const paths = {
+  signIn: '/sign-in',
+  components: '/components',
+  employee: {
+    home: '/employee',
+    training: (tab: TrainingTab = 'todo') => (tab === 'todo' ? '/employee/training' : `/employee/training/${tab}`),
+    catalogue: '/employee/catalogue',
+    course: (courseId: string) => `/employee/catalogue/${id(courseId)}`,
+    requests: '/employee/requests',
+    request: (requestId: string) => `/employee/requests/${id(requestId)}`,
+    certifications: '/employee/certifications',
+    certification: (certificationId: string) => `/employee/certifications/${id(certificationId)}`,
+    notifications: '/employee/notifications',
+    assistant: '/employee/assistant',
+  },
+  manager: {
+    team: '/manager/team',
+    person: (personId: string) => `/manager/team/${id(personId)}`,
+    approvals: '/manager/approvals',
+    approval: (requestId: string) => `/manager/approvals/${id(requestId)}`,
+  },
+  training: {
+    dashboard: '/training',
+    sync: '/training/sync',
+    approvals: '/training/approvals',
+    approval: (requestId: string) => `/training/approvals/${id(requestId)}`,
+    catalogue: '/training/catalogue',
+    newCourse: '/training/catalogue/new',
+    course: (courseId: string) => `/training/catalogue/${id(courseId)}`,
+    editCourse: (courseId: string) => `/training/catalogue/${id(courseId)}/edit`,
+    certifications: '/training/certifications',
+    certification: (certificationId: string) => `/training/certifications/${id(certificationId)}`,
+    imports: '/training/imports',
+    rules: '/training/rules',
+    audit: '/training/audit',
+    quality: '/training/quality',
+    acceptance: '/training/acceptance',
+    acceptanceCase: (caseId: string) => `/training/acceptance/${id(caseId)}`,
+  },
+  finance: {
+    approvals: '/finance/approvals',
+    approval: (requestId: string) => `/finance/approvals/${id(requestId)}`,
+  },
+} as const
+
+export const HOME: Record<Role, string> = {
+  Employee: paths.employee.home,
+  Manager: paths.manager.team,
+  Training: paths.training.dashboard,
+  Finance: paths.finance.approvals,
+}

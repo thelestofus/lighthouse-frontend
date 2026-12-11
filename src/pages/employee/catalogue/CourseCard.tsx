@@ -1,0 +1,44 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { paths } from '../../../app/paths'
+import { Cover } from '../../../components/Cover/Cover'
+import { useI18n } from '../../../i18n/useI18n'
+import { cx } from '../../../lib/cx'
+import { PROVIDER_LABELS } from '../../../services/types/employee-records'
+import type { CatalogueCourse } from '../../../services/types/employee-records'
+import styles from './CourseCard.module.css'
+
+export function CourseMeta({ course }: { course: CatalogueCourse }) {
+  const { t, fmt } = useI18n()
+  const duration = course.durationHours === null ? t('missing') : fmt.duration(course.durationHours)
+  const cost = course.costEur === 0 ? t('Free') : `${fmt.integer(course.costEur)} EUR`
+  return (
+    <div className={styles.meta}>
+      <span>{PROVIDER_LABELS[course.provider]}</span>
+      <span aria-hidden="true">·</span>
+      <span>{duration}</span>
+      <span aria-hidden="true">·</span>
+      <span>{cost}</span>
+    </div>
+  )
+}
+
+export function CourseCard({ course, why }: { course: CatalogueCourse; why: string | null }) {
+  const { t } = useI18n()
+  return (
+    <Link to={paths.employee.course(course.id)} title={course.title} className={cx('quiet', styles.card)}>
+      <Cover provider={course.provider} radius={0} />
+      <div className={styles.body}>
+        <h3 className={styles.title}>{course.title}</h3>
+        {why !== null && <p className={styles.why}>{t('Why: {0}', t(why))}</p>}
+        <div className={styles.metaSlot}>
+          <CourseMeta course={course} />
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+export function CourseGrid({ children }: { children: ReactNode }) {
+  return <div className={styles.grid}>{children}</div>
+}

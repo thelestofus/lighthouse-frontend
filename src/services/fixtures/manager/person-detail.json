@@ -1,0 +1,259 @@
+{
+  "personId": "adriana.esteves.00279",
+  "profile": {
+    "team": "FBI - BUS",
+    "entryDate": "2024-10-01",
+    "manager": "Adriana Ramos"
+  },
+  "headline": {
+    "overdue": 4,
+    "dueSoon": {
+      "count": 1,
+      "inDays": 5
+    },
+    "shortestThree": 3,
+    "shortestThreeHours": 1.6667
+  },
+  "recoveryPlan": [
+    {
+      "rank": 1,
+      "courseId": "C00012",
+      "title": "L'Ethique & Vous – Ethics & You",
+      "provider": "IFCAM",
+      "dueDate": "2024-10-31",
+      "durationHours": 0.25
+    },
+    {
+      "rank": 2,
+      "courseId": "C00010",
+      "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+      "provider": "IFCAM",
+      "dueDate": "2024-10-31",
+      "durationHours": 0.6667
+    },
+    {
+      "rank": 3,
+      "courseId": "C00013",
+      "title": "At the heart of the Societal Project",
+      "provider": "IFCAM",
+      "dueDate": "2024-10-31",
+      "durationHours": 0.75
+    },
+    {
+      "rank": null,
+      "courseId": "C00055",
+      "title": "Media update: From text-to-image to 3D and beyond",
+      "provider": "LinkedIn",
+      "dueDate": "2026-12-01",
+      "durationHours": null
+    }
+  ],
+  "obligations": [
+    {
+      "id": "o12",
+      "courseId": "C00012",
+      "title": "L'Ethique & Vous – Ethics & You",
+      "kind": "PIFOR",
+      "provider": "IFCAM",
+      "durationHours": 0.25,
+      "dueDate": "2024-10-31",
+      "completedOn": null,
+      "daysUntilDue": null,
+      "deadlineOrigin": "Entry date + 30 days",
+      "state": "Non-Compliant",
+      "explanation": "Entry date 01/10/2024 + 30 days. No IFCAM registration end exists for this course.",
+      "source": "HR file, entry date of Adriana Esteves · PIFOR_Course_Mapping.csv, initial deadline 30 days"
+    },
+    {
+      "id": "o10",
+      "courseId": "C00010",
+      "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+      "kind": "PIFOR",
+      "provider": "IFCAM",
+      "durationHours": 0.6667,
+      "dueDate": "2024-10-31",
+      "completedOn": null,
+      "daysUntilDue": null,
+      "deadlineOrigin": "Entry date + 30 days",
+      "state": "Non-Compliant",
+      "explanation": "Entry date 01/10/2024 + 30 days. No IFCAM registration end exists for this course.",
+      "source": "HR file, entry date of Adriana Esteves · PIFOR_Course_Mapping.csv, initial deadline 30 days"
+    },
+    {
+      "id": "o13",
+      "courseId": "C00013",
+      "title": "At the heart of the Societal Project",
+      "kind": "PIFOR",
+      "provider": "IFCAM",
+      "durationHours": 0.75,
+      "dueDate": "2024-10-31",
+      "completedOn": null,
+      "daysUntilDue": null,
+      "deadlineOrigin": "Entry date + 30 days",
+      "state": "Non-Compliant",
+      "explanation": "Entry date 01/10/2024 + 30 days. No IFCAM registration end exists for this course.",
+      "source": "HR file, entry date of Adriana Esteves · PIFOR_Course_Mapping.csv, initial deadline 30 days"
+    },
+    {
+      "id": "o55",
+      "courseId": "C00055",
+      "title": "Media update: From text-to-image to 3D and beyond",
+      "kind": "Mandatory",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "dueDate": "2026-12-01",
+      "completedOn": null,
+      "daysUntilDue": null,
+      "deadlineOrigin": "Assignment target date",
+      "state": "Non-Compliant",
+      "explanation": "Mandatory assignment A0055, assigned 20/11/2026 with target date 01/12/2026. Not completed on 10/12/2026.",
+      "source": "Training_Assignments.csv, A0055"
+    },
+    {
+      "id": "o175",
+      "courseId": "C00175",
+      "title": "Project Management Foundations: Budgets",
+      "kind": "Mandatory",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "dueDate": "2026-12-15",
+      "completedOn": null,
+      "daysUntilDue": 5,
+      "deadlineOrigin": "Assignment target date",
+      "state": "At Risk",
+      "explanation": "Mandatory assignment A0175, target date 15/12/2026. It is inside the 15-day warning window, so At Risk until 15/12/2026 and Non-Compliant from 16/12/2026.",
+      "source": "Training_Assignments.csv, A0175 · Warning window for courses under 20 h: 15 days"
+    },
+    {
+      "id": "o295",
+      "courseId": "C00295",
+      "title": "SQL Essential Training",
+      "kind": "Mandatory",
+      "provider": "LinkedIn",
+      "durationHours": null,
+      "dueDate": "2027-02-01",
+      "completedOn": null,
+      "daysUntilDue": 53,
+      "deadlineOrigin": "Assignment target date",
+      "state": "Compliant",
+      "explanation": "Mandatory assignment A0295, target date 01/02/2027. Outside the 15-day warning window, so Compliant.",
+      "source": "Training_Assignments.csv, A0295"
+    },
+    {
+      "id": "o05",
+      "courseId": "C00005",
+      "title": "Sanctions internationales : formation générale",
+      "kind": "PIFOR",
+      "provider": "IFCAM",
+      "durationHours": 0.75,
+      "dueDate": "2024-11-07",
+      "completedOn": "2024-11-06",
+      "daysUntilDue": null,
+      "deadlineOrigin": "IFCAM registration end",
+      "state": "Completed",
+      "explanation": "First completion in IFCAM on 06/11/2024, before the registration end 07/11/2024.",
+      "source": "IFCAM extract, Sanctions internationales : formation générale"
+    },
+    {
+      "id": "o04",
+      "courseId": "C00004",
+      "title": "Lutte contre la fraude / Fight against fraud",
+      "kind": "PIFOR",
+      "provider": "IFCAM",
+      "durationHours": 0.5,
+      "dueDate": "2024-12-31",
+      "completedOn": "2024-10-10",
+      "daysUntilDue": null,
+      "deadlineOrigin": "IFCAM registration end",
+      "state": "Completed",
+      "explanation": "First completion in IFCAM on 10/10/2024, before the registration end 31/12/2024.",
+      "source": "IFCAM extract, Lutte contre la fraude / Fight against fraud"
+    },
+    {
+      "id": "o06",
+      "courseId": "C00006",
+      "title": "SI MOOC SECURITY - PASS",
+      "kind": "PIFOR",
+      "provider": "IFCAM",
+      "durationHours": 1.1333,
+      "dueDate": "2024-12-31",
+      "completedOn": "2024-12-30",
+      "daysUntilDue": null,
+      "deadlineOrigin": "IFCAM registration end",
+      "state": "Completed",
+      "explanation": "First completion in IFCAM on 30/12/2024, before the registration end 31/12/2024.",
+      "source": "IFCAM extract, SI MOOC SECURITY - PASS"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "CERT055",
+      "title": "Synthetic Professional Certificate",
+      "issuer": "Example Institute",
+      "obtained": "2026-01-10",
+      "expires": "2026-12-01",
+      "roleRelevant": true,
+      "state": "Pending",
+      "stateLabel": "Pending validation",
+      "document": {
+        "kind": "certificate",
+        "fileName": "certificate-CERT055.pdf",
+        "title": "Synthetic Professional Certificate",
+        "awardedTo": "Adriana Esteves",
+        "issuer": "Example Institute",
+        "obtained": "2026-01-10",
+        "expires": "2026-12-01",
+        "reference": "CERT055",
+        "evidenceRef": "evidence://synthetic/CERT055",
+        "validatedBy": "Training"
+      }
+    }
+  ],
+  "recommendations": [],
+  "request": {
+    "id": "R055",
+    "courseTitle": "Media update: From text-to-image to 3D and beyond",
+    "type": "Course",
+    "cost": {
+      "amount": 0,
+      "currency": "EUR"
+    },
+    "sent": "2026-11-20",
+    "state": "Pending",
+    "status": "Waiting for Training",
+    "steps": [
+      {
+        "role": "Manager",
+        "status": "done",
+        "date": "2026-11-21"
+      },
+      {
+        "role": "Training",
+        "status": "now",
+        "date": "2026-11-21"
+      },
+      {
+        "role": "Finance",
+        "status": "skip",
+        "date": null
+      }
+    ]
+  },
+  "platformAccess": [
+    {
+      "platform": "IFCAM",
+      "state": "Active",
+      "renewsOn": "2027-01-31"
+    },
+    {
+      "platform": "LinkedIn Learning",
+      "state": "Unknown",
+      "renewsOn": null
+    },
+    {
+      "platform": "Pluralsight",
+      "state": "Unknown",
+      "renewsOn": null
+    }
+  ]
+}

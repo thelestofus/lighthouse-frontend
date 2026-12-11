@@ -1,0 +1,64 @@
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: var(--space-24);
+  bottom: var(--space-24);
+  max-width: var(--size-420);
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-10);
+  align-items: flex-start;
+  padding: var(--space-14) var(--space-18);
+  border-radius: var(--radius-12);
+  background: var(--color-ink);
+  color: var(--color-on-accent);
+  box-shadow: var(--shadow-toast);
+  animation: toastIn var(--dur-base) var(--ease-out) both;
+}
+
+.toastClosing {
+  animation: toastOut var(--dur-fast) var(--ease-in-out) both;
+}
+
+.dismissible {
+  max-width: var(--size-460);
+  align-items: center;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-18);
+}
+
+.text {
+  flex: 1 1 auto;
+}
+
+.dismiss {
+  flex: none;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--color-on-accent);
+  display: grid;
+  place-items: center;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--shift-toast));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,30 @@
+.skeleton {
+  display: contents;
+}
+
+.skeleton > * {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.visible > * {
+  opacity: 1;
+}
+
+.enter {
+  display: contents;
+}
+
+.enter > * {
+  animation: fade-in var(--dur-page) var(--ease-out);
+}
+
+.content {
+  display: contents;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

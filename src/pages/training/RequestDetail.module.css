@@ -1,0 +1,131 @@
+.notice {
+  display: flex;
+  gap: var(--space-14);
+  align-items: flex-start;
+  padding: var(--space-16) var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.noticeIcon {
+  flex: none;
+  display: flex;
+  padding-top: var(--space-2);
+}
+
+.noticeBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.noticeTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.blue {
+  color: var(--color-blue);
+}
+
+.red {
+  color: var(--color-red);
+}
+
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  padding: var(--space-18) var(--space-20);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+}
+
+.briefLead {
+  margin: 0;
+  font-size: var(--font-17);
+}
+
+.small {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.mutedText {
+  color: var(--color-muted);
+}
+
+.quote {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.quoteText {
+  margin: 0;
+  padding: var(--space-14) var(--space-18);
+  border-left: var(--size-3) solid var(--color-border);
+  background: var(--color-surface-subtle);
+  border-radius: 0 var(--radius-10) var(--radius-10) 0;
+  font-size: var(--font-17);
+}
+
+.sideNote {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.summary {
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.summaryTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.caution {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-warn-bg);
+  color: var(--color-amber);
+}
+
+.cautionBody {
+  color: var(--color-ink);
+}
+
+.cautionTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.cautionList {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-18);
+}
+
+.hint {
+  font-weight: var(--weight-regular);
+  color: var(--color-muted);
+}
+
+.chipsLabel {
+  margin-bottom: var(--space-8);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}

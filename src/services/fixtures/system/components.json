@@ -1,0 +1,84 @@
+{
+ "colours": [
+  { "name": "Ink, text", "tone": "ink", "label": "#1b3a4b · 12.1:1" },
+  { "name": "Muted text", "tone": "muted", "label": "#506874 · 5.88:1" },
+  { "name": "Teal, primary", "tone": "teal", "label": "#007c89 · white text 4.95:1" },
+  { "name": "Teal hover", "tone": "tealHover", "label": "#00626d" },
+  { "name": "Menu surface", "tone": "navBg", "label": "#f5f9fa" },
+  { "name": "Card border", "tone": "border", "label": "#d9e5e9" },
+  { "name": "Row line", "tone": "line", "label": "#e6eef0" },
+  { "name": "Evidence underline", "tone": "numUnderline", "label": "#8fbfc5" }
+ ],
+ "stateColours": [
+  { "name": "Non-Compliant", "tone": "red", "label": "#a31d38 · 6.93:1" },
+  { "name": "At Risk", "tone": "amber", "label": "#8a5a00 · 5.93:1" },
+  { "name": "Compliant", "tone": "blue", "label": "#2f4fb5 · 7.23:1, blue so it never depends on red and green" }
+ ],
+ "stateGroups": [
+  { "title": "Compliance", "states": ["Compliant", "At Risk", "Non-Compliant", "Unresolved", "Not Applicable"] },
+  { "title": "Training status", "states": ["Completed", "Not Completed", "In Progress", "Not Started"] },
+  { "title": "Request", "states": ["Pending", "Approved", "Rejected"] },
+  { "title": "Platform access", "states": ["Active", "Inactive", "Unknown"] },
+  { "title": "Directory change", "states": ["Added", "Removed", "Modified"] },
+  { "title": "Acceptance", "states": ["Passed", "Failed", "Not executed"] }
+ ],
+ "typeScale": [
+  { "label": "Headline · 36/600", "style": "headline", "sample": "You have 4 overdue trainings" },
+  { "label": "Subline · 19/400", "style": "subline", "sample": "Start with these three." },
+  { "label": "Section · 18/600", "style": "section", "sample": "Then" },
+  { "label": "Body · 16/400", "style": "body", "sample": "Hanken Grotesk, tabular figures: 1,246 · 4.18% · 0.5435 h" },
+  { "label": "Small · 14/400", "style": "small", "sample": "Training_Catalogue.csv, row 11" }
+ ],
+ "evidence": {
+  "rows": [
+   { "title": "L'Ethique & Vous – Ethics & You", "hours": 0.25 },
+   { "title": "Ethique professionnelle et déontologie", "hours": 0.6667 },
+   { "title": "At the heart of the Societal Project", "hours": 0.75 }
+  ],
+  "catalogueFile": "Training_Catalogue.csv",
+  "catalogueRows": [11, 13, 14],
+  "referenceDate": "2026-12-10"
+ },
+ "steps": [
+  { "name": "Manager", "state": "done", "who": "Adriana Ramos approved on 21/11/2026" },
+  { "name": "Training", "state": "now", "who": "Waiting since 21/11/2026" },
+  { "name": "Finance", "state": "locked", "who": "After Training, because it costs money" }
+ ],
+ "path": {
+  "title": "Integrated Professional Development",
+  "percent": 60,
+  "label": "3 of 5 mandatory modules · 60%",
+  "modules": [
+   { "title": "Identify the most important project constraint", "done": true },
+   { "title": "Project Management Foundations: Communication", "done": true },
+   { "title": "Introduction to Prompt Engineering for Generative AI", "done": true },
+   { "title": "Monitor near-critical paths", "done": false },
+   { "title": "Generative AI: From Prompts to Partnership", "done": false }
+  ]
+ },
+ "people": [
+  { "id": "d0", "name": "Adriana Esteves", "state": "Non-Compliant", "oldestDeadline": "2024-10-31" },
+  { "id": "d1", "name": "Diana Ferreira", "state": "At Risk", "oldestDeadline": "2026-12-23" },
+  { "id": "d2", "name": "Tomas Valente", "state": "Compliant", "oldestDeadline": "2026-12-31" },
+  { "id": "d3", "name": "Ricardo Teixeira", "state": "Non-Compliant", "oldestDeadline": "2024-07-01" },
+  { "id": "d4", "name": "Beatriz Loureiro", "state": "Unresolved", "oldestDeadline": null }
+ ],
+ "providers": [
+  { "value": "IFCAM", "label": "IFCAM" },
+  { "value": "LinkedIn", "label": "LinkedIn Learning" },
+  { "value": "Pluralsight", "label": "Pluralsight" }
+ ],
+ "attachment": { "name": "certificate-CERT055.pdf", "meta": "PDF · 182 KB · uploaded 12/01/2026" },
+ "certificate": {
+  "kind": "Certificate",
+  "title": "Synthetic Professional Certificate",
+  "person": "Adriana Esteves",
+  "issuer": "Example Institute",
+  "obtained": "2026-01-10",
+  "expires": "2026-12-01"
+ },
+ "history": [
+  { "when": "2026-11-21", "who": "Adriana Ramos", "what": "Approved by the Manager", "state": "Approved" },
+  { "when": "2026-11-20", "who": "Adriana Esteves", "what": "Request sent", "state": "Pending" }
+ ]
+}

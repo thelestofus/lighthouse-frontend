@@ -1,0 +1,63 @@
+{
+  "requestId": "R088",
+  "personId": "vasco.henriques.00443",
+  "courseId": "C00088",
+  "catalogueCost": {
+    "amount": 0,
+    "currency": "EUR"
+  },
+  "costCentre": null,
+  "waitingSince": "2026-11-20",
+  "decisionDate": "2026-12-10",
+  "approver": "Adriana Ramos",
+  "justification": {
+    "text": "Synthetic professional development request",
+    "writtenOn": "2026-11-20"
+  },
+  "brief": {
+    "assignment": {
+      "kind": "Mandatory",
+      "dueDate": "2027-02-01"
+    },
+    "freeAlternatives": [
+      {
+        "id": "C00073",
+        "title": "Microsoft Copilot Essentials by Microsoft Press",
+        "provider": "LinkedIn"
+      },
+      {
+        "id": "C00119",
+        "title": "Learning Microsoft 365 Copilot for Work",
+        "provider": "LinkedIn"
+      }
+    ],
+    "activityRecords": 0
+  },
+  "rejectReasons": [
+    "The course is free in the catalogue.",
+    "Already assigned as mandatory, due 01/02/2027.",
+    "Free alternatives exist: C00073 and C00119."
+  ],
+  "evidence": {
+    "price": {
+      "how": "Catalogue cost of C00088, Where to learn more about Copilot. The request asks for 150 EUR.",
+      "sources": [
+        "Training_Catalogue.csv, C00088",
+        "Training_Requests.csv, R088"
+      ]
+    },
+    "assignment": {
+      "how": "Mandatory assignment A0088 of the same course to Vasco Henriques, assigned 20/11/2026. It is not overdue on 10/12/2026.",
+      "sources": [
+        "Training_Assignments.csv, A0088"
+      ]
+    },
+    "activity": {
+      "how": "No activity on C00088 for Vasco Henriques in the LinkedIn Learning detail from 30/09/2026 to 31/10/2026, nor in the supplementary activity file.",
+      "sources": [
+        "LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv",
+        "Supplementary_Learning_Activity.csv"
+      ]
+    }
+  }
+}

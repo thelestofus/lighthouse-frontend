@@ -1,0 +1,6 @@
+[
+ { "role": "Employee", "person": "Adriana Esteves" },
+ { "role": "Manager", "person": "Adriana Ramos", "directReports": 56 },
+ { "role": "Training", "person": "Pedro Almeida Luar" },
+ { "role": "Finance", "person": "Pedro Almeida Luar" }
+]

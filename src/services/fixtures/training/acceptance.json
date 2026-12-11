@@ -1,0 +1,181 @@
+{
+  "evaluatedOn": "2026-12-11",
+  "cases": [
+    {
+      "id": "AT01",
+      "area": "Training assignment",
+      "roles": [
+        "Training",
+        "Manager",
+        "Employee"
+      ],
+      "result": "Passed",
+      "observed": "One dated obligation per person and course; recommendations did not change the denominator."
+    },
+    {
+      "id": "AT02",
+      "area": "Platform integration",
+      "roles": [
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "Second import added 0 records; Pluralsight 0.5 became 50%."
+    },
+    {
+      "id": "AT03",
+      "area": "IFCAM directory",
+      "roles": [
+        "Training"
+      ],
+      "result": "Failed",
+      "observed": "28-column file generated. 487 rows depend on the open question about empty managers."
+    },
+    {
+      "id": "AT04",
+      "area": "Compliance",
+      "roles": [
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "Obligation due today is At Risk and becomes Non-Compliant the next day."
+    },
+    {
+      "id": "AT05",
+      "area": "Parameters",
+      "roles": [
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "Saved, reloaded and restored; defaults reproduce the baseline."
+    },
+    {
+      "id": "AT06",
+      "area": "Notifications",
+      "roles": [
+        "Employee",
+        "Manager"
+      ],
+      "result": "Passed",
+      "observed": "No notifications on first load; new ones after each event."
+    },
+    {
+      "id": "AT07",
+      "area": "People dashboards",
+      "roles": [
+        "Employee",
+        "Manager",
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "Company totals reconcile with business units; the non-report is denied."
+    },
+    {
+      "id": "AT08",
+      "area": "Certifications",
+      "roles": [
+        "Employee",
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "Pending renewal did not suspend the earlier certificate."
+    },
+    {
+      "id": "AT09",
+      "area": "Budget approval",
+      "roles": [
+        "Manager",
+        "Training",
+        "Finance"
+      ],
+      "result": "Passed",
+      "observed": "Finance could not act before Training; rejection ended the flow."
+    },
+    {
+      "id": "AT10",
+      "area": "Catalogue",
+      "roles": [
+        "Training",
+        "Employee"
+      ],
+      "result": "Passed",
+      "observed": "Deactivated course blocked new enrolment and kept obligations."
+    },
+    {
+      "id": "AT11",
+      "area": "Platform access",
+      "roles": [
+        "Employee"
+      ],
+      "result": "Passed",
+      "observed": "Activity shown apart from licence; no record shows Unknown."
+    },
+    {
+      "id": "AT12",
+      "area": "AI assistant",
+      "roles": [
+        "Employee",
+        "Manager",
+        "Training",
+        "Finance"
+      ],
+      "result": "Not executed",
+      "observed": "Waiting for the planted instruction in the test copy."
+    },
+    {
+      "id": "AT13",
+      "area": "Executive dashboard",
+      "roles": [
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "AI and both dashboards gave the same 10 values."
+    },
+    {
+      "id": "AT14",
+      "area": "Audit",
+      "roles": [
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "Directory field traced to previous value, HR and movement."
+    },
+    {
+      "id": "AT15",
+      "area": "Roles and access",
+      "roles": [
+        "Employee",
+        "Manager",
+        "Training",
+        "Finance"
+      ],
+      "result": "Passed",
+      "observed": "Each role saw only its scope; roles never combined."
+    },
+    {
+      "id": "AT16",
+      "area": "Deliverables",
+      "roles": [
+        "Training"
+      ],
+      "result": "Not executed",
+      "observed": "Test report is generated at the end of the run."
+    },
+    {
+      "id": "AT17",
+      "area": "Learning paths",
+      "roles": [
+        "Employee",
+        "Training"
+      ],
+      "result": "Passed",
+      "observed": "3 of 5 mandatory modules = 60%; zero modules = N/A."
+    }
+  ],
+  "reportColumns": [
+    "CaseID",
+    "Result",
+    "Actor and role",
+    "Observed outcome",
+    "Evidence"
+  ]
+}

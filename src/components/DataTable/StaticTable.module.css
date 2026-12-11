@@ -1,0 +1,34 @@
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.listHead {
+  padding: var(--space-10) var(--space-16) var(--space-10) 0;
+  font-size: var(--font-14);
+  font-weight: var(--weight-regular);
+  color: var(--color-muted);
+}
+
+.listCell {
+  padding: var(--space-14) var(--space-16) var(--space-14) 0;
+}
+
+.listFirst {
+  font-weight: var(--weight-semibold);
+}
+
+.plainHead {
+  padding: var(--space-10) var(--space-12) var(--space-10) 0;
+  font-size: var(--font-14);
+  font-weight: var(--weight-regular);
+  color: var(--color-muted);
+}
+
+.plainCell {
+  padding: var(--space-12) var(--space-12) var(--space-12) 0;
+  vertical-align: middle;
+}
+
+.plainFirst {
+  font-weight: var(--weight-regular);
+}

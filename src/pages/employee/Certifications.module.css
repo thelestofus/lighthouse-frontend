@@ -1,0 +1,42 @@
+.attention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+}
+
+.attentionText {
+  flex: 1 1 var(--size-380);
+  min-width: 0;
+}
+
+.attentionTitle {
+  font-weight: var(--weight-semibold);
+  font-size: var(--font-18);
+}
+
+.attentionSub {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+}
+
+.attentionActions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.expiryDate {
+  font-variant-numeric: tabular-nums;
+}
+
+.expiryNote {
+  font-size: var(--font-14);
+  color: var(--color-red);
+}
+
+.fileLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}

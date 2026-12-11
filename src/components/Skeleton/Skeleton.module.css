@@ -1,0 +1,63 @@
+.region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-7);
+  background: var(--color-skeleton);
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-skeleton-shine), transparent);
+  transform: translateX(-100%);
+  animation: shine var(--dur-skeleton-shine) var(--ease-in-out) infinite;
+}
+
+.line {
+  height: var(--size-14);
+}
+
+.title {
+  height: var(--size-36);
+}
+
+.box {
+  width: 100%;
+  border-radius: var(--radius-12);
+}
+
+.box48 {
+  height: var(--size-48);
+}
+
+.box120 {
+  height: var(--size-120);
+}
+
+.box180 {
+  height: var(--size-180);
+}
+
+.box240 {
+  height: var(--size-240);
+}
+
+@keyframes shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::after {
+    animation: none;
+    display: none;
+  }
+}

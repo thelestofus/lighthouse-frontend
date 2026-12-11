@@ -1,0 +1,27 @@
+.screen {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-40) var(--space-16);
+  background: var(--color-nav-bg);
+}
+
+.card {
+  width: 100%;
+  max-width: var(--size-460);
+  box-sizing: border-box;
+  padding: var(--space-36) var(--space-32);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-16);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-22);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--font-15);
+}

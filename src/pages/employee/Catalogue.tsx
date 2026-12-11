@@ -1,0 +1,107 @@
+import { useMemo } from 'react'
+import { paths } from '../../app/paths'
+import { AsyncContent } from '../../components/Async/AsyncContent'
+import { ErrorState } from '../../components/Async/ErrorState'
+import { Button, ButtonLink } from '../../components/Button/Button'
+import { EmptyState } from '../../components/EmptyState/EmptyState'
+import { PageHeader } from '../../components/Layout/PageHeader'
+import { Page } from '../../components/Page/Page'
+import { CataloguePageSkeleton } from '../../components/Skeleton/Composed'
+import { Tag } from '../../components/Tag/Tag'
+import { useCatalogue } from '../../hooks/useCatalogue'
+import { useCatalogueBrowser } from '../../hooks/useCatalogueBrowser'
+import type { CatalogueBrowser } from '../../hooks/useCatalogueBrowser'
+import { useI18n } from '../../i18n/useI18n'
+import type { Catalogue as CatalogueData } from '../../services/types/employee-records'
+import { CatalogueFilters, CatalogueTry } from './catalogue/CatalogueFilters'
+import { CataloguePager } from './catalogue/CataloguePager'
+import { CatalogueSearch } from './catalogue/CatalogueSearch'
+import { CourseCard, CourseGrid } from './catalogue/CourseCard'
+import styles from './Catalogue.module.css'
+
+function useCountLabel(browser: CatalogueBrowser): string {
+  const { t, fmt } = useI18n()
+  const { total } = browser
+  if (browser.smart) return total === 1 ? t('1 suggestion') : `${total} suggestions`
+  if (browser.narrowed) return total === 1 ? t('1 course matches') : t('{0} courses match', total)
+  return `${fmt.integer(total)} courses`
+}
+
+function NoMatch({ browser }: { browser: CatalogueBrowser }) {
+  const { t } = useI18n()
+  return (
+    <EmptyState
+      title={t('No course matches')}
+      text={t('Try fewer words, another provider or another duration. If what you need is not in the catalogue, you can send a request.')}
+      action={
+        <div className={styles.emptyActions}>
+          <Button kind="out" size="sm" onClick={browser.clearAll}>
+            {t('Clear search and filters')}
+          </Button>
+          <ButtonLink to={paths.employee.requests} kind="ghost" size="sm">
+            {t('Request a course')}
+          </ButtonLink>
+        </div>
+      }
+    />
+  )
+}
+
+function CatalogueResults({ browser, catalogue }: { browser: CatalogueBrowser; catalogue: CatalogueData }) {
+  const { t } = useI18n()
+  const count = useCountLabel(browser)
+  const whyById = useMemo(() => new Map(catalogue.suggestions.map((suggestion) => [suggestion.courseId, suggestion.why])), [catalogue.suggestions])
+  if (browser.total === 0) return <NoMatch browser={browser} />
+  return (
+    <>
+      {browser.smart && (
+        <div className={styles.aiNote}>
+          <Tag tone="ai">{t('Suggested by AI')}</Tag>
+          <p>{t('No course in the catalogue is about cloud security exactly. These are the closest security courses, shortest first. Each one is a real catalogue entry, and its Why line says why it was picked.')}</p>
+        </div>
+      )}
+      <h2 className={styles.count}>{count}</h2>
+      <CourseGrid>
+        {browser.items.map(({ course }) => (
+          <CourseCard key={course.id} course={course} why={browser.smart ? (whyById.get(course.id) ?? null) : null} />
+        ))}
+      </CourseGrid>
+      <CataloguePager browser={browser} />
+    </>
+  )
+}
+
+function CatalogueContent({ catalogue }: { catalogue: CatalogueData }) {
+  const { t } = useI18n()
+  const browser = useCatalogueBrowser(catalogue)
+  return (
+    <>
+      <PageHeader
+        title={t('Catalogue')}
+        subtitle={t('{0} courses from IFCAM, LinkedIn Learning and Pluralsight, all free.', catalogue.courses.length)}
+      />
+      <div className={styles.body}>
+        <div className={styles.controls}>
+          <CatalogueSearch browser={browser} />
+          <CatalogueTry browser={browser} example={catalogue.exampleQuery} />
+          <CatalogueFilters browser={browser} catalogue={catalogue} />
+        </div>
+        <div className={styles.results}>
+          <CatalogueResults browser={browser} catalogue={catalogue} />
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default function Catalogue() {
+  const { t } = useI18n()
+  const catalogue = useCatalogue()
+  return (
+    <Page title={t('Lighthouse · Catalogue')} width="wide">
+      <AsyncContent resource={catalogue} skeleton={<CataloguePageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
+        {(data) => <CatalogueContent catalogue={data} />}
+      </AsyncContent>
+    </Page>
+  )
+}

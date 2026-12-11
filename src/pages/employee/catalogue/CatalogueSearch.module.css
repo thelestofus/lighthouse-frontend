@@ -1,0 +1,113 @@
+.box {
+  position: relative;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-16);
+  top: var(--space-15);
+  display: flex;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--size-50);
+  padding: 0 var(--space-52) 0 var(--space-46);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-12);
+  background: var(--color-bg);
+  font: inherit;
+  font-size: var(--font-17);
+  color: var(--color-ink);
+}
+
+.clear {
+  position: absolute;
+  right: var(--space-7);
+  top: var(--space-7);
+  width: var(--size-36);
+  height: var(--size-36);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.clear:hover,
+.option:hover {
+  background: var(--color-hover);
+}
+
+.list {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: calc(100% + var(--space-4));
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--space-6);
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-popover);
+  animation: list-in var(--dur-fast) var(--ease-out);
+}
+
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--shift-menu)));
+  }
+}
+
+.option {
+  width: 100%;
+  min-height: var(--size-44);
+  padding: var(--space-6) var(--space-10);
+  border: 0;
+  border-radius: var(--radius-8);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.highlighted {
+  background: var(--color-hover);
+}
+
+.optionText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.match {
+  font-weight: var(--weight-bold);
+}
+
+.optionProvider {
+  flex: none;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}

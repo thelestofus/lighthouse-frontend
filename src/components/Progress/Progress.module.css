@@ -1,0 +1,36 @@
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.track {
+  flex: none;
+  height: var(--size-6);
+  border-radius: var(--radius-3);
+  background: var(--color-nav-border);
+}
+
+.track120 {
+  width: var(--size-120);
+}
+
+.track160 {
+  width: var(--size-160);
+}
+
+.track320 {
+  width: var(--size-320);
+}
+
+.bar {
+  height: var(--size-6);
+  border-radius: var(--radius-3);
+  background: var(--color-teal);
+}
+
+.label {
+  white-space: nowrap;
+}

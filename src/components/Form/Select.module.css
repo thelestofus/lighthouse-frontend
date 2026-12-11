@@ -1,0 +1,88 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.full {
+  width: 100%;
+}
+
+.min150 {
+  min-width: var(--size-150);
+}
+
+.min160 {
+  min-width: var(--size-160);
+}
+
+.min170 {
+  min-width: var(--size-170);
+}
+
+.min180 {
+  min-width: var(--size-180);
+}
+
+.min190 {
+  min-width: var(--size-190);
+}
+
+.min200 {
+  min-width: var(--size-200);
+}
+
+.min210 {
+  min-width: var(--size-210);
+}
+
+.min230 {
+  min-width: var(--size-230);
+}
+
+.min240 {
+  min-width: var(--size-240);
+}
+
+.label {
+  display: block;
+  font-weight: var(--weight-semibold);
+  font-size: var(--font-15);
+}
+
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.control {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: var(--control-md);
+  box-sizing: border-box;
+  padding: 0 var(--space-40) 0 var(--space-14);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-10);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-14);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--color-muted);
+  pointer-events: none;
+}

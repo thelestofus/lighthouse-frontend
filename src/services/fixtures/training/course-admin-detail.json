@@ -1,0 +1,49 @@
+{
+  "referenceDate": "2026-12-10",
+  "reviewer": "Pedro Almeida Luar",
+  "records": {
+    "C00006": {
+      "url": "https://learning.example.invalid/ifcam/FOR-8020",
+      "description": {
+        "text": "IFCAM online course (MOOC) on security, Pass level, of about 1 h 08 min. It fulfils PIFOR code GRGDP1, which all 9 training groups must complete.",
+        "status": "review",
+        "source": "ai"
+      },
+      "obligations": {
+        "code": "GRGDP1",
+        "total": 1244,
+        "completed": 83,
+        "compliant": 14,
+        "atRisk": 19,
+        "nonCompliant": 1128,
+        "groups": [
+          "Operational (w/o CACIB)",
+          "Operational CACIB",
+          "PRM CACIB",
+          "CS-All",
+          "HeadOf+PRM+Sourcing+Facilities+Procurement",
+          "CS - Risk (HeadOf)",
+          "CS - Risk (Assistant)",
+          "KLx-ext (W/o CACIB)",
+          "KLx-ext CACIB"
+        ],
+        "unresolvedEmployees": 2,
+        "initialDeadlineDays": 30
+      },
+      "usage": {
+        "enrolment": { "id": "A0006", "person": "Hugo Almeida", "date": "2026-11-20" },
+        "request": { "id": "R006", "person": "Hugo Almeida", "costEur": 150, "sent": "2026-11-20", "approvedOn": "2026-11-23" },
+        "learningPaths": 0
+      },
+      "activity": {
+        "extract": { "registrations": 281, "emails": 178, "completions": 136, "firstCompletion": "2021-08-30", "lastCompletion": "2024-12-31", "groupingCode": "FOR-8020" },
+        "supplementary": { "records": 1, "id": "RQ006", "person": "Hugo Almeida", "percent": 50, "hours": 1, "date": "2026-11-26", "requestId": "R006" },
+        "sessions": [
+          { "name": "SI MOOC SECURITY - PASS", "count": 268 },
+          { "name": "SI MOOC SECURITE - Pass", "count": 12 },
+          { "name": "SI MOOC SECURITE - Advanced", "count": 1 }
+        ]
+      }
+    }
+  }
+}
