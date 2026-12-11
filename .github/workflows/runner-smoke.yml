@@ -1,0 +1,25 @@
+name: Verify Azure runner
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ format('hackathon-vm02-smoke-{0}-{1}', github.run_id, github.run_attempt) }}
+    timeout-minutes: 2
+    steps:
+      - name: Verify host, service account and privileges
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = hack26-g6-vm02
+          test "$(id -un)" = github-runner
+          test "$(id -Gn)" = github-runner
+          test ! -w /var/run/docker.sock
+          test ! -r /etc/hackathon-garage
+          awk '/^NoNewPrivs:/ { ok = ($2 == 1) } END { exit !ok }' /proc/self/status
+          awk '/^CapEff:/ { ok = ($2 ~ /^0+$/) } END { exit !ok }' /proc/self/status
+          printf 'Verified %s on %s with restricted privileges\n' "$(id -un)" "$(hostname -s)"
