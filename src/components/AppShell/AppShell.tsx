@@ -1,5 +1,6 @@
-import { Link, NavLink } from 'react-router'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Link, NavLink } from 'react-router'
 import { ASSISTANT, NOTIFICATIONS } from '../../app/paths'
 import { ASSISTANT_PROPOSALS } from '../../app/assistantProposals'
 import { useI18n } from '../../i18n/useI18n'
@@ -18,13 +19,25 @@ import { ScenarioNotice } from './ScenarioNotice'
 import { UserMenu } from './UserMenu'
 import styles from './AppShell.module.css'
 
+const NAV_KEY = 'lighthouse.nav.collapsed'
+
 export function Brand({ large = false }: { large?: boolean }) {
   return (
     <div className={large ? styles.brandLarge : styles.brand}>
       <Icon name="logo" size={24} strokeWidth={1.8} tone="logo" />
-      <span>Lighthouse</span>
+      <span className={styles.brandName}>Lighthouse</span>
     </div>
   )
+}
+
+function useNavCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => window.localStorage.getItem(NAV_KEY) === 'collapsed')
+  const toggle = () => {
+    const next = !collapsed
+    setCollapsed(next)
+    window.localStorage.setItem(NAV_KEY, next ? 'collapsed' : 'expanded')
+  }
+  return { collapsed, toggle }
 }
 
 export interface AppShellProps {
@@ -35,19 +48,27 @@ export interface AppShellProps {
 
 export function AppShell({ role, person, children }: AppShellProps) {
   const { t } = useI18n()
+  const { collapsed, toggle } = useNavCollapsed()
+  const toggleLabel = collapsed ? t('Expand the menu') : t('Collapse the menu')
   const shell = (
     <div className={styles.root}>
-      <nav aria-label={t('Main')} className={styles.nav}>
-        <Brand />
+      <nav aria-label={t('Main')} className={cx(styles.nav, collapsed && styles.navCollapsed)}>
+        <div className={styles.navHeader}>
+          <Brand />
+          <button type="button" className={cx(styles.navToggle, 'quiet')} aria-label={toggleLabel} title={toggleLabel} aria-expanded={!collapsed} onClick={toggle}>
+            <Icon name="panel" size={18} strokeWidth={1.5} />
+          </button>
+        </div>
         {NAV[role].map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
+            title={collapsed ? t(item.label) : undefined}
             className={({ isActive }) => cx(styles.navLink, isActive ? styles.navLinkActive : 'quiet')}
           >
             <Icon name={item.icon} size={18} strokeWidth={1.5} />
-            {t(item.label)}
+            <span className={styles.navLabel}>{t(item.label)}</span>
           </NavLink>
         ))}
       </nav>

@@ -53,7 +53,7 @@ describe('askAssistant', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/learning/assistant/questions')
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'How many?' })
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
-    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null, decisions: [], followUps: [] })
+    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null, decisions: [], followUps: [], charts: [] })
   })
 
   it('keeps a missing data date empty and ignores proposals other than reminders', async () => {
@@ -64,6 +64,23 @@ describe('askAssistant', () => {
   it('keeps up to three non-empty follow-up questions', async () => {
     fetchMock.mockResolvedValueOnce(json({ ...base, followUps: [' Which are free? ', '', 3, 'Who is late?', 'When?', 'Extra'] }))
     expect((await askAssistant('q', null)).reply.followUps).toEqual(['Which are free?', 'Who is late?', 'When?'])
+  })
+
+  it('keeps valid charts with rows as objects or arrays and drops malformed ones', async () => {
+    const charts = [
+      { id: 'c1', type: 'bar', title: ' Overdue by unit ', unit: 'count', x: 'unit', y: ['overdue'], rows: [{ unit: 'Sales', overdue: '12' }, { unit: 'IT', overdue: 3 }], truncated: true },
+      { id: 'c2', type: 'line', title: 'Hours', unit: 'weird', x: 'month', y: ['hours'], columns: ['month', 'hours'], rows: [['2026-11', 4.5], ['2026-12', null]] },
+      { id: 'c1', type: 'bar', title: 'Duplicate', unit: 'count', x: 'unit', y: ['overdue'], rows: [{ unit: 'HR', overdue: 1 }] },
+      { id: 'bad id', type: 'bar', title: 'Bad id', unit: 'count', x: 'a', y: ['b'], rows: [{ a: 'x', b: 1 }] },
+      { id: 'c3', type: 'pie', title: 'Unknown type', unit: 'count', x: 'a', y: ['b'], rows: [{ a: 'x', b: 1 }] },
+      { id: 'c4', type: 'bar', title: 'Missing column', unit: 'count', x: 'a', y: ['b'], columns: ['a'], rows: [['x']] },
+      { id: 'c5', type: 'bar', title: 'No rows', unit: 'count', x: 'a', y: ['b'], rows: [] },
+    ]
+    fetchMock.mockResolvedValueOnce(json({ ...base, charts }))
+    expect((await askAssistant('q', null)).reply.charts).toEqual([
+      { id: 'c1', type: 'bar', title: 'Overdue by unit', unit: 'count', x: 'unit', y: ['overdue'], series: null, columns: ['unit', 'overdue'], rows: [['Sales', '12'], ['IT', 3]], truncated: true },
+      { id: 'c2', type: 'line', title: 'Hours', unit: 'none', x: 'month', y: ['hours'], series: null, columns: ['month', 'hours'], rows: [['2026-11', 4.5], ['2026-12', null]], truncated: false },
+    ])
   })
 
   it('maps a reminder proposal to a draft with courses and deadlines', async () => {

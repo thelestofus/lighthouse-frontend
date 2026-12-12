@@ -25,6 +25,23 @@ describe('answerBlocks', () => {
   it('keeps pipe lines without a separator row as paragraphs', () => {
     expect(answerBlocks(['| not a table |'])).toEqual([{ kind: 'paragraph', text: '| not a table |' }])
   })
+
+  it('turns chart markers into chart blocks, also when they sit inside a line or a list', () => {
+    expect(answerBlocks(['Overdue by unit:', '[[chart:c1]]', 'See the trend [[chart:c2]] below.', '- Sales', '[[chart:c3]]', '- IT', '[[chart:bad id]]'])).toEqual([
+      { kind: 'paragraph', text: 'Overdue by unit:' },
+      { kind: 'chart', id: 'c1' },
+      { kind: 'paragraph', text: 'See the trend below.' },
+      { kind: 'chart', id: 'c2' },
+      { kind: 'list', ordered: false, items: ['Sales'] },
+      { kind: 'chart', id: 'c3' },
+      { kind: 'list', ordered: false, items: ['IT'] },
+      { kind: 'paragraph', text: '[[chart:bad id]]' },
+    ])
+  })
+
+  it('leaves chart markers inside table rows untouched', () => {
+    expect(answerBlocks(['| A | B |', '|---|---|', '| x | [[chart:c1]] |'])).toEqual([{ kind: 'table', head: ['A', 'B'], rows: [['x', '[[chart:c1]]']] }])
+  })
 })
 
 describe('inlineParts', () => {

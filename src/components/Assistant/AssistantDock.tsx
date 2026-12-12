@@ -83,7 +83,7 @@ function Thread({ session, proposal }: { session: AssistantSession; proposal?: P
       {session.turns.length === 0 ? (
         <p className={styles.empty}>{t('Ask about anything on the screen. With voice mode on, press the mic and talk.')}</p>
       ) : (
-        session.turns.map((turn) => <Turn key={turn.id} turn={turn} proposal={proposal} onRetry={() => void session.retry(turn)} />)
+        session.turns.map((turn) => <Turn key={turn.id} turn={turn} conversationId={session.conversationId} proposal={proposal} onRetry={() => void session.retry(turn)} />)
       )}
     </div>
   )

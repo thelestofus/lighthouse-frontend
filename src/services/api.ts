@@ -7,7 +7,7 @@ export type { ApiErrorKind, FieldError } from './api-error'
 const API_PREFIXES = ['/api/compliance/', '/api/learning/']
 export const DEFAULT_TIMEOUT_MS = 20_000
 export const UPLOAD_TIMEOUT_MS = 120_000
-export const ASSISTANT_TIMEOUT_MS = 75_000
+export const ASSISTANT_TIMEOUT_MS = 300_000
 
 export interface ApiRequest extends Omit<RequestInit, 'headers'> {
   headers?: Record<string, string>

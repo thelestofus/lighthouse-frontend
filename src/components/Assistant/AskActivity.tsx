@@ -14,6 +14,7 @@ function useStepLabel() {
     list_views: { success: t('Sources identified'), rejected: t('Source lookup refused'), failed: t('Source lookup failed') },
     describe_view: { success: t('Structure checked'), rejected: t('Structure lookup refused'), failed: t('Structure lookup failed') },
     run_sql: { success: t('Query finished'), rejected: t('Query refused'), failed: t('Query failed') },
+    build_chart: { success: t('Chart built'), rejected: t('Chart refused'), failed: t('Chart failed') },
     other: { success: t('Step finished'), rejected: t('Step refused'), failed: t('Step failed') },
   }
   return (group: ActivityGroup) => labels[group.activity][group.outcome]

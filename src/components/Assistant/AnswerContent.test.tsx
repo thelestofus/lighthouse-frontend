@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/render'
 import { AnswerContent } from './AnswerContent'
 
+vi.mock('../Charts/echartsRuntime', () => ({ init: () => ({ setOption: () => undefined, resize: () => undefined, dispose: () => undefined }) }))
+
 vi.mock('../../services/team', () => ({
   getTeamData: () =>
     Promise.resolve({
@@ -92,5 +94,15 @@ describe('AnswerContent', () => {
     await screen.findByRole('link', { name: 'Open request R010' })
     expect(document.querySelectorAll('tbody tr a[aria-hidden="true"]')[0]).toHaveAttribute('href', '/training/approvals/R010')
   })
-})
 
+  it('places referenced charts at their marker, skips unknown markers and adds the other charts after the text', async () => {
+    const chart = (id: string, title: string) => ({ id, type: 'bar' as const, title, unit: 'count' as const, x: 'unit', y: ['overdue'], series: null, columns: ['unit', 'overdue'], rows: [['Sales', 3]], truncated: false })
+    await renderWithProviders(<AnswerContent lines={['Intro.', '[[chart:c2]]', '[[chart:c9]]', 'Outro.']} charts={[chart('c1', 'Unplaced'), chart('c2', 'Placed')]} />, { role: 'Manager' })
+    const figures = screen.getAllByRole('figure')
+    expect(figures).toEqual([screen.getByRole('figure', { name: 'Placed' }), screen.getByRole('figure', { name: 'Unplaced' })])
+    expect(screen.getByText('Intro.').compareDocumentPosition(figures[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(figures[0].compareDocumentPosition(screen.getByText('Outro.')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByText('Outro.').compareDocumentPosition(figures[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText('[[chart:c9]]')).toBeNull()
+  })
+})

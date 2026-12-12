@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 import type { AskProblem, AskTurn } from '../../hooks/useAskAssistant'
 import { useI18n } from '../../i18n/useI18n'
-import { tableRequestIds } from '../../lib/answerMarkdown'
+import { assistantReport } from '../../app/paths'
+import { answerBlocks, tableRequestIds } from '../../lib/answerMarkdown'
 import type { AskReply } from '../../services/types/ask'
-import { Button } from '../Button/Button'
+import { useSession } from '../../session/useSession'
+import { Button, ButtonLink } from '../Button/Button'
+import { Icon } from '../Icon/Icon'
 import { AIAnswer } from './AIAnswer'
 import { AnswerFeedback } from './AnswerFeedback'
 import { AnswerContent } from './AnswerContent'
@@ -52,23 +55,61 @@ function Blocks({ reply, proposal }: { reply: AskReply; proposal?: Proposal }) {
   )
 }
 
-function Answer({ reply, proposal }: { reply: AskReply; proposal?: Proposal }) {
+function reportWorthy(reply: AskReply): boolean {
+  return reply.charts.length > 0 || answerBlocks(reply.paragraphs).some((block) => block.kind === 'table')
+}
+
+function ReportLink({ reply, report }: { reply: AskReply; report: string | null }) {
+  const { t } = useI18n()
+  if (report === null || !reportWorthy(reply)) return null
+  return (
+    <div>
+      <ButtonLink to={report} kind="out" size="sm">
+        <Icon name="doc" />
+        {t('Open as report')}
+      </ButtonLink>
+    </div>
+  )
+}
+
+function Answer({ reply, proposal, report }: { reply: AskReply; proposal?: Proposal; report: string | null }) {
   const { t, fmt } = useI18n()
   const trace = reply.evidence.map((item) => (item.sources.length > 0 ? t('{0} · {1} records', item.label, item.sources.length) : item.label))
   const scope = reply.dataAsOf ? t('Data as of {0}', fmt.date(reply.dataAsOf)) : t('Data date not available')
-  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} />} blocks={<Blocks reply={reply} proposal={proposal} />} trace={trace} scope={scope} />
+  const blocks = (
+    <>
+      <Blocks reply={reply} proposal={proposal} />
+      <ReportLink reply={reply} report={report} />
+    </>
+  )
+  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} charts={reply.charts} />} blocks={blocks} trace={trace} scope={scope} />
 }
 
-export function Turn({ turn, proposal, onRetry }: { turn: AskTurn; proposal?: Proposal; onRetry: () => void }) {
+function useReportPath(conversationId: string | null, turnId: string | undefined): string | null {
+  const { current } = useSession()
+  const role = current?.role
+  if (!role || role === 'Admin' || conversationId === null || !turnId) return null
+  return assistantReport(role, conversationId, turnId)
+}
+
+export interface TurnProps {
+  turn: AskTurn
+  conversationId: string | null
+  proposal?: Proposal
+  onRetry: () => void
+}
+
+export function Turn({ turn, conversationId, proposal, onRetry }: TurnProps) {
   const { t } = useI18n()
+  const report = useReportPath(conversationId, turn.status === 'answered' ? turn.turnId : undefined)
   return (
     <div className={styles.turn}>
       <div className={styles.bubble}>{turn.question}</div>
       {turn.status === 'asking' && <AskActivity log={turn.activity} phase="running" />}
       {turn.status === 'answered' && (
         <>
-          <Answer reply={turn.reply} proposal={proposal} />
-          {turn.turnId && <AnswerFeedback turnId={turn.turnId} />}
+          <Answer reply={turn.reply} proposal={proposal} report={report} />
+          {turn.turnId && !turn.stored && <AnswerFeedback turnId={turn.turnId} />}
           <AskActivity log={turn.activity} phase="done" />
         </>
       )}
