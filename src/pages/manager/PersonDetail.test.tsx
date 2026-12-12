@@ -25,8 +25,8 @@ describe('PersonDetail', () => {
 
   it('shows the not in your team state for anyone who is not a direct report', async () => {
     await renderWithProviders(page, { role: 'Manager', route: '/manager/team/outside' })
-    expect(await screen.findByText('This person is not in your team', undefined, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.getByText('Diogo Iglesias')).toBeInTheDocument()
+    expect(await screen.findByText('Person not found or not in your team', undefined, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.queryByText('Diogo Iglesias')).not.toBeInTheDocument()
     expect(screen.getByText('You can see your 56 direct reports. To see anyone else, ask Training.')).toBeInTheDocument()
   })
 

@@ -46,11 +46,13 @@ export function AppShell({ role, person, children }: AppShellProps) {
       </nav>
       <main className={styles.main}>
         <div className={styles.topBar}>
-          <Link to={ASSISTANT[role]} className={cx(styles.ask, 'quiet')}>
-            <Icon name="spark" size={18} strokeWidth={1.5} />
-            {t('Ask')}
-          </Link>
-          {(role === 'Employee' || dataSource() === 'api') && (
+          {role !== 'Admin' && (
+            <Link to={ASSISTANT[role]} className={cx(styles.ask, 'quiet')}>
+              <Icon name="spark" size={18} strokeWidth={1.5} />
+              {t('Ask')}
+            </Link>
+          )}
+          {role !== 'Admin' && (role === 'Employee' || dataSource() === 'api') && (
             <Link to={NOTIFICATIONS[role]} aria-label={t('Notifications')} className={cx(styles.bell, 'quiet')}>
               <Icon name="bell" size={20} strokeWidth={1.5} />
             </Link>

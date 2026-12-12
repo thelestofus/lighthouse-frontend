@@ -1,0 +1,91 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithProviders } from '../../test/render'
+import type { PolicyEditor, RolePolicy } from '../../services/administration'
+import Policies from './Policies'
+
+const service = vi.hoisted(() => ({ policyFor: vi.fn(), publishPolicy: vi.fn() }))
+
+vi.mock('../../services/auth/config', () => ({ authConfig: { mode: 'keycloak' } }))
+vi.mock('../../session/SessionProvider', async (original) => ({
+  ...(await original<object>()),
+  SessionProvider: (await import('../../session/DemoSessionProvider')).DemoSessionProvider,
+}))
+vi.mock('../../services/administration', async (original) => ({ ...(await original<object>()), ...service }))
+
+const TOOLS = ['list_views', 'describe_view', 'run_sql', 'get_evidence']
+const base: RolePolicy = { enabled: true, model: 'default', prompt: '', skills: ['ACCEPT_RECOMMENDATIONS'], tools: TOOLS }
+
+function editor(policy: RolePolicy, revisions = [1, 0]): PolicyEditor {
+  return {
+    skills: ['ACCEPT_RECOMMENDATIONS'],
+    models: ['default', 'deterministic'],
+    tools: TOOLS,
+    revisions: revisions.map((revision) => ({ revision, publishedBy: revision ? 'local.admin' : 'system', publishedAt: '2026-12-10T17:05:00Z', policy: revision === revisions[0] ? policy : { ...base, enabled: false } })),
+  }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  service.policyFor.mockResolvedValue(editor(base))
+})
+
+describe('AI settings', () => {
+  it('shows the employee policy with its sections and history', async () => {
+    await renderWithProviders(<Policies />, { role: 'Admin' })
+    expect(await screen.findByRole('heading', { level: 2, name: 'Employee' })).toBeInTheDocument()
+    expect(service.policyFor).toHaveBeenCalledWith('employee')
+    expect(screen.getByRole('button', { name: /^Employee/ })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('switch', { name: 'Ask Lighthouse' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('default')
+    expect(screen.getByRole('switch', { name: 'Accept recommendations' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText('Writes after confirmation')).toBeInTheDocument()
+    expect(screen.getByText('Read only, within the scope of the role. No MCP tool writes to the database.')).toBeInTheDocument()
+    expect(screen.queryByText(/Each role has its own policy/)).not.toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'run_sql' })).toHaveAttribute('aria-checked', 'true')
+    const history = screen.getByRole('complementary', { name: 'Version history' })
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(history).getByRole('button', { name: 'Load version 0' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
+  })
+
+  it('lists the pending changes, warns without run_sql and discards them', async () => {
+    await renderWithProviders(<Policies />, { role: 'Admin' })
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Model' }), 'deterministic')
+    await userEvent.click(screen.getByRole('switch', { name: 'run_sql' }))
+    const bar = screen.getByRole('region', { name: 'Unpublished changes' })
+    expect(bar).toHaveTextContent('Unpublished changes · model, MCP tools')
+    expect(screen.getByRole('note')).toHaveTextContent('Without run_sql the model cannot query data')
+    await userEvent.click(within(bar).getByRole('button', { name: 'Discard' }))
+    expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('default')
+  })
+
+  it('treats turning a tool off and on again as no change', async () => {
+    await renderWithProviders(<Policies />, { role: 'Admin' })
+    const tool = await screen.findByRole('switch', { name: 'describe_view' })
+    await userEvent.click(tool)
+    await userEvent.click(tool)
+    expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
+  })
+
+  it('publishes the next version against the revision it was edited from', async () => {
+    const next = { ...base, enabled: false }
+    service.publishPolicy.mockResolvedValue(editor(next, [2, 1, 0]))
+    await renderWithProviders(<Policies />, { role: 'Admin' })
+    await userEvent.click(await screen.findByRole('switch', { name: 'Ask Lighthouse' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Publish version 2' }))
+    expect(service.publishPolicy).toHaveBeenCalledWith('employee', 1, next)
+    expect(await screen.findByRole('status')).toHaveTextContent('Version 2 published. It applies to the next questions of this role.')
+    expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
+  })
+
+  it('loads another role when it is picked', async () => {
+    await renderWithProviders(<Policies />, { role: 'Admin' })
+    await screen.findByRole('heading', { level: 2, name: 'Employee' })
+    await userEvent.click(screen.getByRole('button', { name: /^Finance/ }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Finance' })).toBeInTheDocument()
+    expect(service.policyFor).toHaveBeenLastCalledWith('finance')
+  })
+})

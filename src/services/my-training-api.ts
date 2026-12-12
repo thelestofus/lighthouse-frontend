@@ -1,4 +1,6 @@
 import type { StateKey } from '../components/StateBadge/StateBadge'
+import { apiJson } from './api'
+import type { PlatformActivityWire } from './types/compliance-api'
 import type {
   CompletedTraining,
   DeadlineOrigin,
@@ -36,6 +38,7 @@ export interface ApiTodo {
   id: string
   title: string
   provider: string | null
+  trainingStatus: StateKey
   due: string
   origin: string
   durationHours: number | null
@@ -60,6 +63,14 @@ export interface ApiObligations {
   todo: ApiTodo[]
   completed: ApiCompleted[]
   evidence: ApiEvidence[]
+}
+
+export function fetchMyObligations(): Promise<ApiObligations> {
+  return apiJson<ApiObligations>('/api/compliance/me/obligations')
+}
+
+export function fetchMyPlatformActivity(): Promise<PlatformActivityWire[]> {
+  return apiJson<PlatformActivityWire[]>('/api/compliance/me/platform-activity')
 }
 
 const DAY_MS = 86_400_000

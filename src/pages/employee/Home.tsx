@@ -60,6 +60,7 @@ function HomeSkeleton() {
 
 function HomeContent({ home, open }: { home: EmployeeHome; open: (panel: Panel) => void }) {
   const { t, tr, fmt } = useI18n()
+  const later = nextCards(home)
   return (
     <>
       <Stack gap={24}>
@@ -74,14 +75,16 @@ function HomeContent({ home, open }: { home: EmployeeHome; open: (panel: Panel) 
           ))}
         </Grid>
       </Stack>
-      <section>
-        <Subheading title={t('Then')} />
-        <Grid min={260}>
-          {nextCards(home).map((card) => (
-            <CourseCard key={card.courseId} card={card} primary={false} />
-          ))}
-        </Grid>
-      </section>
+      {later.length > 0 && (
+        <section>
+          <Subheading title={t('Then')} />
+          <Grid min={260}>
+            {later.map((card) => (
+              <CourseCard key={card.courseId} card={card} primary={false} />
+            ))}
+          </Grid>
+        </section>
+      )}
     </>
   )
 }

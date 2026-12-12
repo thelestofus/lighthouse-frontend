@@ -138,3 +138,51 @@ export interface IfcamSyncDetailWire {
   changes: IfcamChangeWire[]
   exceptionList: IfcamExceptionWire[]
 }
+
+export interface PlatformActivityWire {
+  provider: string
+  records: number
+  lastActivityOn: string | null
+  hours: number | null
+}
+
+export type RunResultWire = 'PASSED' | 'FAILED' | 'NOT_EXECUTED'
+
+export interface AcceptanceCaseResultWire {
+  caseId: string
+  role: string
+  result: RunResultWire
+  observed: string
+  evidence: string
+}
+
+export interface AcceptanceRunWire {
+  runId: string
+  executedAt: string
+  environment: string
+  recordedBy: string
+  cases: AcceptanceCaseResultWire[]
+}
+
+export interface AiQualityItemWire {
+  position: number
+  role: string
+  language: string
+  question: string
+  metric: string
+  scope: string
+  expected: string
+  actual: string
+  matched: boolean | null
+  evidence: string
+}
+
+export interface AiQualityRunWire {
+  runId: string
+  executedAt: string
+  mode: string
+  environment: string
+  recordedBy: string
+  items: AiQualityItemWire[]
+  counts: { total: number; matched: number; mismatched: number; notExecuted: number }
+}

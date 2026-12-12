@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getPersonDetail, nameFromPersonId } from './person-detail'
+import { getPersonDetail } from './person-detail'
 
 describe('getPersonDetail', () => {
   it('returns the representative direct report with its nine obligations', async () => {
@@ -28,14 +28,9 @@ describe('getPersonDetail', () => {
     expect(await getPersonDetail('outside')).toEqual({
       kind: 'outside-team',
       personId: 'outside',
-      personName: 'Diogo Iglesias',
       manager: 'Adriana Ramos',
       directReports: 56,
     })
-    expect(await getPersonDetail('diogo.iglesias.00461')).toMatchObject({ kind: 'outside-team', personName: 'Diogo Iglesias' })
-  })
-
-  it('derives a display name from a person id', () => {
-    expect(nameFromPersonId('hugo.neves.luar.00730')).toBe('Hugo Neves Luar')
+    expect(await getPersonDetail('diogo.iglesias.00461')).toEqual({ kind: 'outside-team', personId: 'diogo.iglesias.00461', manager: 'Adriana Ramos', directReports: 56 })
   })
 })

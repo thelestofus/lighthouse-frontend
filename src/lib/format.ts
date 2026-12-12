@@ -11,6 +11,7 @@ export interface Formatter {
   duration: (hours: number) => string
   date: (isoDate: string) => string
   money: (amount: number, currency: string) => string
+  time: (instant: string) => string
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})/
@@ -45,6 +46,8 @@ export function createFormatter(lang: Lang): Formatter {
 
   const dateFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
 
+  const timeFormat = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
   const integer = (value: number): string => render(value, 0, true)
 
   return {
@@ -62,6 +65,10 @@ export function createFormatter(lang: Lang): Formatter {
       return rest === 0 ? `${whole} h` : `${whole} h ${String(rest).padStart(2, '0')} min`
     },
     money: (amount, currency) => `${integer(amount)} ${currency}`,
+    time: (instant) => {
+      const value = new Date(instant)
+      return Number.isNaN(value.getTime()) ? instant : timeFormat.format(value)
+    },
     date: (isoDate) => {
       const match = ISO_DATE.exec(isoDate)
       if (!match) return isoDate

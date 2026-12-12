@@ -9,7 +9,7 @@ import { Button, ButtonLink } from '../../components/Button/Button'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
-import { Facts, Lines, SideCard, TwoColumns } from '../../components/Layout/Blocks'
+import { Facts, Lines, SideCard, Stack, TwoColumns } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { Icon } from '../../components/Icon/Icon'
@@ -44,11 +44,10 @@ function Outside({ notice }: { notice: OutsideTeamNotice }) {
   return (
     <>
       <BackLink to={paths.manager.team}>{t('My team')}</BackLink>
-      <PageHeader title={t('This person is not in your team')} subtitle={t('You can see your {0} direct reports. To see anyone else, ask Training.', notice.directReports)} />
+      <PageHeader title={t('Person not found or not in your team')} subtitle={t('You can see your {0} direct reports. To see anyone else, ask Training.', notice.directReports)} />
       <div className={styles.notice}>
         <Icon name="lock" size={22} strokeWidth={1.5} tone="muted" />
         <div>
-          <div className={styles.noticeName}>{notice.personName}</div>
           <div className={styles.muted}>{t('Not a direct report of {0}. Nothing about this person is shown, and the assistant gives the same answer.', notice.manager)}</div>
         </div>
       </div>
@@ -214,7 +213,7 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
                 </>
               )}
               {tab === 'certifications' && (
-                <>
+                <Stack gap={16}>
                   <Certifications
                     record={record}
                     name={person.name}
@@ -223,17 +222,17 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
                     onDownload={(item) => void evidence.download(item.id, item.document.fileName)}
                   />
                   {evidence.problem && <LearningProblemText problem={evidence.problem} subject="evidence" />}
-                </>
+                </Stack>
               )}
               {tab === 'requests' && (
-                <>
+                <Stack gap={16}>
                   {record.request ? <RequestCard request={record.request} /> : <EmptyState title={t('No requests yet')} text={t('{0} has not sent any training request.', person.name)} />}
                   <div>
                     <ButtonLink to={paths.manager.approvals} kind="out" size="sm">
                       {t('Open approvals')}
                     </ButtonLink>
                   </div>
-                </>
+                </Stack>
               )}
               {tab === 'recommendations' && <Recommendations name={person.name} items={record.recommendations} onRecommend={() => setModal('rec')} />}
             </TabPanel>

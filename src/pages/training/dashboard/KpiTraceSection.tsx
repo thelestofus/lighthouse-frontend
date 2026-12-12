@@ -3,8 +3,9 @@ import { Lines } from '../../../components/Layout/Blocks'
 import { Skeleton } from '../../../components/Skeleton/Skeleton'
 import { TableSkeleton } from '../../../components/Skeleton/Composed'
 import { useKpiTrace } from '../../../hooks/useKpiTrace'
+import type { TraceScope } from '../../../lib/dashboardScope'
 import { useI18n } from '../../../i18n/useI18n'
-import type { KpiTrace, TraceRecord } from '../../../services/types/training-ops'
+import type { DateRange, KpiTrace, TraceRecord } from '../../../services/types/training-ops'
 import styles from './Dashboard.module.css'
 
 function RecordRow({ record }: { record: TraceRecord }) {
@@ -42,9 +43,9 @@ function TraceBody({ trace }: { trace: KpiTrace }) {
   )
 }
 
-export function KpiTraceSection({ kpi, businessUnit }: { kpi: string; businessUnit: string | null }) {
+export function KpiTraceSection({ kpi, scope, period = null }: { kpi: string; scope: TraceScope | null; period?: DateRange | null }) {
   const { t } = useI18n()
-  const trace = useKpiTrace(kpi, businessUnit)
+  const trace = useKpiTrace(kpi, scope, period)
   return (
     <AsyncContent
       resource={trace}

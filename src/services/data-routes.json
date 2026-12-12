@@ -28,7 +28,7 @@
  "training/imports": { "path": "/api/compliance/import-overview", "roles": ["training"] },
  "training/rules": { "path": "/api/compliance/rules", "roles": ["training"] },
  "training/audit": { "path": "/api/compliance/audit-overview", "roles": ["training"] },
- "training/quality": { "path": "/api/compliance/ai-quality", "roles": ["training"] },
- "training/acceptance": { "path": "/api/compliance/acceptance", "roles": ["training"] },
+ "admin/quality": { "path": "/api/compliance/ai-quality-overview", "roles": ["admin"] },
+ "training/acceptance": { "path": "/api/compliance/acceptance-overview", "roles": ["training"] },
  "training/acceptance-detail": { "path": "/api/compliance/acceptance-records", "roles": ["training"] }
 }

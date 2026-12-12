@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react'
+import { rateText } from '../../lib/rate'
 import { Button } from '../../components/Button/Button'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { History } from '../../components/Flow/History'
 import type { HistoryItem } from '../../components/Flow/History'
 import { Icon } from '../../components/Icon/Icon'
-import { Muted, Row, Rows } from '../../components/Layout/Blocks'
+import { Lines, Muted, Row, Rows } from '../../components/Layout/Blocks'
 import { Section } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import type { StateKey } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
 import { useI18n } from '../../i18n/useI18n'
-import type { CourseAdminDetail, CourseHistoryEntry, CourseObligationsView, CourseProviderActivity, CourseUsage } from '../../services/types/training-admin'
+import type { CourseAdminDetail, CourseHistoryEntry, CourseObligations, CourseObligationsView, CourseProviderActivity, CourseUsage } from '../../services/types/training-admin'
 import type { CourseAdminState } from './useCourseAdminState'
 import styles from './CourseDetail.module.css'
 
@@ -60,7 +61,7 @@ export function DescriptionSection({ state, reviewer, referenceDate }: { state: 
             <Tag tone="ai">{t('Generated, to review')}</Tag>
           </div>
         )}
-        {status === 'approved' && (
+        {status === 'approved' && reviewer && (
           <div>
             <StateBadge state="Approved" label={t('Approved by {0} · {1}', reviewer, fmt.date(referenceDate))} />
           </div>
@@ -96,7 +97,7 @@ function ObligationsBody({ obligations, open }: { obligations: CourseObligations
       </div>
       <p className={styles.paragraph}>
         {`${t('Training compliance rate')} `}
-        <NumButton onClick={() => open('obl')}>{fmt.percent(obligations.ratePercent)}</NumButton>
+        <NumButton onClick={() => open('obl')}>{rateText(obligations.ratePercent, fmt, t('N/A'))}</NumButton>
         {t(': {0} of {1} obligations are completed, compliant or at risk.', fmt.integer(obligations.countedAsCompliant), fmt.integer(obligations.total))}
       </p>
     </div>
@@ -106,15 +107,17 @@ function ObligationsBody({ obligations, open }: { obligations: CourseObligations
 export function ObligationsSection({ detail, open }: { detail: CourseAdminDetail; open: (panel: CoursePanel) => void }) {
   const { t, fmt } = useI18n()
   const { obligations } = detail
-  const note = obligations && t('{0} obligations from PIFOR {1}, computed for {2}', fmt.integer(obligations.total), obligations.code, fmt.date(detail.referenceDate))
+  const note = obligations?.pifor
+    ? t('{0} obligations from PIFOR {1}, computed for {2}', fmt.integer(obligations.total), obligations.pifor.code, fmt.date(obligations.referenceDate))
+    : obligations && t('Reference date') + ' · ' + fmt.date(obligations.referenceDate)
   return (
     <Section title={t('Obligations')} note={note}>
-      {obligations ? <ObligationsBody obligations={obligations} open={open} /> : <NotRecorded />}
+      {obligations ? <ObligationsBody obligations={obligations} open={open} /> : <Muted>{t(detail.version === null ? 'None recorded' : 'No calculation yet')}</Muted>}
     </Section>
   )
 }
 
-function UsageRows({ usage, obligations, open }: { usage: CourseUsage; obligations: CourseObligationsView; open: (panel: CoursePanel) => void }) {
+function UsageRows({ usage, obligations, open }: { usage: CourseUsage; obligations: CourseObligations; open: (panel: CoursePanel) => void }) {
   const { t, fmt } = useI18n()
   const { enrolment, request } = usage
   return (
@@ -140,11 +143,24 @@ function UsageRows({ usage, obligations, open }: { usage: CourseUsage; obligatio
 }
 
 export function UsageSection({ detail, open }: { detail: CourseAdminDetail; open: (panel: CoursePanel) => void }) {
-  const { t } = useI18n()
+  const { t, fmt } = useI18n()
   const { usage, obligations } = detail
+  if (usage && 'paths' in usage) {
+    const counts = [
+      { label: 'Requests', value: usage.requests },
+      { label: 'Voluntary enrolments in Lighthouse', value: usage.voluntary },
+      { label: 'Voluntary enrolments in imported files', value: usage.importedVoluntary },
+      { label: 'Mandatory assignments', value: usage.mandatory },
+      { label: 'Recommendations', value: usage.recommended },
+    ]
+    const items = counts.filter(({ value }) => value > 0).map(({ label, value }) => ({ label: t(label), value: fmt.integer(value) }))
+    if (usage.piforCodes.length) items.push({ label: 'PIFOR', value: usage.piforCodes.join(', ') })
+    if (usage.paths.length) items.push({ label: t('Learning paths'), value: usage.paths.join(', ') })
+    return <Section title={t('Where it is used')}>{items.length ? <Lines items={items} /> : <Muted>{t('None recorded')}</Muted>}</Section>
+  }
   return (
     <Section title={t('Where it is used')}>
-      {usage && obligations ? <UsageRows usage={usage} obligations={obligations} open={open} /> : <NotRecorded />}
+      {usage && obligations?.pifor ? <UsageRows usage={usage} obligations={obligations.pifor} open={open} /> : <NotRecorded />}
     </Section>
   )
 }
@@ -181,7 +197,16 @@ function ActivityRows({ activity }: { activity: CourseProviderActivity }) {
 
 export function ActivitySection({ detail }: { detail: CourseAdminDetail }) {
   const { t } = useI18n()
-  return <Section title={t('Activity in the provider files')}>{detail.activity ? <ActivityRows activity={detail.activity} /> : <NotRecorded />}</Section>
+  const { activity } = detail
+  if (Array.isArray(activity)) {
+    const labels = { IFCAM: 'IFCAM', LINKEDIN_LEARNING: 'LinkedIn Learning', PLURALSIGHT: 'Pluralsight', SUPPLEMENTARY: 'Supplementary activity' }
+    return (
+      <Section title={t('Activity in the provider files')}>
+        {activity.length ? <Rows>{activity.map((row) => <Item key={row.provider} title={t(labels[row.provider])} text={t('Records: {0} · Completed: {1}', row.records, row.completed)} />)}</Rows> : <Muted>{t('None recorded')}</Muted>}
+      </Section>
+    )
+  }
+  return <Section title={t('Activity in the provider files')}>{activity ? <ActivityRows activity={activity} /> : <NotRecorded />}</Section>
 }
 
 function baselineItem(entry: CourseHistoryEntry, t: (key: string, ...values: (string | number)[]) => string): HistoryItem {

@@ -196,21 +196,26 @@ export interface CourseDescription {
   source: DescriptionSource
 }
 
-export interface CourseObligations {
-  code: string
+export interface CourseObligationCounts {
   total: number
   completed: number
   compliant: number
   atRisk: number
   nonCompliant: number
+}
+
+export interface CourseObligations extends CourseObligationCounts {
+  code: string
   groups: string[]
   unresolvedEmployees: number
   initialDeadlineDays: number
 }
 
-export interface CourseObligationsView extends CourseObligations {
+export interface CourseObligationsView extends CourseObligationCounts {
+  referenceDate: string
+  pifor?: CourseObligations
   countedAsCompliant: number
-  ratePercent: number
+  ratePercent: number | null
 }
 
 export interface CourseUsage {
@@ -230,6 +235,27 @@ export interface CourseProviderActivity {
   }
   supplementary: { records: number; id: string; person: string; percent: number; hours: number; date: string; requestId: string }
   sessions: { name: string; count: number }[]
+}
+
+export interface CourseUsageTotals {
+  voluntary: number
+  recommended: number
+  mandatory: number
+  requests: number
+  paths: string[]
+}
+
+export interface CourseActivityTotal {
+  provider: 'IFCAM' | 'LINKEDIN_LEARNING' | 'PLURALSIGHT' | 'SUPPLEMENTARY'
+  records: number
+  completed: number
+}
+
+export interface CourseRecords {
+  obligations: (CourseObligationCounts & { referenceDate: string }) | null
+  piforCodes: string[]
+  importedVoluntary: number
+  activity: CourseActivityTotal[]
 }
 
 export interface CourseAdminExtras {
@@ -268,8 +294,8 @@ export interface CourseAdminDetail {
   warningWindow: WarningWindow
   description: CourseDescription | null
   obligations: CourseObligationsView | null
-  usage: CourseUsage | null
-  activity: CourseProviderActivity | null
+  usage: CourseUsage | (CourseUsageTotals & Pick<CourseRecords, 'piforCodes' | 'importedVoluntary'>) | null
+  activity: CourseProviderActivity | CourseActivityTotal[] | null
   history: CourseHistoryEntry[]
   version: number | null
 }

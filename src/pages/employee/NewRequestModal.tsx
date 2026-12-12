@@ -176,6 +176,7 @@ export function failureText(error: unknown, t: (key: string, ...values: (string 
   if (error === null) return null
   if (!(error instanceof ApiError)) return t('The request could not be sent. Nothing was saved.')
   if (error.kind === 'invalid') return t('Check the fields marked above.')
+  if (error.problemType === 'course-mandatory') return t('This course is mandatory for you, so it cannot be requested.')
   if (error.kind === 'conflict') return t('The course is no longer available or you have no manager. The list was refreshed, check it and try again.')
   if (error.kind === 'tooManyRequests') return t('Too many requests in a short time. Try again in {0} seconds.', error.retryAfterSeconds ?? 0)
   return t('The request could not be sent. Nothing was saved.')

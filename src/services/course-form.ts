@@ -40,7 +40,7 @@ function sortedUnique(values: string[]): string[] {
   return [...new Set(values)].filter(Boolean).sort()
 }
 
-function blankToNull(value: string): string | null {
+export function blankToNull(value: string): string | null {
   const text = value.trim()
   return text === '' ? null : text
 }
@@ -83,7 +83,7 @@ async function getCourseFormFromApi(courseId: string | null): Promise<CourseForm
     courseId,
     referenceDate: todayIso(),
     reviewer: '',
-    initial: found ? editValues(mapCourseRecord(found), { url: found.url ?? '', description: '', descriptionOrigin: '' }) : BLANK_COURSE,
+    initial: found ? editValues(mapCourseRecord(found), { url: found.url ?? '', description: found.description ?? '', descriptionOrigin: '' }) : BLANK_COURSE,
     ...listingsOf(catalogue.courses),
     pifor: null,
     version: found?.version ?? null,
@@ -113,6 +113,7 @@ function commandOf(form: CourseForm, values: CourseFormValues): ApiCourseCommand
   return {
     courseId: form.courseId ?? form.nextCourseId,
     title: parsed.title,
+    description: blankToNull(values.description),
     provider: blankToNull(values.provider),
     providerContentId: blankToNull(values.providerContentId),
     category: blankToNull(values.category),
@@ -124,17 +125,18 @@ function commandOf(form: CourseForm, values: CourseFormValues): ApiCourseCommand
   }
 }
 
-export function activationCommand(course: CatalogueCourseRecord, url: string | null, version: number | null): ApiCourseCommand {
+export function courseCommandOf(course: CatalogueCourseRecord, details: { url: string | null; description: string | null }, version: number | null): ApiCourseCommand {
   return {
     courseId: course.id,
     title: course.title,
+    description: details.description,
     provider: blankToNull(course.provider),
     providerContentId: blankToNull(course.providerContentId),
     category: blankToNull(course.category),
     durationHours: course.durationHours,
     costEur: course.costEur,
-    active: true,
-    externalUrl: url,
+    active: course.active,
+    externalUrl: details.url,
     expectedVersion: version,
   }
 }

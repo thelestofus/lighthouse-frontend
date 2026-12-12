@@ -1,8 +1,10 @@
 import { PageHeader } from '../../../components/Layout/PageHeader'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import type { StateKey } from '../../../components/StateBadge/StateBadge'
+import { rateText } from '../../../lib/rate'
 import { useI18n } from '../../../i18n/useI18n'
 import type { ComplianceHeadline, DashboardScope } from '../../../services/types/training-ops'
+import { headlineTitle } from './scopeText'
 import { englishFormat } from './useEnglishFormat'
 import styles from './Dashboard.module.css'
 
@@ -18,9 +20,10 @@ function Count({ value, state }: { value: string; state: StateKey }) {
 export function DashboardHeadline({ headline, scope }: { headline: ComplianceHeadline; scope: DashboardScope }) {
   const { t, fmt } = useI18n()
   const { obligations } = headline
-  const title = scope === 'all' ? t('{0} of employees are compliant', fmt.percent(headline.rate)) : t('{0} of CACIB employees are compliant', fmt.percent(headline.rate))
+  const rate = rateText(headline.rate, fmt, t('N/A'))
+  const title = headlineTitle(scope, rate, t)
   const subtitle = t('{0} of {1} people. Clearing everyone takes {2}.', fmt.integer(headline.people), fmt.integer(headline.population), fmt.duration(headline.hoursToClear))
-  const base = [fmt.percent(obligations.rate), fmt.integer(obligations.count), fmt.integer(obligations.total)]
+  const base = [rateText(obligations.rate, fmt, t('N/A')), fmt.integer(obligations.count), fmt.integer(obligations.total)]
   const also = obligations.courseRate
     ? t('{0} of obligations ({1} of {2}). By course, the rate goes from {3} to {4}', ...base, fmt.percent(obligations.courseRate.from), fmt.percent(obligations.courseRate.to))
     : t('{0} of training obligations ({1} of {2})', ...base)

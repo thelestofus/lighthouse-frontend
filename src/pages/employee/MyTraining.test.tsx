@@ -21,6 +21,8 @@ describe('MyTraining', () => {
     expect(screen.getByText('You have finished 3 of 9 trainings. 4 are overdue and 1 is due in 5 days.')).toBeInTheDocument()
     const rows = within(screen.getByRole('table')).getAllByRole('row')
     expect(rows).toHaveLength(7)
+    expect(screen.getByText('Showing 1–6 of 6')).toBeInTheDocument()
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument()
     expect(within(rows[1]).getByText("L'Ethique & Vous – Ethics & You")).toBeInTheDocument()
     expect(within(rows[4]).getByText('missing')).toBeInTheDocument()
   })

@@ -2,15 +2,27 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { useAskAssistant } from '../../hooks/useAskAssistant'
+import { useFollowBottom } from '../../hooks/useFollowBottom'
+import { useConversations } from '../../hooks/useConversations'
+import { useHistoryPanel } from '../../hooks/useHistoryPanel'
 import type { AskProblem, AskTurn } from '../../hooks/useAskAssistant'
 import { useI18n } from '../../i18n/useI18n'
 import type { AskReply } from '../../services/types/ask'
+import type { ConversationSummary } from '../../services/types/assistant-conversations'
+import { cx } from '../../lib/cx'
 import { Button } from '../Button/Button'
+import { Icon } from '../Icon/Icon'
 import { PageHeader } from '../Layout/PageHeader'
 import { AIAnswer } from './AIAnswer'
-import { AskThinking } from './AskThinking'
+import { AnswerContent } from './AnswerContent'
+import answerStyles from './AnswerContent.module.css'
+import { tableRequestIds } from '../../lib/answerMarkdown'
+import { AskActivity } from './AskActivity'
 import { Composer } from './Composer'
+import { ConversationHistory } from './ConversationHistory'
+import { RequestDecisions } from './RequestDecisions'
 import styles from './AskConversation.module.css'
+import layout from './LiveAsk.module.css'
 
 export interface LiveAskProps {
   title: string
@@ -39,22 +51,51 @@ function ProblemText({ problem }: { problem: AskProblem }) {
   return <p role="alert" className={styles.problem}>{texts[problem.kind]}</p>
 }
 
+function OtherDecisions({ reply }: { reply: AskReply }) {
+  const { t } = useI18n()
+  const shown = tableRequestIds(reply.paragraphs)
+  const others = reply.decisions.filter((request) => !shown.has(request.requestId))
+  if (others.length === 0) return null
+  if (others.length === reply.decisions.length) return <RequestDecisions requests={others} />
+  return (
+    <details className={answerStyles.more}>
+      <summary className={answerStyles.moreSummary}>{t(others.length === 1 ? 'Decide 1 more request' : 'Decide {0} more requests', others.length)}</summary>
+      <div className={answerStyles.moreBody}><RequestDecisions requests={others} /></div>
+    </details>
+  )
+}
+
+function Blocks({ reply, proposal }: { reply: AskReply; proposal?: LiveAskProps['proposal'] }) {
+  return (
+    <>
+      {proposal?.(reply)}
+      <OtherDecisions reply={reply} />
+    </>
+  )
+}
+
 function Answer({ reply, proposal }: { reply: AskReply; proposal?: LiveAskProps['proposal'] }) {
   const { t, fmt } = useI18n()
   const trace = reply.evidence.map((item) => (item.sources.length > 0 ? t('{0} · {1} records', item.label, item.sources.length) : item.label))
   const scope = reply.dataAsOf ? t('Data as of {0}', fmt.date(reply.dataAsOf)) : t('Data date not available')
-  return <AIAnswer paragraphs={reply.paragraphs} blocks={proposal?.(reply)} trace={trace} scope={scope} />
+  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} />} blocks={<Blocks reply={reply} proposal={proposal} />} trace={trace} scope={scope} />
 }
 
 function Turn({ turn, proposal, onRetry }: { turn: AskTurn; proposal?: LiveAskProps['proposal']; onRetry: () => void }) {
   const { t } = useI18n()
   return (
-    <div key={turn.question} className={styles.turn}>
+    <div className={styles.turn}>
       <div className={styles.bubble}>{turn.question}</div>
-      {turn.status === 'asking' && <AskThinking />}
-      {turn.status === 'answered' && <Answer reply={turn.reply} proposal={proposal} />}
+      {turn.status === 'asking' && <AskActivity log={turn.activity} phase="running" />}
+      {turn.status === 'answered' && (
+        <>
+          <Answer reply={turn.reply} proposal={proposal} />
+          <AskActivity log={turn.activity} phase="done" />
+        </>
+      )}
       {turn.status === 'failed' && (
         <div className={styles.failed}>
+          <AskActivity log={turn.activity} phase="failed" />
           <ProblemText problem={turn.problem} />
           <div>
             <Button kind="out" onClick={onRetry}>
@@ -67,12 +108,45 @@ function Turn({ turn, proposal, onRetry }: { turn: AskTurn; proposal?: LiveAskPr
   )
 }
 
+function ConversationHeader({ summary, questions }: { summary: ConversationSummary; questions: number }) {
+  const { t, fmt } = useI18n()
+  const count = questions === 1 ? t('1 question') : t('{0} questions', questions)
+  return (
+    <header className={layout.header}>
+      <h1 className={layout.title}>{summary.title}</h1>
+      <p className={layout.meta}>{`${t('Updated {0} at {1}', fmt.date(summary.updatedAt), fmt.time(summary.updatedAt))} · ${count}`}</p>
+    </header>
+  )
+}
+
+function ReopenBar({ onShow, onNew }: { onShow: () => void; onNew: () => void }) {
+  const { t } = useI18n()
+  return (
+    <div className={layout.reopen}>
+      <Button kind="out" size="sm" aria-expanded={false} onClick={onShow}>
+        <Icon name="panel" size={18} strokeWidth={1.5} />
+        {t('Conversations')}
+      </Button>
+      <button type="button" className={cx(layout.iconButton, 'quiet')} aria-label={t('New conversation')} title={t('New conversation')} onClick={onNew}>
+        <Icon name="edit" size={18} strokeWidth={1.5} />
+      </button>
+    </div>
+  )
+}
+
 export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskProps) {
   const { t } = useI18n()
   const { state } = useLocation()
-  const { turn, ask } = useAskAssistant()
+  const conversations = useConversations()
+  const { turns, conversationId, openFailed, opening, ask, retry, startNew, open } = useAskAssistant(conversations.reload)
   const started = useRef(false)
-  const busy = turn?.status === 'asking'
+  const busy = turns.some((turn) => turn.status === 'asking')
+  useFollowBottom(turns, turns.length)
+  const panel = useHistoryPanel()
+  const active = conversations.data?.find((item) => item.id === conversationId) ?? null
+  const closeOverlay = () => {
+    if (panel.overlay) panel.hide()
+  }
 
   useEffect(() => {
     const question = questionFrom(state)
@@ -82,22 +156,48 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
   })
 
   return (
-    <>
-      <PageHeader title={title} />
-      <div className={styles.conversation}>
-        {turn && <Turn turn={turn} proposal={proposal} onRetry={() => void ask(turn.question)} />}
-        <div>
-          <div className={styles.tryLabel}>{t('Try')}</div>
-          <div role="group" aria-label={t('Suggested questions')} className={styles.chips}>
-            {suggestions.map((question) => (
-              <Button key={question} kind="pill" disabled={busy} onClick={() => void ask(question)}>
-                {question}
-              </Button>
+    <div className={layout.layout}>
+      {panel.open && (
+        <ConversationHistory
+          conversations={conversations}
+          activeId={conversationId}
+          openFailed={openFailed}
+          overlay={panel.overlay}
+          onOpen={(id) => {
+            closeOverlay()
+            void open(id)
+          }}
+          onNew={() => {
+            closeOverlay()
+            startNew()
+          }}
+          onHide={panel.hide}
+        />
+      )}
+      <section className={layout.chat}>
+        {!panel.open && <ReopenBar onShow={panel.show} onNew={startNew} />}
+        <div className={layout.column}>
+          {active ? <ConversationHeader summary={active} questions={turns.length} /> : <PageHeader title={title} />}
+          <div className={styles.conversation}>
+            {turns.map((turn) => (
+              <Turn key={turn.id} turn={turn} proposal={proposal} onRetry={() => void retry(turn)} />
             ))}
+            {!busy && (
+              <div>
+                <div className={styles.tryLabel}>{t('Try')}</div>
+                <div role="group" aria-label={t('Suggested questions')} className={styles.chips}>
+                  {suggestions.map((question) => (
+                    <Button key={question} kind="pill" onClick={() => void ask(question)}>
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
+          <Composer placeholder={placeholder} disabled={busy || opening} onSubmit={(text) => void ask(text)} />
         </div>
-      </div>
-      <Composer placeholder={placeholder} onSubmit={(text) => void ask(text)} />
-    </>
+      </section>
+    </div>
   )
 }

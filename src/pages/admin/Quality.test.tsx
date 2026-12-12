@@ -5,7 +5,7 @@ import Quality from './Quality'
 
 describe('Quality', () => {
   it('reports how many answers matched and where each attack stopped', async () => {
-    await renderWithProviders(<Quality />, { role: 'Training', route: '/training/quality' })
+    await renderWithProviders(<Quality />, { role: 'Admin', route: '/admin/quality' })
     expect(await screen.findByRole('heading', { level: 1, name: '58 of 60 answers matched the dashboard' })).toBeInTheDocument()
     expect(screen.getByText('24 attacks tried, 24 stopped.', { exact: false })).toBeInTheDocument()
     const layers = screen.getByRole('row', { name: /Server scope/ })
@@ -14,7 +14,7 @@ describe('Quality', () => {
   })
 
   it('shows speed, cost, models and what is never sent', async () => {
-    await renderWithProviders(<Quality />, { role: 'Training', route: '/training/quality' })
+    await renderWithProviders(<Quality />, { role: 'Admin', route: '/admin/quality' })
     expect(await screen.findByText('3.2 s')).toBeInTheDocument()
     expect(screen.getByText('7.9 s')).toBeInTheDocument()
     expect(screen.getByText('US$ 0.05')).toBeInTheDocument()
@@ -23,7 +23,7 @@ describe('Quality', () => {
   })
 
   it('formats the figures in Portuguese', async () => {
-    await renderWithProviders(<Quality />, { role: 'Training', route: '/training/quality', lang: 'pt' })
+    await renderWithProviders(<Quality />, { role: 'Admin', route: '/admin/quality', lang: 'pt' })
     expect(await screen.findByText('3,2 s')).toBeInTheDocument()
     expect(screen.getByText('US$ 0,05')).toBeInTheDocument()
   })

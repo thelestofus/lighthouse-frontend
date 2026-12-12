@@ -17,6 +17,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { textSortValue } from '../../lib/sort'
 import { summarizeCases } from '../../services/acceptance'
 import type { AcceptanceCase, AcceptanceData } from '../../services/types/training-ops'
+import { NotExecuted } from './NotExecuted'
 import { ReportModal } from './acceptance/ReportModal'
 
 function AcceptanceSkeleton() {
@@ -34,13 +35,13 @@ const ROLES = ['Employee', 'Manager', 'Training', 'Finance']
 const RESULTS = ['Passed', 'Failed', 'Not executed']
 
 function AcceptanceContent({ data }: { data: AcceptanceData }) {
-  const { t } = useI18n()
+  const { t, fmt } = useI18n()
   const [reportOpen, setReportOpen] = useState(false)
   const summary = summarizeCases(data.cases)
   const roleText = (c: AcceptanceCase) => (c.roles.length === ROLES.length ? t('All roles') : c.roles.map((r) => t(r)).join(', '))
   const columns: Column<AcceptanceCase>[] = [
     { id: 'id', label: t('Case'), width: 8, sortValue: (c) => textSortValue(c.id), render: (c) => <CellLink to={paths.training.acceptanceCase(c.id)}>{c.id}</CellLink> },
-    { id: 'area', label: t('Area'), width: 17, sortValue: (c) => textSortValue(t(c.area)), render: (c) => <CellStrong>{t(c.area)}</CellStrong> },
+    ...(data.cases.some((c) => c.area) ? [{ id: 'area', label: t('Area'), width: 17, sortValue: (c: AcceptanceCase) => textSortValue(t(c.area)), render: (c: AcceptanceCase) => <CellStrong>{t(c.area)}</CellStrong> }] : []),
     { id: 'roles', label: t('Role used'), width: 20, sortValue: (c) => textSortValue(roleText(c)), render: (c) => <CellMuted>{roleText(c)}</CellMuted> },
     { id: 'result', label: t('Result'), width: 14, sortValue: (c) => textSortValue(t(c.result)), render: (c) => <StateBadge state={c.result} /> },
     { id: 'observed', label: t('Observed outcome'), width: 41, sortValue: (c) => textSortValue(t(c.observed)), render: (c) => <CellMuted>{t(c.observed)}</CellMuted> },
@@ -63,7 +64,11 @@ function AcceptanceContent({ data }: { data: AcceptanceData }) {
       <Stack gap={36}>
         <PageHeader
           title={t('{0} of {1} acceptance cases passed', summary.passed, summary.total)}
-          subtitle={t('{0} failed and {1} were not executed. Every case ran on the test copy.', summary.failed, summary.notExecuted)}
+          subtitle={
+            data.run
+              ? t('{0} failed and {1} were not executed. Run on {2} in {3}.', summary.failed, summary.notExecuted, fmt.date(data.evaluatedOn), data.run.environment)
+              : t('{0} failed and {1} were not executed. Every case ran on the test copy.', summary.failed, summary.notExecuted)
+          }
         />
         <DataTable
           table={table}
@@ -89,7 +94,13 @@ export default function Acceptance() {
   const acceptance = useAcceptance()
   return (
     <Page title={t('Lighthouse · Acceptance')} width="wide">
-      <AsyncContent resource={acceptance} skeleton={<AcceptanceSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
+      <AsyncContent
+        resource={acceptance}
+        skeleton={<AcceptanceSkeleton />}
+        error={(retry) => <ErrorState onRetry={retry} />}
+        isEmpty={(data) => data.run === null}
+        empty={<NotExecuted text={t('No acceptance run has been recorded yet.')} />}
+      >
         {(data) => <AcceptanceContent data={data} />}
       </AsyncContent>
     </Page>

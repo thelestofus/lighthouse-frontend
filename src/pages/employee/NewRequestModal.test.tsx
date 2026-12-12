@@ -36,6 +36,8 @@ let fetchMock: ReturnType<typeof vi.fn>
 beforeEach(() => {
   vi.stubEnv('VITE_DATA_SOURCE', 'api')
   fetchMock = vi.fn((path: string, init?: RequestInit) => {
+    if (path === '/api/compliance/me/obligations') return Promise.resolve(json({ todo: [], completed: [] }))
+    if (path.startsWith('/api/learning/assignments/mine?')) return Promise.resolve(json({ items: [], totalPages: 0 }))
     if (init?.method === 'POST') return postReply()
     if (path.startsWith('/api/learning/requests/mine')) return Promise.resolve(json({ items: [request], totalPages: 1 }))
     return Promise.resolve(json({ items: [{ id: 'C1', title: 'Course one', costEur: 0 }], totalPages: 1 }))
