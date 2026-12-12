@@ -38,8 +38,11 @@ describe('AI settings', () => {
     expect(service.policyFor).toHaveBeenCalledWith('employee')
     expect(screen.getByRole('button', { name: /^Employee/ })).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('switch', { name: 'Ask Lighthouse' })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('radio', { name: /^Deployment default/ })).toBeChecked()
+    expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('default')
     expect(screen.getByRole('switch', { name: 'Accept recommendations' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText('Writes after confirmation')).toBeInTheDocument()
+    expect(screen.getByText('Read only, within the scope of the role. No MCP tool writes to the database.')).toBeInTheDocument()
+    expect(screen.queryByText(/Each role has its own policy/)).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'run_sql' })).toHaveAttribute('aria-checked', 'true')
     const history = screen.getByRole('complementary', { name: 'Version history' })
     expect(within(history).getAllByRole('listitem')).toHaveLength(2)
@@ -49,14 +52,14 @@ describe('AI settings', () => {
 
   it('lists the pending changes, warns without run_sql and discards them', async () => {
     await renderWithProviders(<Policies />, { role: 'Admin' })
-    await userEvent.click(await screen.findByRole('radio', { name: /^Deterministic, no model/ }))
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Model' }), 'deterministic')
     await userEvent.click(screen.getByRole('switch', { name: 'run_sql' }))
     const bar = screen.getByRole('region', { name: 'Unpublished changes' })
     expect(bar).toHaveTextContent('Unpublished changes · model, MCP tools')
     expect(screen.getByRole('note')).toHaveTextContent('Without run_sql the model cannot query data')
     await userEvent.click(within(bar).getByRole('button', { name: 'Discard' }))
     expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /^Deployment default/ })).toBeChecked()
+    expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('default')
   })
 
   it('treats turning a tool off and on again as no change', async () => {

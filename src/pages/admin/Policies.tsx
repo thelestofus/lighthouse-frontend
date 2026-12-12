@@ -2,12 +2,14 @@ import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { Button } from '../../components/Button/Button'
+import { Select } from '../../components/Form/Select'
 import { TextArea } from '../../components/Form/TextArea'
 import { Icon } from '../../components/Icon/Icon'
 import { Stack } from '../../components/Layout/Blocks'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { PageHeaderSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
+import { Tag } from '../../components/Tag/Tag'
 import { OkMessage } from '../../components/Toast/OkMessage'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/useI18n'
@@ -15,7 +17,7 @@ import { policyChanges, toggled } from '../../lib/aiPolicy'
 import type { PolicyChange } from '../../lib/aiPolicy'
 import { adminError, businessRoles, policyFor, publishPolicy } from '../../services/administration'
 import type { PolicyEditor, RolePolicy } from '../../services/administration'
-import { Choice, roleNote, Switch } from './AdminParts'
+import { roleNote, Switch } from './AdminParts'
 import { AdminView } from './AdminView'
 import styles from './Admin.module.css'
 
@@ -36,9 +38,9 @@ const TOOLS: Record<string, string> = {
   get_evidence: 'Fetches the rows of an analytics view by id',
 }
 
-const MODELS: Record<string, readonly [string, string]> = {
-  default: ['Deployment default', 'The model configured on the server.'],
-  deterministic: ['Deterministic, no model', 'Fixed answers to the known questions. Sends no data to a model.'],
+const MODELS: Record<string, string> = {
+  default: 'Deployment default · the model configured on the server',
+  deterministic: 'Deterministic · fixed answers, sends no data to a model',
 }
 
 const CHANGES: Record<PolicyChange, string> = {
@@ -62,12 +64,12 @@ function Card({ title, note, children }: { title: string; note: string; children
   )
 }
 
-function ToggleRow({ title, note, checked, onChange, code = false }: { title: string; note: string; checked: boolean; onChange: (on: boolean) => void; code?: boolean }) {
+function ToggleRow({ title, note, checked, onChange, code = false, tag }: { title: string; note: string; checked: boolean; onChange: (on: boolean) => void; code?: boolean; tag?: string }) {
   const id = useId()
   return (
     <div className={styles.toggleRow}>
       <div>
-        <div id={id} className={code ? styles.code : styles.strong}>{title}</div>
+        <div className={styles.rowTitle}><span id={id} className={code ? styles.code : styles.strong}>{title}</span>{tag && <Tag tone="warn">{tag}</Tag>}</div>
         <div className={styles.muted}>{note}</div>
       </div>
       <Switch checked={checked} onChange={onChange} labelledBy={id} />
@@ -84,25 +86,18 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
           checked={draft.enabled} onChange={(enabled) => change({ enabled })} />
       </Card>
       <Card title={t('Model')} note={t('The available models come from the server configuration.')}>
-        <fieldset className={styles.choices}>
-          <legend className={styles.legend}><span className={styles.muted}>{t('Model')}</span></legend>
-          <div className={styles.choiceGrid}>
-            {editor.models.map((model) => (
-              <Choice key={model} name="model" value={model} checked={draft.model === model}
-                title={MODELS[model] ? t(MODELS[model][0]) : model} note={MODELS[model] && t(MODELS[model][1])} onPick={(value) => change({ model: value })} />
-            ))}
-          </div>
-        </fieldset>
+        <Select label={t('Model')} value={draft.model} onChange={(model) => change({ model })} full
+          options={editor.models.map((model) => ({ value: model, label: MODELS[model] ? t(MODELS[model]) : model }))} />
       </Card>
-      <Card title={t('Skills')} note={t('Actions the assistant can prepare. None runs without the person confirming.')}>
+      <Card title={t('Skills that write')} note={t('The assistant prepares the change and the person confirms it. Lighthouse then writes it with the permissions of that person.')}>
         <div>
           {editor.skills.map((skill) => (
-            <ToggleRow key={skill} title={t(SKILLS[skill]?.[0] ?? skill)} note={SKILLS[skill] ? t(SKILLS[skill][1]) : ''}
+            <ToggleRow key={skill} title={t(SKILLS[skill]?.[0] ?? skill)} note={SKILLS[skill] ? t(SKILLS[skill][1]) : ''} tag={t('Writes after confirmation')}
               checked={draft.skills.includes(skill)} onChange={(on) => change({ skills: toggled(draft.skills, skill, on) })} />
           ))}
         </div>
       </Card>
-      <Card title={t('Lighthouse Analytics · MCP tools')} note={t('Every tool reads only within the scope of the role.')}>
+      <Card title={t('Lighthouse Analytics · MCP tools')} note={t('Read only, within the scope of the role. No MCP tool writes to the database.')}>
         <div>
           {editor.tools.map((tool) => (
             <ToggleRow key={tool} code title={tool} note={TOOLS[tool] ? t(TOOLS[tool]) : ''}
@@ -229,7 +224,6 @@ function RoleNav({ role, onPick }: { role: string; onPick: (role: string) => voi
           </li>
         ))}
       </ul>
-      <p className={styles.note}>{t('Each role has its own policy. Publishing creates a new version; the earlier ones stay in the history.')}</p>
     </nav>
   )
 }
