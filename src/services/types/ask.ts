@@ -52,6 +52,7 @@ export interface ApiAssistantAnswer {
   answer: string
   evidence: ApiEvidenceRef[]
   dataAsOf: string | null
+  followUps?: string[]
   proposal?: ApiReminderProposal | ApiDecisionsProposal | ApiOtherProposal
 }
 
@@ -96,6 +97,7 @@ export interface AskReply {
   dataAsOf: string | null
   reminder: ReminderDraft | null
   decisions: DecisionRequest[]
+  followUps: string[]
 }
 
 export interface AskedReply {

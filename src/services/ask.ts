@@ -26,6 +26,13 @@ function decisionsOf(proposal: ApiAssistantAnswer['proposal']): DecisionRequest[
   }))
 }
 
+const MAX_FOLLOW_UPS = 3
+
+function followUpsOf(items: unknown): string[] {
+  if (!Array.isArray(items)) return []
+  return items.filter((item): item is string => typeof item === 'string' && item.trim() !== '').map((item) => item.trim()).slice(0, MAX_FOLLOW_UPS)
+}
+
 export function replyFromApi(answer: ApiAssistantAnswer): AskReply {
   return {
     paragraphs: answer.answer.split('\n').filter((line) => line.trim() !== ''),
@@ -33,6 +40,7 @@ export function replyFromApi(answer: ApiAssistantAnswer): AskReply {
     dataAsOf: dayOf(answer.dataAsOf),
     reminder: reminderOf(answer.proposal),
     decisions: decisionsOf(answer.proposal),
+    followUps: followUpsOf(answer.followUps),
   }
 }
 

@@ -38,12 +38,17 @@ describe('askAssistant', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/learning/assistant/questions')
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'How many?' })
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
-    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null, decisions: [] })
+    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null, decisions: [], followUps: [] })
   })
 
   it('keeps a missing data date empty and ignores proposals other than reminders', async () => {
     fetchMock.mockResolvedValue(json({ ...base, dataAsOf: null, proposal: { type: 'CERTIFICATION_REVIEW' } }))
     expect((await askAssistant('q', null)).reply).toMatchObject({ dataAsOf: null, reminder: null, decisions: [] })
+  })
+
+  it('keeps up to three non-empty follow-up questions', async () => {
+    fetchMock.mockResolvedValueOnce(json({ ...base, followUps: [' Which are free? ', '', 3, 'Who is late?', 'When?', 'Extra'] }))
+    expect((await askAssistant('q', null)).reply.followUps).toEqual(['Which are free?', 'Who is late?', 'When?'])
   })
 
   it('maps a reminder proposal to a draft with courses and deadlines', async () => {

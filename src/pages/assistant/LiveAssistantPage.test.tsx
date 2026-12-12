@@ -193,6 +193,19 @@ describe('Assistant in api mode', () => {
     expect(screen.getByText('Anything due next week?')).toBeInTheDocument()
   })
 
+  it('replaces the suggested questions with the follow-ups of the latest answer and asks one on click', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ ...answer, followUps: ['Which Java courses are free?', 'Which take under 2 hours?'] }))
+      .mockResolvedValueOnce(json({ ...answer, answer: 'Four are free.' }))
+    const user = await ask('Employee', 'Java courses I can enrol in?')
+    expect(await screen.findByText('You have 3 overdue trainings.')).toBeInTheDocument()
+    const chips = screen.getByRole('group', { name: 'Suggested questions' })
+    expect(within(chips).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Which Java courses are free?', 'Which take under 2 hours?'])
+    await user.click(within(chips).getByRole('button', { name: 'Which Java courses are free?' }))
+    expect(await screen.findByText('Four are free.')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Suggested questions' })).getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Which take under 2 hours?'])
+  })
+
   it('retries a failed question in place without losing the earlier answer', async () => {
     fetchMock.mockResolvedValueOnce(json(answer)).mockResolvedValueOnce(json({ title: 'Service Unavailable' }, 503)).mockResolvedValueOnce(json({ ...answer, answer: 'Two are due soon.' }))
     const user = await ask('Employee', 'What is overdue?')

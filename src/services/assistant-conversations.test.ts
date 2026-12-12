@@ -46,6 +46,6 @@ describe('assistant conversations', () => {
     fetchMock.mockResolvedValue(json({ id: 'a', title: 'T', createdAt: '', updatedAt: '', turns: [{ sequence: 1, question: 'Why?', answer, askedAt: '2026-12-01T09:00:00Z' }] }))
     const turns = await getConversationTurns('a')
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/learning/assistant/conversations/a')
-    expect(turns).toEqual([{ sequence: 1, question: 'Why?', reply: { paragraphs: ['Line one.'], evidence: [], dataAsOf: null, reminder: null, decisions: [] } }])
+    expect(turns).toEqual([{ sequence: 1, question: 'Why?', reply: { paragraphs: ['Line one.'], evidence: [], dataAsOf: null, reminder: null, decisions: [], followUps: [] } }])
   })
 })
