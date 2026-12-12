@@ -21,7 +21,7 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (path: string) => {
       if (path.startsWith('/api/learning/catalog?')) return json({ items: courses, totalPages: 1 })
-      if (path === '/api/compliance/me/obligations') return json({ todo: [], completed: [] })
+      if (path === '/api/compliance/me/obligations') return json({ todo: [{ id: 'C00003', due: '2024-10-31', state: 'Non-Compliant' }], completed: [] })
       if (path.startsWith('/api/learning/assignments/mine?')) return json({ items: [], totalPages: 1 })
       return new Response('{}', { status: 404 })
     }),
@@ -88,6 +88,42 @@ describe('Catalogue search with AI in api mode', () => {
     await user.type(box, 'how to avoid phishing emails')
     expect(await screen.findByText('No course matches', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(requestInsight).not.toHaveBeenCalled()
+  })
+
+  it('sends the whole described text to the AI even when the rules would read only a topic', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({ note: 'One course covers negotiation.', results: [{ courseId: 'C00003', why: 'Mandatory for you and overdue.' }] })
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const box = await screen.findByRole('textbox', { name: 'Describe the course you want' }, { timeout: 3000 })
+    await user.type(box, 'some good java or security courses{Enter}')
+    expect(await screen.findByText('One course covers negotiation.', {}, { timeout: 3000 })).toBeInTheDocument()
+    const [kind, facts] = vi.mocked(requestInsight).mock.calls[0]
+    expect(kind).toBe('catalogue-search')
+    expect(facts).toMatchObject({
+      query: 'some good java or security courses',
+      courses: [
+        { id: 'C00001', mandatory: null },
+        { id: 'C00002', mandatory: null },
+        { id: 'C00003', mandatory: 'overdue' },
+      ],
+    })
+  })
+
+  it('applies the rule reading when the AI fails for the described text', async () => {
+    vi.mocked(requestInsight).mockRejectedValue(new Error('unavailable'))
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const box = await screen.findByRole('textbox', { name: 'Describe the course you want' }, { timeout: 3000 })
+    await user.type(box, 'negotiation{Enter}')
+    expect(await screen.findByText('Showing: About “negotiation”', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1 course matches' })).toBeInTheDocument()
+  })
+
+  it('asks the AI on Enter for a single word that no title contains', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({ note: 'This course is mandatory for you.', results: [{ courseId: 'C00003', why: 'Mandatory and overdue.' }] })
+    await search('mandatory')
+    expect(await screen.findByText('This course is mandatory for you.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(vi.mocked(requestInsight).mock.calls[0]?.[1]).toMatchObject({ query: 'mandatory' })
   })
 
   it('keeps the plain search for title words without calling the AI', async () => {

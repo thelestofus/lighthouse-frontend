@@ -5,8 +5,8 @@ import type { IndexedCourse } from '../lib/catalogueSearch'
 import { dataSource } from '../services/client'
 import { requestInsight } from '../services/insights'
 import { providerLabel } from '../services/types/employee-records'
-import type { CourseSuggestion } from '../services/types/employee-records'
-import type { InsightCourse } from '../services/types/insights'
+import type { CourseSuggestion, EmployeeCourseObligation } from '../services/types/employee-records'
+import type { CatalogueSearchCourse, MandatoryState } from '../services/types/insights'
 
 export interface CatalogueAnswer {
   query: string
@@ -14,11 +14,19 @@ export interface CatalogueAnswer {
   suggestions: CourseSuggestion[]
 }
 
+export type AskOutcome = 'answered' | 'failed' | 'replaced'
+
 export interface CatalogueAi {
   enabled: boolean
   pending: boolean
   answer: CatalogueAnswer | null
-  ask: (query: string) => void
+  ask: (query: string) => Promise<AskOutcome>
+}
+
+function mandatoryState(obligation: EmployeeCourseObligation | undefined): MandatoryState | null {
+  if (!obligation) return null
+  if (obligation.state === 'Completed') return 'completed'
+  return obligation.state === 'Non-Compliant' ? 'overdue' : 'due'
 }
 
 export function useCatalogueAi(index: readonly IndexedCourse[], query: string): CatalogueAi {
@@ -28,7 +36,7 @@ export function useCatalogueAi(index: readonly IndexedCourse[], query: string): 
   const [pendingQuery, setPendingQuery] = useState<string | null>(null)
   const controller = useRef<AbortController | null>(null)
 
-  const courses = useMemo<InsightCourse[]>(
+  const courses = useMemo<CatalogueSearchCourse[]>(
     () =>
       index.map(({ course }) => ({
         id: course.id,
@@ -36,25 +44,32 @@ export function useCatalogueAi(index: readonly IndexedCourse[], query: string): 
         provider: providerLabel(course.provider) || null,
         category: course.category || null,
         duration: course.durationHours === null ? null : fmt.duration(course.durationHours),
+        mandatory: mandatoryState(course.obligation),
       })),
     [index, fmt],
   )
 
   const ask = useCallback(
-    (text: string) => {
+    (text: string): Promise<AskOutcome> => {
       const asked = text.trim()
-      if (!enabled || asked === '') return
+      if (!enabled || asked === '') return Promise.resolve('failed')
       controller.current?.abort()
       const current = new AbortController()
       controller.current = current
       setPendingQuery(asked)
-      requestInsight('catalogue-search', { query: asked, courses }, lang, current.signal)
-        .then((result) => {
+      return requestInsight('catalogue-search', { query: asked, courses }, lang, current.signal)
+        .then((result): AskOutcome => {
+          if (controller.current !== current) return 'replaced'
           const known = new Set(courses.map((course) => course.id))
           const suggestions = result.results.filter((item) => known.has(item.courseId)).map(({ courseId, why }) => ({ courseId, why }))
           setAnswer({ query: asked, note: result.note, suggestions })
+          return 'answered'
         })
-        .catch(() => setAnswer(null))
+        .catch((): AskOutcome => {
+          if (controller.current !== current) return 'replaced'
+          setAnswer(null)
+          return 'failed'
+        })
         .finally(() => {
           if (controller.current === current) setPendingQuery(null)
         })

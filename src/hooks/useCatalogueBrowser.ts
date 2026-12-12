@@ -4,6 +4,7 @@ import { EMPTY_FILTERS, autocomplete, buildIndex, isDescribedNeed, isNarrowed, p
 import type { Autocomplete, CatalogueFilters, FilterName, IndexedCourse, PageItem } from '../lib/catalogueSearch'
 import type { Catalogue, CourseSuggestion } from '../services/types/employee-records'
 import { useCatalogueAi } from './useCatalogueAi'
+import type { AskOutcome } from './useCatalogueAi'
 
 export interface CatalogueBrowser {
   filters: CatalogueFilters
@@ -27,7 +28,7 @@ export interface CatalogueBrowser {
   clearQuery: () => void
   pickSuggestion: (suggestion: Autocomplete) => void
   tryExample: () => void
-  askAi: (text: string) => void
+  askAi: (text: string) => Promise<AskOutcome>
   setFilter: (name: FilterName, value: string) => void
   applyFilters: (filters: CatalogueFilters) => void
   clearAll: () => void
@@ -112,13 +113,10 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
     tryExample: () => reset({ ...filters, query: exampleQuery }, false),
     askAi: (text) => {
       reset({ ...EMPTY_FILTERS, query: text }, false)
-      ai.ask(text)
+      return ai.ask(text)
     },
     setFilter: (name, value) => reset(withFilter(filters, name, value), false),
-    applyFilters: (next) => {
-      reset(next, false)
-      if (ai.enabled && isDescribedNeed(index, next.query)) ai.ask(next.query)
-    },
+    applyFilters: (next) => reset(next, false),
     clearAll: () => reset(EMPTY_FILTERS, false),
     goTo: (next) => {
       setRequestedPage(next)

@@ -37,7 +37,6 @@ export type PageItem = { kind: 'page'; index: number } | { kind: 'gap'; before: 
 export const EMPTY_FILTERS: CatalogueFilters = { query: '', provider: '', category: '', duration: '', sort: 'title' }
 
 const MIN_SMART_WORDS = 4
-const MIN_DESCRIBED_WORDS = 3
 const SMART_TOPIC = /secur|cyber|cloud/
 const MAX_AUTOCOMPLETE = 6
 const LEADING_SYMBOLS = /^[^\p{L}\p{N}]+/u
@@ -115,7 +114,7 @@ function isSmartQuery(index: readonly IndexedCourse[], query: string): boolean {
 
 export function isDescribedNeed(index: readonly IndexedCourse[], query: string): boolean {
   const words = queryWords(query)
-  return words.length >= MIN_DESCRIBED_WORDS && !index.some((entry) => containsAll(entry, words))
+  return words.length > 0 && !index.some((entry) => containsAll(entry, words))
 }
 
 export function sameQuery(first: string, second: string): boolean {
