@@ -13,7 +13,7 @@ export interface TagProps {
 export function Tag({ tone = 'neutral', children }: TagProps) {
   return (
     <span className={cx(styles.tag, styles[tone])}>
-      {tone === 'ai' && <Icon name="spark" size={14} strokeWidth={1.5} />}
+      {tone === 'ai' && <Icon name="rocky" size={14} strokeWidth={1.5} />}
       {children}
     </span>
   )

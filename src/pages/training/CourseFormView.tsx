@@ -67,7 +67,7 @@ function FormActions({ form, state }: { form: CourseForm; state: CourseFormState
         <ButtonLink to={cancel} kind="out">
           {t('Cancel')}
         </ButtonLink>
-        <Button busy={state.saving} onClick={state.save}>
+        <Button busy={state.saving} disabled={state.cover.generating} onClick={state.save}>
           {edit ? t('Save changes') : t('Add course')}
         </Button>
       </div>
@@ -107,7 +107,7 @@ export function CourseFormView({ form }: { form: CourseForm }) {
           <CourseSection form={form} state={state} />
           <DurationSection state={state} />
           <DescriptionSection state={state} />
-          <CourseImageSection />
+          <CourseImageSection cover={state.cover} />
           <AvailabilitySection form={form} state={state} />
           <FormActions form={form} state={state} />
         </div>

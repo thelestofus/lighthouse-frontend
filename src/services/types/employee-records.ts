@@ -27,6 +27,7 @@ export interface CatalogueCourse {
   category: string
   durationHours: number | null
   costEur: number
+  cover?: string
   obligation?: EmployeeCourseObligation
 }
 

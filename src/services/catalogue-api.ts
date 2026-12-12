@@ -51,6 +51,7 @@ export function mapCourse(course: ApiCourse): CatalogueCourse {
     category: course.category ?? '',
     durationHours: course.durationHours,
     costEur: course.costEur,
+    ...(course.cover ? { cover: course.cover } : {}),
   }
 }
 

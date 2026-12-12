@@ -83,8 +83,8 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
   const { t } = useI18n()
   return (
     <>
-      <Card title={t('Assistant')} note={t('Turns Ask Lighthouse on or off for this role.')}>
-        <ToggleRow title={t('Ask Lighthouse')} note={t('When off, the assistant refuses the questions of this role.')}
+      <Card title={t('Assistant')} note={t('Turns Ask Rocky on or off for this role.')}>
+        <ToggleRow title={t('Ask Rocky')} note={t('When off, the assistant refuses the questions of this role.')}
           checked={draft.enabled} onChange={(enabled) => change({ enabled })} />
       </Card>
       <ModelCard editor={editor} model={draft.model} onPick={(model) => change({ model })} />

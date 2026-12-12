@@ -53,8 +53,8 @@ describe('AssistantDock', () => {
     expect(screen.getByRole('separator', { name: 'Resize the side chat' })).toBeInTheDocument()
   })
 
-  it('stays out of the way on Ask Lighthouse, where the conversation is the page', async () => {
+  it('stays out of the way on Ask Rocky, where the conversation is the page', async () => {
     await renderDock('/manager/assistant')
-    expect(screen.queryByRole('complementary', { name: 'Lighthouse side chat' })).toBeNull()
+    expect(screen.queryByRole('complementary', { name: 'Rocky side chat' })).toBeNull()
   })
 })

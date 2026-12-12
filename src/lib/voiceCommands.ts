@@ -30,8 +30,8 @@ const PHRASES: Record<VoiceLang, Phrasebook> = {
 }
 
 const FILLERS: Record<VoiceLang, readonly string[]> = {
-  en: ['please', 'lighthouse', 'farol', 'ok', 'okay', 'i mean', 'uh', 'um', 'hmm', 'can you', 'could you', 'would you', 'just', 'now'],
-  pt: ['por favor', 'lighthouse', 'farol', 'ok', 'quer dizer', 'tipo', 'podes', 'pode', 'consegues', 'consegue', 'agora', 'ai'],
+  en: ['please', 'rocky', 'ok', 'okay', 'i mean', 'uh', 'um', 'hmm', 'can you', 'could you', 'would you', 'just', 'now'],
+  pt: ['por favor', 'rocky', 'ok', 'quer dizer', 'tipo', 'podes', 'pode', 'consegues', 'consegue', 'agora', 'ai'],
 }
 
 export function normalizeSpeech(text: string): string {
@@ -73,42 +73,22 @@ export function acknowledgementFor(lang: VoiceLang, seed: number): string {
 }
 
 const GREETINGS = ['hey', 'hi', 'ok', 'okay', 'ola', 'oi', 'ei', 'e ai']
-const WAKE_WORDS: readonly (readonly [string, VoiceLang])[] = [
-  ['lighthouse', 'en'],
-  ['light house', 'en'],
-  ['lite house', 'en'],
-  ['lighthouses', 'en'],
-  ['light houses', 'en'],
-  ['laithouse', 'en'],
-  ['laite house', 'en'],
-  ['farol', 'pt'],
-  ['faroll', 'pt'],
-  ['pharol', 'pt'],
-]
+const WAKE_WORDS: readonly string[] = ['rocky', 'rockie', 'rocki', 'roki', 'rokki', 'roque', 'roqui']
 
-function wakeOf(words: readonly string[]): { length: number; lang: VoiceLang } | null {
+function wakeLength(words: readonly string[]): number | null {
   for (const greeting of ['', ...GREETINGS]) {
     const greetingWords = greeting === '' ? [] : greeting.split(' ')
     if (greetingWords.some((word, index) => words[index] !== word)) continue
-    for (const [wake, lang] of WAKE_WORDS) {
-      const wakeWords = wake.split(' ')
-      if (wakeWords.every((word, index) => words[greetingWords.length + index] === word)) return { length: greetingWords.length + wakeWords.length, lang }
-    }
+    if (WAKE_WORDS.includes(words[greetingWords.length] ?? '')) return greetingWords.length + 1
   }
   return null
 }
 
-export interface Addressed {
-  text: string
-  lang: VoiceLang
-}
-
-export function addressed(raw: string): Addressed | null {
+export function addressed(raw: string): string | null {
   const tokens = raw.trim().split(/\s+/)
   const normalized = tokens.map((token) => normalizeSpeech(token)).filter((token) => token !== '')
-  const wake = wakeOf(normalized.flatMap((token) => token.split(' ')))
-  if (!wake) return null
-  const consumed = wake.length
+  const consumed = wakeLength(normalized.flatMap((token) => token.split(' ')))
+  if (consumed === null) return null
   let remaining = consumed
   let index = 0
   while (index < tokens.length && remaining > 0) {
@@ -116,5 +96,5 @@ export function addressed(raw: string): Addressed | null {
     remaining -= words.length
     index += 1
   }
-  return { text: tokens.slice(index).join(' ').replace(/^[\s,.;:!?—–-]+/, '').trim(), lang: wake.lang }
+  return tokens.slice(index).join(' ').replace(/^[\s,.;:!?—–-]+/, '').trim()
 }

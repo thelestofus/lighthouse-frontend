@@ -9,7 +9,7 @@ const LEVELS = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7'] as const
 
 const TAIL: Partial<Record<VoicePhase, IconName>> = {
   heard: 'check',
-  speaking: 'spark',
+  speaking: 'rocky',
   missed: 'question',
   paused: 'micOff',
   denied: 'micOff',

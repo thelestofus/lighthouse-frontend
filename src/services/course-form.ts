@@ -5,7 +5,7 @@ import { createApiCourse, fetchCourse, mapCourseRecord, updateApiCourse } from '
 import { afterLatency, dataSource, loadData } from './client'
 import { parseCourseForm } from '../lib/courseForm'
 import type { FieldProblem } from '../lib/courseForm'
-import type { ApiCourseCommand } from './types/learning-api'
+import type { ApiCourse, ApiCourseCommand } from './types/learning-api'
 import type { CatalogueCourseRecord, CourseForm, CourseFormData, CourseFormValues } from './types/training-admin'
 
 const MINUTES_PER_HOUR = 60
@@ -87,6 +87,7 @@ async function getCourseFormFromApi(courseId: string | null): Promise<CourseForm
     ...listingsOf(catalogue.courses),
     pifor: null,
     version: found?.version ?? null,
+    ...(found?.cover ? { cover: found.cover } : {}),
   }
 }
 
@@ -141,10 +142,10 @@ export function courseCommandOf(course: CatalogueCourseRecord, details: { url: s
   }
 }
 
-export async function saveCourseForm(form: CourseForm, values: CourseFormValues): Promise<void> {
-  if (dataSource() !== 'api') return afterLatency(undefined)
+export async function saveCourseForm(form: CourseForm, values: CourseFormValues): Promise<ApiCourse | null> {
+  if (dataSource() !== 'api') return afterLatency(null)
   const command = commandOf(form, values)
-  await (form.mode === 'add' ? createApiCourse(command) : updateApiCourse(form.courseId ?? '', command))
+  return form.mode === 'add' ? createApiCourse(command) : updateApiCourse(form.courseId ?? '', command)
 }
 
 export function serverProblemsOf(error: unknown): FieldProblem[] {

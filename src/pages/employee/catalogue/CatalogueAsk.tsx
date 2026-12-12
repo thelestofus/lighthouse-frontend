@@ -79,7 +79,7 @@ export function CatalogueAsk({ browser, catalogue }: { browser: CatalogueBrowser
           apply()
         }}
       >
-        <Icon name="spark" size={16} strokeWidth={1.5} />
+        <Icon name="rocky" size={16} strokeWidth={1.5} />
         <label htmlFor={id} className={styles.label}>
           {t('Describe the course you want')}
         </label>
