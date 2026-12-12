@@ -36,6 +36,7 @@ export type IconName =
   | 'lock'
   | 'logo'
   | 'modified'
+  | 'panel'
   | 'plus'
   | 'question'
   | 'search'
@@ -92,6 +93,7 @@ export const ICONS: Record<IconName, IconDefinition> = {
   lock: { viewBox: 16, body: <><rect x="3.500" y="7" width="9" height="6.500" rx="1.500" /><path d="M5.500 7V5a2.500 2.500 0 0 1 5 0v2" /></> },
   logo: { viewBox: 24, body: <><path d="M8.200 21 9.700 10h4.600l1.500 11zM9.700 10V6L12 4l2.300 2v4M6.500 7 2.500 5.500M6.500 9.500l-4 1.500M17.500 7l4-1.500M17.500 9.500l4 1.500" /></> },
   modified: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5 11 10.500H5z" /></> },
+  panel: { viewBox: 16, body: <><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6.5 2.5v11" /></> },
   plus: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5.300v5.400M5.300 8h5.400" /></> },
   question: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1M8 11.300v.1" /></> },
   search: { viewBox: 18, body: <><circle cx="8" cy="8" r="5.5" /><path d="m12.2 12.2 3.3 3.3" /></> },

@@ -13,13 +13,17 @@ async function start(): Promise<string> {
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 }
 
-function ask(base: string, role: string, question: unknown): Promise<Response> {
+function headersOf(role: string): Record<string, string> {
   const payload = Buffer.from(JSON.stringify({ realm_access: { roles: [role] } })).toString('base64url')
-  return fetch(`${base}/api/learning/assistant/questions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer h.${payload}.s` },
-    body: JSON.stringify({ question }),
-  })
+  return { 'Content-Type': 'application/json', Authorization: `Bearer h.${payload}.s` }
+}
+
+function ask(base: string, role: string, question: unknown, conversationId?: string): Promise<Response> {
+  return fetch(`${base}/api/learning/assistant/questions`, { method: 'POST', headers: headersOf(role), body: JSON.stringify({ question, conversationId }) })
+}
+
+function get(base: string, role: string, path: string): Promise<Response> {
+  return fetch(`${base}/api/learning/assistant/${path}`, { headers: headersOf(role) })
 }
 
 afterEach(async () => {
@@ -46,6 +50,45 @@ describe('assistant handlers', () => {
     expect(body.proposal.recipients).toHaveLength(3)
     const employee = (await (await ask(base, 'employee', 'remind me')).json()) as { proposal?: unknown }
     expect(employee.proposal).toBeUndefined()
+  })
+
+  it('adds a request decisions proposal for training, finance and manager when asked to approve or about pending ones', async () => {
+    const base = await start()
+    for (const [role, stage] of [['training', 'TRAINING'], ['finance', 'FINANCE'], ['manager', 'MANAGER']]) {
+      const body = (await (await ask(base, role, 'What can I approve?')).json()) as { proposal?: { type: string; stage: string; requests: { requestId: string; stage: string; version: number; costEur: number }[] } }
+      expect(body.proposal?.type).toBe('REQUEST_DECISIONS')
+      expect(body.proposal?.stage).toBe(stage)
+      expect(body.proposal?.requests.length).toBeGreaterThan(0)
+      expect(body.proposal?.requests.every((request) => request.stage === stage && typeof request.version === 'number' && request.costEur >= 0)).toBe(true)
+    }
+    const pendente = (await (await ask(base, 'finance', 'o que está pendente?')).json()) as { proposal?: { type: string } }
+    expect(pendente.proposal?.type).toBe('REQUEST_DECISIONS')
+    const employee = (await (await ask(base, 'employee', 'approve')).json()) as { proposal?: unknown }
+    expect(employee.proposal).toBeUndefined()
+  })
+
+  it('keeps a conversation per role, lists it newest first and returns its turns', async () => {
+    const base = await start()
+    const first = (await (await ask(base, 'employee', 'What is overdue?')).json()) as { conversationId: string }
+    const second = (await (await ask(base, 'employee', 'Another topic')).json()) as { conversationId: string }
+    expect(second.conversationId).not.toBe(first.conversationId)
+    const followUp = (await (await ask(base, 'employee', 'And next week?', first.conversationId)).json()) as { conversationId: string }
+    expect(followUp.conversationId).toBe(first.conversationId)
+    const list = (await (await get(base, 'employee', 'conversations?page=0&size=20')).json()) as { items: { id: string; title: string }[]; totalItems: number }
+    expect(list.items.slice(0, 2).map((item) => item.title)).toEqual(['What is overdue?', 'Another topic'])
+    expect(list.totalItems).toBe(list.items.length)
+    const detail = (await (await get(base, 'employee', `conversations/${first.conversationId}`)).json()) as { turns: { sequence: number; question: string; answer: { answer: string; conversationId?: string } }[] }
+    expect(detail.turns.map((turn) => [turn.sequence, turn.question])).toEqual([[1, 'What is overdue?'], [2, 'And next week?']])
+    expect(detail.turns[0]?.answer.answer.length).toBeGreaterThan(0)
+    expect(detail.turns[0]?.answer.conversationId).toBeUndefined()
+    const other = (await (await get(base, 'manager', 'conversations')).json()) as { items: { id: string }[] }
+    expect(other.items.map((item) => item.id)).not.toContain(first.conversationId)
+  })
+
+  it('answers 404 for an unknown conversation', async () => {
+    const base = await start()
+    expect((await get(base, 'employee', 'conversations/missing')).status).toBe(404)
+    expect((await ask(base, 'employee', 'Hello', 'missing')).status).toBe(404)
   })
 
   it('refuses a blank question and simulates 429 with Retry-After and 503', async () => {

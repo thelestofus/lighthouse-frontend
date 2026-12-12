@@ -14,15 +14,17 @@ export interface ComposerProps {
   placeholder: string
   chips?: readonly ComposerChip[]
   onSubmit: (text: string) => void
+  disabled?: boolean
 }
 
-export function Composer({ placeholder, chips = [], onSubmit }: ComposerProps) {
+export function Composer({ placeholder, chips = [], onSubmit, disabled = false }: ComposerProps) {
   const { t } = useI18n()
   const id = useId()
   const [text, setText] = useState('')
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (disabled) return
     onSubmit(text)
     setText('')
   }
@@ -43,7 +45,7 @@ export function Composer({ placeholder, chips = [], onSubmit }: ComposerProps) {
           {placeholder}
         </label>
         <input id={id} type="text" value={text} placeholder={placeholder} onChange={(event) => setText(event.target.value)} className={styles.input} />
-        <button type="submit" aria-label={t('Send')} className={styles.send}>
+        <button type="submit" aria-label={t('Send')} disabled={disabled} className={styles.send}>
           <Icon name="send" size={18} strokeWidth={2} />
         </button>
       </div>

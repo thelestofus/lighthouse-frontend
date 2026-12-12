@@ -26,6 +26,21 @@ describe('Assistant', () => {
   })
 })
 
+describe('Assistant history', () => {
+  it('keeps the first answer when a second question is asked', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Assistant />, { role: 'Employee' })
+    const input = await screen.findByRole('textbox', { name: 'Ask anything about your training' }, { timeout: 3000 })
+    await user.type(input, 'How many holidays do I have?{Enter}')
+    await user.type(input, 'is diogo iglesias compliant{Enter}')
+    expect(screen.getByText('Why is one deadline from 2024?', { selector: 'div' })).toBeInTheDocument()
+    expect(screen.getByText('How many holidays do I have?')).toBeInTheDocument()
+    expect(screen.getByText('This information is not available in the data. Lighthouse holds training, certification and access records only.')).toBeInTheDocument()
+    expect(screen.getByText('That is outside your access. As an Employee you can see your own records only.')).toBeInTheDocument()
+    expect(screen.queryByText('Add the 3 trainings to your plan')).not.toBeInTheDocument()
+  })
+})
+
 describe('Assistant composer', () => {
   it('answers a typed suggested question and points elsewhere for an unknown one', async () => {
     const user = userEvent.setup()

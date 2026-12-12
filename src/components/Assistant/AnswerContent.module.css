@@ -1,0 +1,89 @@
+.paragraph {
+  margin: 0;
+  font-size: var(--font-18);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-18);
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  font-size: var(--font-17);
+}
+
+.code {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-4);
+  background: var(--color-surface-muted);
+  font-size: var(--font-15);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-15);
+}
+
+.table th {
+  padding: var(--space-10) var(--space-14);
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-10) var(--space-14);
+  border-top: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.table tbody tr:hover {
+  background: var(--color-row-hover);
+}
+
+.entity {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.entityLink {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-link-hover);
+  text-decoration: underline;
+  text-decoration-color: var(--color-num-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--size-3);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.entityLink:hover {
+  text-decoration-color: var(--color-teal);
+}
+
+.table tbody tr.rowLink {
+  cursor: pointer;
+}
+
+.table tbody tr.rowLink:hover .entityLink {
+  text-decoration-color: var(--color-teal);
+}
