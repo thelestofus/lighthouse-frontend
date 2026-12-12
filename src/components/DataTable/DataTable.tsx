@@ -26,7 +26,6 @@ export interface DataTableProps<Row extends { id: string }> {
   searchPlaceholder?: string
   filters?: readonly FilterControl[]
   toolbarRight?: ReactNode
-  hidePager?: boolean
   fixedLayout?: boolean
   wideSuggestions?: boolean
   rowTarget?: (row: Row) => RowTarget | undefined
@@ -94,7 +93,6 @@ export function DataTable<Row extends { id: string }>({
   searchPlaceholder,
   filters,
   toolbarRight,
-  hidePager = false,
   fixedLayout = false,
   wideSuggestions = false,
   rowTarget,
@@ -117,7 +115,7 @@ export function DataTable<Row extends { id: string }>({
         </table>
       </div>
       {table.total === 0 && <NoResults onClear={table.clearAll} />}
-      {table.total > 0 && !hidePager && <TablePager table={table} />}
+      {table.total > 0 && <TablePager table={table} />}
     </div>
   )
 }

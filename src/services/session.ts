@@ -1,6 +1,6 @@
 import sessions from './fixtures/sessions.json'
 
-export const ROLES = ['Employee', 'Manager', 'Training', 'Finance'] as const
+export const ROLES = ['Employee', 'Manager', 'Training', 'Finance', 'Admin'] as const
 
 export type Role = (typeof ROLES)[number]
 

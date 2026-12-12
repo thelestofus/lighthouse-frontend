@@ -89,6 +89,7 @@ export interface ApiNotification {
 export interface ApiCourse {
   id: string
   title: string
+  description: string | null
   provider: string | null
   providerContentId: string | null
   category: string | null
@@ -102,6 +103,7 @@ export interface ApiCourse {
 export interface ApiCourseCommand {
   courseId: string | null
   title: string
+  description: string | null
   provider: string | null
   providerContentId: string | null
   category: string | null
@@ -114,6 +116,12 @@ export interface ApiCourseCommand {
 
 export type ApiPathStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETE' | 'NOT_APPLICABLE'
 
+export interface ApiCompletionEvidence {
+  activityId: string
+  completedOn: string
+  evidenceCount: number
+}
+
 export interface ApiPathModule {
   number: number
   moduleId: string
@@ -123,6 +131,7 @@ export interface ApiPathModule {
   mandatory: boolean
   completed: boolean
   completedOn: string | null
+  completionEvidence: ApiCompletionEvidence | null
 }
 
 export interface ApiPath {
@@ -153,7 +162,7 @@ export interface ApiPersonAccess {
   platforms: ApiPlatformAccess[]
 }
 
-export type ApiAssignmentType = 'MANDATORY' | 'RECOMMENDED'
+export type ApiAssignmentType = 'MANDATORY' | 'RECOMMENDED' | 'VOLUNTARY'
 
 export type ApiAssignmentState = 'ASSIGNED' | 'ACCEPTED' | 'DECLINED'
 

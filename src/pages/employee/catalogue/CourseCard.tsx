@@ -6,6 +6,7 @@ import { useI18n } from '../../../i18n/useI18n'
 import { cx } from '../../../lib/cx'
 import { providerLabel } from '../../../services/types/employee-records'
 import type { CatalogueCourse } from '../../../services/types/employee-records'
+import { obligationLabel } from './obligationLabel'
 import styles from './CourseCard.module.css'
 
 export function CourseMeta({ course }: { course: CatalogueCourse }) {
@@ -24,12 +25,14 @@ export function CourseMeta({ course }: { course: CatalogueCourse }) {
 }
 
 export function CourseCard({ course, why }: { course: CatalogueCourse; why: string | null }) {
-  const { t } = useI18n()
+  const i18n = useI18n()
+  const { t } = i18n
   return (
     <Link to={paths.employee.course(course.id)} title={course.title} className={cx('quiet', styles.card)}>
       <Cover provider={course.provider} radius={0} />
       <div className={styles.body}>
         <h3 className={styles.title}>{course.title}</h3>
+        {course.obligation && <p className={styles.why}>{obligationLabel(course.obligation, i18n)}</p>}
         {why !== null && <p className={styles.why}>{t('Why: {0}', t(why))}</p>}
         <div className={styles.metaSlot}>
           <CourseMeta course={course} />

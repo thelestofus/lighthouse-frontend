@@ -48,7 +48,7 @@ interface CertificationsFixture {
 }
 
 interface TrainingFixture {
-  path: { id: string; title: string; assignedOn: string; dueOn: string; mandatoryModules: number; completedModules: number; percent: number; state: string; modules: { number: number; code: string; courseId: string; title: string; provider: string; state: string; completedOn: string | null }[] }
+  paths: { id: string; title: string; assignedOn: string; dueOn: string; mandatoryModules: number; completedModules: number; percent: number; state: string; modules: { number: number; code: string; courseId: string; title: string; provider: string; state: string; completedOn: string | null }[] }[]
   access: { platform: string; licenceState: string; renewal: string | null }[]
 }
 
@@ -151,7 +151,7 @@ function formFile(body: string, name: string): StoredEvidence | null {
 }
 
 function pathsOf(): unknown[] {
-  const { path: learningPath } = fixture<TrainingFixture>('my-training.json')
+  const { paths: [learningPath] } = fixture<TrainingFixture>('my-training.json')
   const modules = learningPath.modules.map((module) => ({
     number: module.number,
     moduleId: module.code,
@@ -161,6 +161,7 @@ function pathsOf(): unknown[] {
     mandatory: true,
     completed: module.state === 'Completed',
     completedOn: module.completedOn,
+    completionEvidence: null,
   }))
   return [
     {

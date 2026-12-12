@@ -30,7 +30,7 @@ function InactiveNotice({ detail }: { detail: CourseAdminDetail }) {
     <div role="status" className={styles.offBox}>
       <div className={styles.offTitle}>{t('Inactive since {0}', fmt.date(detail.referenceDate))}</div>
       <div>
-        {t('Nobody can enrol in it or be assigned it, including through PIFOR {0}. The {1} existing obligations keep their target dates and can still be completed.', detail.obligations?.code ?? '', fmt.integer(detail.obligations?.total ?? 0))}
+        {t('New enrolments and assignments are closed. Existing obligations keep their target dates.')}
       </div>
     </div>
   )
@@ -95,10 +95,10 @@ function HeaderActions({ detail, state }: { detail: CourseAdminDetail; state: Co
   )
 }
 
-function CourseDetailContent({ detail }: { detail: CourseAdminDetail }) {
+function CourseDetailContent({ detail, onChanged }: { detail: CourseAdminDetail; onChanged: () => void }) {
   const { t, fmt } = useI18n()
   const [panel, setPanel] = useState<CoursePanel | null>(null)
-  const state = useCourseAdminState(detail)
+  const state = useCourseAdminState(detail, onChanged)
   const { course } = detail
   const duration = course.durationHours === null ? 'missing' : fmt.duration(course.durationHours)
   const subtitle = t([course.id, course.provider, course.category, duration].join(' · '))
@@ -146,7 +146,7 @@ export default function CourseDetail() {
   return (
     <Page title={t('Lighthouse · {0}', detail.data?.course.title ?? t('Catalogue'))} width="wide">
       <AsyncContent resource={detail} skeleton={<DetailPageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />} isEmpty={(data) => data === null} empty={<UnknownCourse />}>
-        {(data) => (data ? <CourseDetailContent detail={data} /> : null)}
+        {(data) => (data ? <CourseDetailContent detail={data} onChanged={detail.reload} /> : null)}
       </AsyncContent>
     </Page>
   )

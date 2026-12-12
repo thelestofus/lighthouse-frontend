@@ -81,14 +81,27 @@ function byNeed(a: HomeCard, b: HomeCard): number {
   return (a.due ?? '9999').localeCompare(b.due ?? '9999')
 }
 
+function startCard(course: StartCourse, status: NextCourse | undefined): HomeCard {
+  return {
+    courseId: course.courseId,
+    title: course.title,
+    durationHours: course.durationHours,
+    due: course.due ?? status?.due,
+    overdue: course.overdue ?? status?.overdue ?? false,
+    state: course.state ?? status?.state,
+    progress: status?.progress ?? 0,
+  }
+}
+
 export function startCards(home: EmployeeHome): HomeCard[] {
-  return home.start
-    .map((course) => ({ courseId: course.courseId, title: course.title, durationHours: course.durationHours, due: course.due, overdue: course.overdue ?? false, state: course.state, progress: 0 }))
-    .sort(byNeed)
+  const status = new Map(home.next.map((course) => [course.courseId, course]))
+  return home.start.map((course) => startCard(course, status.get(course.courseId))).sort(byNeed)
 }
 
 export function nextCards(home: EmployeeHome): HomeCard[] {
+  const started = new Set(home.start.map((course) => course.courseId))
   return home.next
+    .filter((course) => !started.has(course.courseId))
     .map((course) => ({ courseId: course.courseId, title: course.title, durationHours: course.durationHours ?? null, due: course.due, overdue: course.overdue, state: course.state, progress: course.progress }))
     .sort(byNeed)
 }

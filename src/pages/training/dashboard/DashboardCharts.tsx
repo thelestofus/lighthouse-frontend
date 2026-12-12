@@ -1,4 +1,5 @@
 import { paths } from '../../../app/paths'
+import { unitsReference } from '../../../lib/rate'
 import { ButtonLink } from '../../../components/Button/Button'
 import { BarList } from '../../../components/Charts/BarList'
 import { ChartCard } from '../../../components/Charts/ChartCard'
@@ -11,7 +12,7 @@ import type { BusinessUnitRow, DashboardScope } from '../../../services/types/tr
 export function DashboardCharts({ rows, scope }: { rows: readonly BusinessUnitRow[]; scope: DashboardScope }) {
   const { t, fmt } = useI18n()
   const totals = unitTotals(rows)
-  const highlight = rows.find((row) => row.name.toLowerCase() === scope)?.id
+  const highlight = rows.find((row) => row.name === scope.businessUnit)?.id
   return (
     <Stack gap={16}>
       <Subheading title={t('Business units')} note={t('Select a business unit for its details.')} />
@@ -23,7 +24,7 @@ export function DashboardCharts({ rows, scope }: { rows: readonly BusinessUnitRo
             valueLabel={t('Employees compliant')}
             highlight={highlight}
             items={byRate(rows).map((row) => ({ key: row.id, label: t(row.name), value: row.compliantRate ?? 0, display: fmt.percent(row.compliantRate ?? 0), href: paths.training.businessUnit(row.id) }))}
-            reference={{ value: totals.rate, label: t('All business units: {0}', fmt.percent(totals.rate)) }}
+            reference={unitsReference(totals.rate, fmt, t)}
           />
         </ChartCard>
         <ChartCard title={t('Hours to clear by business unit')} note={t('Most hours first. {0} in total.', `${fmt.integer(Math.round(totals.hours))} h`)}>

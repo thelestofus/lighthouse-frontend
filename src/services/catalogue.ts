@@ -1,5 +1,6 @@
 import { fetchActiveCourses, mapCourse } from './catalogue-api'
 import { dataSource, loadData } from './client'
+import { getMyCourseObligations } from './course-obligations'
 import type { Catalogue, CatalogueCourse, CatalogueData } from './types/employee-records'
 
 export function durationMinutes(course: CatalogueCourse): number | null {
@@ -13,8 +14,12 @@ async function getCatalogueDataFromApi(): Promise<CatalogueData> {
   return { pageSize: API_PAGE_SIZE, exampleQuery: '', suggestions: [], courses }
 }
 
-export function getCatalogueData(): Promise<CatalogueData> {
-  return dataSource() === 'api' ? getCatalogueDataFromApi() : loadData<CatalogueData>('employee/catalogue')
+export async function getCatalogueData(): Promise<CatalogueData> {
+  const [catalogue, obligations] = await Promise.all([
+    dataSource() === 'api' ? getCatalogueDataFromApi() : loadData<CatalogueData>('employee/catalogue'),
+    getMyCourseObligations(),
+  ])
+  return { ...catalogue, courses: catalogue.courses.map((course) => ({ ...course, obligation: obligations.get(course.id) })) }
 }
 
 export async function getCatalogue(): Promise<Catalogue> {

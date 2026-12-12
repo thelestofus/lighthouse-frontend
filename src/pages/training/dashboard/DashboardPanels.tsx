@@ -2,12 +2,14 @@ import { Drawer } from "../../../components/Drawer/Drawer";
 import { EvidencePanel } from "../../../components/Evidence/EvidencePanel";
 import { Icon } from "../../../components/Icon/Icon";
 import { Lines } from "../../../components/Layout/Blocks";
+import { traceScopeOf } from "../../../lib/dashboardScope";
 import { tracesAvailable } from "../../../services/dashboard";
 import { useI18n } from "../../../i18n/useI18n";
 import type {
   BusinessUnitRow,
   DashboardKpi,
   DashboardScope,
+  DateRange,
 } from "../../../services/types/training-ops";
 import { KpiTraceSection } from "./KpiTraceSection";
 import { panelBigText } from "./kpiText";
@@ -20,17 +22,24 @@ export type DashboardPanel =
 interface DashboardPanelsProps {
   panel: DashboardPanel | null;
   scope: DashboardScope;
+  interval: DateRange;
+  referenceDate: string;
   onClose: () => void;
 }
 
 export function DashboardPanels({
   panel,
   scope,
+  interval: activity,
+  referenceDate,
   onClose,
 }: DashboardPanelsProps) {
   const { t, fmt } = useI18n();
   const interval = t(
-    "Interval 01/01/2026 – 10/12/2026 · reference date 10/12/2026",
+    "Interval {0} – {1} · reference date {2}",
+    fmt.date(activity.from),
+    fmt.date(activity.to),
+    fmt.date(referenceDate),
   );
   const title =
     panel === null
@@ -63,7 +72,8 @@ export function DashboardPanels({
               {tracesAvailable() && panel.kpi.kpi && (
                 <KpiTraceSection
                   kpi={panel.kpi.kpi}
-                  businessUnit={scope === "cacib" ? "CACIB" : null}
+                  scope={traceScopeOf(scope)}
+                  period={scope.period}
                 />
               )}
             </>
@@ -111,7 +121,7 @@ export function DashboardPanels({
               {tracesAvailable() && (
                 <KpiTraceSection
                   kpi="EMPLOYEE_RATE"
-                  businessUnit={panel.unit.name}
+                  scope={{ type: "BU", key: panel.unit.name }}
                 />
               )}
             </>

@@ -60,6 +60,21 @@ function assignmentTitle(params: Params): Value {
   return template('Mandatory course {0} assigned', course)
 }
 
+function transitionTitle(text: string, withDeadline: string, params: Params): Value {
+  const course = params.courseId ?? ''
+  return params.deadline ? template(withDeadline, course, date(params.deadline)) : template(text, course)
+}
+
+function atRiskPresentation(params: Params): Presentation {
+  const title = transitionTitle('Course {0} is at risk', 'Course {0} is at risk, due {1}', params)
+  return { ...coursePresentation('Compliance change', title, params), badge: { state: 'At Risk', label: null } }
+}
+
+function overduePresentation(params: Params): Presentation {
+  const title = transitionTitle('Course {0} is overdue', 'Course {0} is overdue, it was due {1}', params)
+  return { ...coursePresentation('Compliance change', title, params), badge: { state: 'Non-Compliant', label: null } }
+}
+
 function reminderPresentation(params: Params): Presentation {
   const title = params.dueBy ? template('Reminder: complete your courses by {0}', date(params.dueBy)) : label('Reminder to complete your courses')
   return { kind: 'Reminder', title, target: { screen: 'MyTraining', id: null }, openLabel: label('Open My training'), badge: null }
@@ -67,6 +82,8 @@ function reminderPresentation(params: Params): Presentation {
 
 const PRESENTATIONS: Record<string, (params: Params) => Presentation> = {
   REMINDER: reminderPresentation,
+  OBLIGATION_AT_RISK: atRiskPresentation,
+  OBLIGATION_OVERDUE: overduePresentation,
   MANDATORY_ASSIGNED: (params) => coursePresentation('Assignment', assignmentTitle(params), params),
   RECOMMENDATION_RECEIVED: (params) => coursePresentation('Recommendation', template('Course {0} recommended to you', params.courseId ?? ''), params),
   APPROVAL_PENDING: (params) => requestPresentation('Request {0} waits for your decision', params),

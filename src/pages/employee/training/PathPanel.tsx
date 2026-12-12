@@ -14,6 +14,19 @@ import styles from './MyTraining.module.css'
 
 const SEARCH_KEYS = ['title', 'code', 'provider'] as const
 
+function EvidenceCell({ module }: { module: PathModule }) {
+  const { t } = useI18n()
+  if (module.completion) {
+    return (
+      <>
+        {t('Activity {0}', module.completion.activityId)}
+        {module.completion.count > 1 && <CellSub>{t('{0} activities, counted once', module.completion.count)}</CellSub>}
+      </>
+    )
+  }
+  return module.evidence ? t(module.evidence) : <CellMuted>{t('None')}</CellMuted>
+}
+
 function useCourseColumns(): Column<PathModule>[] {
   const { t, fmt } = useI18n()
   return [
@@ -42,8 +55,8 @@ function useCourseColumns(): Column<PathModule>[] {
       id: 'evidence',
       label: t('Evidence'),
       width: 19,
-      render: (module) => (module.evidence ? t(module.evidence) : <CellMuted>{t('None')}</CellMuted>),
-      sortValue: (module) => textSortValue(module.evidence ?? ''),
+      render: (module) => <EvidenceCell module={module} />,
+      sortValue: (module) => textSortValue(module.completion?.activityId ?? module.evidence ?? ''),
     },
   ]
 }
@@ -73,7 +86,6 @@ function PathCourses({ path }: { path: LearningPath }) {
       searchPlaceholder={t('Search courses')}
       filters={filters}
       rowTarget={(module) => ({ href: paths.employee.course(module.courseId) })}
-      hidePager
     />
   )
 }
@@ -92,7 +104,7 @@ export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvid
                 '{0} of {1} courses completed · {2} · Due on {3}',
                 fmt.integer(path.completedModules),
                 fmt.integer(path.mandatoryModules),
-                <NumButton onClick={() => openEvidence(path.evidenceId)}>{fmt.percent(path.percent, 0)}</NumButton>,
+                <NumButton onClick={() => openEvidence(path.evidenceId)}>{path.percent === null ? t('N/A') : fmt.percent(path.percent, 0)}</NumButton>,
                 fmt.date(path.dueOn),
               )}
             </p>
@@ -110,7 +122,7 @@ export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvid
           <StateBadge state={path.state} />
         </div>
         <div aria-hidden="true" className={styles.pathTrack}>
-          <div className={cx(styles.pathBar, widths[`w${path.percent}`])} />
+          <div className={cx(styles.pathBar, widths[`w${path.percent ?? 0}`])} />
         </div>
         <h3 className={styles.pathListTitle}>{t('Courses in this path')}</h3>
         <PathCourses path={path} />

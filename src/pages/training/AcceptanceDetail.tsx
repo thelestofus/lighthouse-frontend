@@ -27,10 +27,12 @@ function CaseSide({ view }: { view: AcceptanceDetailView }) {
   const roles = summary.roles.length === 4 ? t('All roles') : summary.roles.map((role) => t(role)).join(', ')
   const items = [
     { label: t('Case'), value: summary.id },
-    { label: t('Area'), value: t(summary.area) },
+    ...(summary.area ? [{ label: t('Area'), value: t(summary.area) }] : []),
     { label: t('Role used'), value: roles },
     { label: t('Result'), value: <StateBadge state={summary.result} /> },
   ]
+  if (!detail && summary.observed) items.push({ label: t('Observed outcome'), value: summary.observed })
+  if (!detail && summary.evidence) items.push({ label: t('Evidence'), value: summary.evidence })
   if (detail) {
     items.push({ label: t('Last run'), value: t('{0}, test copy', fmt.date(detail.lastRun)) }, { label: t('Reference date'), value: fmt.date(detail.referenceDate) })
   }
@@ -65,7 +67,7 @@ function CaseContent({ view }: { view: AcceptanceDetailView }) {
         <BackLink to={paths.training.acceptance}>{t('Acceptance')}</BackLink>
         <PageHeader
           status={summary.result}
-          title={t(summary.area)}
+          title={summary.area ? t(summary.area) : summary.id}
           subtitle={t('{0} · Mandatory acceptance test · role used: {1}', summary.id, roles)}
           actions={
             <ButtonLink to={paths.training.sync}>{t('Open IFCAM sync')}</ButtonLink>

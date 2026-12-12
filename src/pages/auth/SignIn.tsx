@@ -20,6 +20,8 @@ function useSummary(): (session: DemoSession) => string {
         return t('{0} · {1} direct reports and their approvals', session.person, session.directReports ?? 0)
       case 'Training':
         return t('{0} · company data, catalogue and directory', session.person)
+      case 'Admin':
+        return t('User accounts and AI settings')
       case 'Finance':
         return t('{0} · paid requests only', session.person)
     }

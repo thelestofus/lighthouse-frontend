@@ -130,10 +130,6 @@
   border-radius: var(--radius-12);
 }
 
-.noticeName {
-  font-weight: var(--weight-semibold);
-}
-
 .tabbed {
   display: flex;
   flex-direction: column;

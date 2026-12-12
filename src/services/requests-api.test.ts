@@ -39,14 +39,28 @@ const rejected = {
   decisions: [{ sequence: 1, role: 'MANAGER', outcome: 'REJECT', decider: 'Adriana Ramos', comment: 'no', date: '2026-12-12T09:00:00Z' }],
 }
 
+const imported = {
+  ...pending,
+  id: 'REQ-4',
+  steps: [
+    { role: 'MANAGER', status: 'done', actor: null, date: '2026-11-21T00:00:00Z' },
+    { role: 'TRAINING', status: 'now', actor: null, date: null },
+    { role: 'FINANCE', status: 'skip', actor: null, date: null },
+  ],
+  decisions: [{ sequence: 1, role: 'MANAGER', outcome: 'APPROVE', decider: null, comment: null, date: '2026-11-21T00:00:00Z' }],
+}
+
 function json(body: unknown, status = 200): Response {
   const type = status === 200 ? 'application/json' : 'application/problem+json'
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': type } })
 }
 
 function route(path: string): Response {
+  if (path === '/api/compliance/me/obligations') return json({ todo: [{ id: 'C2', due: '2026-12-01', state: 'Non-Compliant' }], completed: [] })
+  if (path.startsWith('/api/learning/assignments/mine?')) return json({ items: [], totalPages: 0 })
   if (path.startsWith('/api/learning/requests/mine')) return json({ items: [pending, rejected], totalPages: 1 })
   if (path === '/api/learning/requests/REQ-1') return json(pending)
+  if (path === '/api/learning/requests/REQ-4') return json(imported)
   if (path.startsWith('/api/learning/requests/')) return json({ title: 'Not Found', status: 404 }, 404)
   if (path.includes('page=0')) return json({ items: [{ id: 'C1', title: 'Course one', costEur: 100, provider: 'x' }], totalPages: 2 })
   return json({ items: [{ id: 'C2', title: 'Course two', costEur: 0 }], totalPages: 2 })
@@ -68,7 +82,7 @@ describe('requests in api mode', () => {
     expect(data.requests[0]).toMatchObject({ id: 'REQ-1', sentOn: '2026-12-12', currentStep: 'Training', afterApprover: 'Adriana Ramos', state: 'Pending', statusLabel: 'Waiting for Training', managerDecidedOn: '2026-12-12' })
     expect(data.requests[0].costCentre).toBeUndefined()
     expect(data.requests[1]).toMatchObject({ state: 'Rejected', statusLabel: 'Rejected by the Manager', currentStep: null })
-    expect(data.newRequest).toEqual({ askCostDetails: false, courses: [{ id: 'C1', title: 'Course one', costEur: 100 }, { id: 'C2', title: 'Course two', costEur: 0 }] })
+    expect(data.newRequest).toEqual({ askCostDetails: false, courses: [{ id: 'C1', title: 'Course one', costEur: 100 }] })
   })
 
   it('composes the history from the decisions, newest first', async () => {
@@ -78,6 +92,15 @@ describe('requests in api mode', () => {
     expect(detail?.cancellation).toBeNull()
     expect(detail?.attachmentPreset).toBeNull()
     expect(detail?.trainingOwner).toBeNull()
+  })
+
+  it('names the role when an imported decision has no decider', async () => {
+    const detail = await getRequestDetail('REQ-4')
+    expect(detail?.history.map((event) => [event.actor, event.what])).toEqual([
+      ['Training', 'Waiting for Training to decide'],
+      ['Manager', 'Approved by the Manager'],
+      ['Adriana Esteves', 'Request sent to {0}'],
+    ])
   })
 
   it('returns null for a request that is not found', async () => {

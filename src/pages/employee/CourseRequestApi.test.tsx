@@ -14,12 +14,18 @@ function json(body: unknown, status = 200): Response {
 
 let postReply: () => Promise<Response>
 let active = true
+let obligations: { todo: unknown[]; completed: unknown[] }
+let assignments: unknown[]
 
 beforeEach(() => {
   active = true
+  obligations = { todo: [], completed: [] }
+  assignments = []
   vi.stubEnv('VITE_DATA_SOURCE', 'api')
   vi.stubGlobal('fetch', vi.fn((path: string, init?: RequestInit) => {
     if (init?.method === 'POST') return postReply()
+    if (path === '/api/compliance/me/obligations') return Promise.resolve(json(obligations))
+    if (path.startsWith('/api/learning/assignments/mine?')) return Promise.resolve(json({ items: assignments, totalPages: 1 }))
     return Promise.resolve(path.endsWith(course.id) ? json({ ...course, active }) : json({ status: 404 }, 404))
   }))
 })
@@ -47,6 +53,30 @@ async function openRequest() {
 }
 
 describe('Course detail against the Learning service', () => {
+  it('shows the deadline and provider instructions for an overdue obligation', async () => {
+    obligations.todo.push({ id: course.id, due: '2024-10-31', trainingStatus: 'Not Completed', state: 'Non-Compliant' })
+    await open()
+    expect(await screen.findByText('Mandatory · overdue (due 31/10/2024)')).toBeInTheDocument()
+    expect(screen.getByText('Not Completed')).toBeInTheDocument()
+    expect(screen.getByText(/search for EXT-RISK-01 in External Academy/)).toBeInTheDocument()
+    expect(screen.queryByText('Nothing recorded for you')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Request this course' })).not.toBeInTheDocument()
+  })
+
+  it('keeps completed obligations out of the approval flow', async () => {
+    obligations.completed.push({ id: course.id, due: '2024-12-31', completedOn: '2024-12-30' })
+    await open()
+    expect(await screen.findByText('Mandatory · completed')).toBeInTheDocument()
+    expect(screen.getByText('30/12/2024')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Request this course' })).not.toBeInTheDocument()
+  })
+
+  it('recognises a mandatory assignment before the next compliance calculation', async () => {
+    assignments.push({ courseId: course.id, type: 'MANDATORY', targetDate: '2027-01-01' })
+    await open()
+    expect(await screen.findByText('Mandatory, due 01/01/2027')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Request this course' })).not.toBeInTheDocument()
+  })
   it('shows the real course with nothing invented for the personal record', async () => {
     await open()
     expect(await screen.findByRole('heading', { level: 1, name: course.title })).toBeInTheDocument()
@@ -89,5 +119,13 @@ describe('Course detail against the Learning service', () => {
     await user.type(within(dialog).getByLabelText('Justification'), 'I need it for the audit')
     await user.click(within(dialog).getByRole('button', { name: 'Send request' }))
     expect(await within(dialog).findByText('Explain in at least 10 characters why you need it.')).toBeInTheDocument()
+  })
+
+  it('explains a course-mandatory refusal of the request', async () => {
+    postReply = () => Promise.resolve(json({ type: 'https://lighthouse.local/problems/course-mandatory', title: 'Conflict', status: 409 }, 409))
+    const { user, dialog } = await openRequest()
+    await user.type(within(dialog).getByLabelText('Justification'), 'I need it for the audit')
+    await user.click(within(dialog).getByRole('button', { name: 'Send request' }))
+    expect(await within(dialog).findByText('This course is mandatory for you, so it cannot be requested.')).toBeInTheDocument()
   })
 })

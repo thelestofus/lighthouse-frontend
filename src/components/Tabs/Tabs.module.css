@@ -55,6 +55,10 @@
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  min-width: 0;
   view-transition-name: tab-panel;
 }
 

@@ -8,20 +8,24 @@ import type {
   ObligationsResponse,
   PathModule,
   PlatformAccess,
+  PlatformActivity,
   Recommendation,
   Templated,
   TodoTraining,
   Value,
+  VoluntaryEnrolment,
 } from './types/employee-learning'
+import type { PlatformActivityWire } from './types/compliance-api'
 import type { ApiAssignment, ApiPath, ApiPathModule, ApiPathStatus, ApiPersonAccess, ApiPlatformAccess, ApiPlatformAccessState } from './types/learning-api'
 
 export interface MyLearning {
   paths: ApiPath[]
   access: ApiPersonAccess
   assignments: ApiAssignment[]
+  activity: PlatformActivityWire[]
 }
 
-const PATH_EVIDENCE_ID = 'learning-path'
+const PATH_EVIDENCE_PREFIX = 'learning-path'
 const LINKEDIN = 'LinkedIn Learning'
 const PATH_STATES: Record<ApiPathStatus, StateKey> = { NOT_STARTED: 'Not Started', IN_PROGRESS: 'In Progress', COMPLETE: 'Completed', NOT_APPLICABLE: 'Not Applicable' }
 export const ACCESS_STATES: Record<ApiPlatformAccessState, StateKey> = { ACTIVE: 'Active', INACTIVE: 'Inactive', UNKNOWN: 'Unknown' }
@@ -40,7 +44,12 @@ function moduleOf(module: ApiPathModule): PathModule {
     state: module.completed ? 'Completed' : 'Not Started',
     completedOn: module.completedOn,
     evidence: null,
+    completion: module.completionEvidence ? { activityId: module.completionEvidence.activityId, count: module.completionEvidence.evidenceCount } : null,
   }
+}
+
+function pathEvidenceId(path: ApiPath): string {
+  return `${PATH_EVIDENCE_PREFIX}-${path.id}`
 }
 
 export function pathFromApi(path: ApiPath): LearningPath {
@@ -51,37 +60,48 @@ export function pathFromApi(path: ApiPath): LearningPath {
     dueOn: path.dueOn,
     mandatoryModules: path.mandatoryModules,
     completedModules: path.completedModules,
-    percent: Math.round(path.percent ?? 0),
+    percent: path.percent === null ? null : Math.round(path.percent),
     state: PATH_STATES[path.status],
-    evidenceId: PATH_EVIDENCE_ID,
+    evidenceId: pathEvidenceId(path),
     modules: path.modules.map(moduleOf),
   }
 }
 
 function pathEvidence(path: ApiPath, referenceDate: string): Evidence {
-  const how = template(
-    '{0} completed mandatory modules divided by {1} mandatory modules, times 100. Each module counts once. Optional modules do not change the denominator.',
-    { type: 'integer', value: path.completedModules },
-    { type: 'integer', value: path.mandatoryModules },
-  )
+  const how =
+    path.percent === null
+      ? template('This path has no mandatory modules, so its progress is N/A.')
+      : template(
+          '{0} completed mandatory modules divided by {1} mandatory modules, times 100. Each module counts once. Optional modules do not change the denominator.',
+          { type: 'integer', value: path.completedModules },
+          { type: 'integer', value: path.mandatoryModules },
+        )
+  const headline: Value = path.percent === null ? { type: 'label', value: 'N/A' } : { type: 'percent', value: Math.round(path.percent) }
   const records = path.modules.filter((module) => module.mandatory).map((module) => ({ label: module.title, value: { type: 'label' as const, value: module.completed ? 'Completed' : 'Not started' } }))
-  return { id: PATH_EVIDENCE_ID, heading: 'Learning path progress', headline: { type: 'percent', value: Math.round(path.percent ?? 0) }, how, records, sources: [], referenceDate }
+  return { id: pathEvidenceId(path), heading: 'Learning path progress', headline, how, records, sources: [], referenceDate }
 }
 
 function isOnPlatform(row: Pick<TodoTraining, 'provider'>, platform: string): boolean {
   return row.provider === providerName(platform)
 }
 
-function accessFromApi(item: ApiPlatformAccess, obligations: ObligationsResponse): PlatformAccess {
+function activityOf(provider: string, activity: readonly PlatformActivityWire[]): PlatformActivity | null {
+  const found = activity.find((entry) => providerName(entry.provider) === providerName(provider))
+  return found ? { records: found.records, lastActivityOn: found.lastActivityOn, hours: found.hours } : null
+}
+
+function accessFromApi(item: ApiPlatformAccess, obligations: ObligationsResponse, activity: readonly PlatformActivityWire[]): PlatformAccess {
   const open = obligations.todo.filter((row) => isOnPlatform(row, item.platform)).length
   const completed = obligations.completed.filter((row) => isOnPlatform(row, item.platform)).length
+  const observed = activityOf(item.platform, activity)
   return {
     platform: providerName(item.platform),
     licenceState: ACCESS_STATES[item.state],
     renewal: item.renewalDate,
-    seenInExports: null,
+    seenInExports: observed !== null,
     records: null,
     lastAccess: null,
+    activity: observed,
     mandatory: { total: open + completed, completed, open },
     licenceEvidenceId: item.renewalDate ? `licence-${item.platform}` : null,
     recordsEvidenceId: null,
@@ -99,6 +119,25 @@ function withoutLicence(access: PlatformAccess[], obligations: ObligationsRespon
   return { platform: LINKEDIN, count: unknown ? obligations.todo.filter((row) => row.provider === LINKEDIN).length : 0 }
 }
 
+function platformsOf(access: ApiPersonAccess, activity: readonly PlatformActivityWire[]): ApiPlatformAccess[] {
+  const listed = new Set(access.platforms.map((item) => providerName(item.platform)))
+  const unlisted = activity.filter((entry) => !listed.has(providerName(entry.provider))).map((entry): ApiPlatformAccess => ({ platform: entry.provider, state: 'UNKNOWN', renewalDate: null }))
+  return [...access.platforms, ...unlisted]
+}
+
+export function voluntaryOf(assignments: readonly ApiAssignment[]): VoluntaryEnrolment[] {
+  return assignments
+    .filter((item) => item.type === 'VOLUNTARY')
+    .map((item) => ({
+      id: item.id,
+      courseId: item.courseId,
+      title: item.course,
+      provider: providerName(item.provider),
+      durationHours: item.durationHours,
+      enrolledOn: item.assignedDate,
+    }))
+}
+
 export function recommendationsOf(assignments: readonly ApiAssignment[]): Recommendation[] {
   return assignments
     .filter((item) => item.type === 'RECOMMENDED' && item.state !== 'DECLINED')
@@ -113,11 +152,11 @@ export function recommendationsOf(assignments: readonly ApiAssignment[]): Recomm
     }))
 }
 
-function tabsOf(obligations: ObligationsResponse, recommendations: number): MyTrainingTab[] {
+function tabsOf(obligations: ObligationsResponse, recommendations: number, paths: number): MyTrainingTab[] {
   return [
     { key: 'todo', count: obligations.todo.length },
     { key: 'rec', count: recommendations },
-    { key: 'path', count: 0 },
+    { key: 'path', count: paths },
     { key: 'done', count: obligations.completed.length },
     { key: 'acc', count: 0 },
   ]
@@ -127,11 +166,10 @@ export function buildMyTraining(obligations: ObligationsResponse, learning: MyLe
   const { referenceDate } = obligations.context
   const recommendations = recommendationsOf(learning.assignments)
   const accepted = learning.assignments.filter((item) => item.type === 'RECOMMENDED' && item.state === 'ACCEPTED').map((item) => item.id)
-  const path = learning.paths[0]
-  const access = learning.access.platforms.map((item) => accessFromApi(item, obligations))
+  const access = platformsOf(learning.access, learning.activity).map((item) => accessFromApi(item, obligations, learning.activity))
   return {
     ...obligations,
-    tabs: tabsOf(obligations, recommendations.length),
+    tabs: tabsOf(obligations, recommendations.length, learning.paths.length),
     initial: {
       tab: 'todo',
       pageSize: 10,
@@ -142,9 +180,10 @@ export function buildMyTraining(obligations: ObligationsResponse, learning: MyLe
       toast: null,
     },
     recommendations,
-    path: path ? pathFromApi(path) : null,
+    voluntary: voluntaryOf(learning.assignments),
+    paths: learning.paths.map(pathFromApi),
     access,
     openOnPlatformWithoutLicence: withoutLicence(access, obligations),
-    evidence: [...obligations.evidence, ...(path ? [pathEvidence(path, referenceDate)] : []), ...learning.access.platforms.flatMap((item) => licenceEvidence(item, referenceDate))],
+    evidence: [...obligations.evidence, ...learning.paths.map((path) => pathEvidence(path, referenceDate)), ...learning.access.platforms.flatMap((item) => licenceEvidence(item, referenceDate))],
   }
 }

@@ -1,9 +1,10 @@
+import { COMPANY_SCOPE } from '../lib/dashboardScope'
 import { describe, expect, it } from 'vitest'
-import { getDashboard, scopeFromText } from './dashboard'
+import { getDashboard } from './dashboard'
 
 describe('getDashboard', () => {
   it('holds the company headline and the KPI evidence of the board', async () => {
-    const { scope } = await getDashboard('all')
+    const { scope } = await getDashboard(COMPANY_SCOPE)
     expect(scope.headline).toMatchObject({ rate: 4.18, people: 52, population: 1244, hoursToClear: 5299, nonCompliant: 1192 })
     const rate = scope.kpis.find((kpi) => kpi.key === 'rate')
     expect(rate).toMatchObject({ value: 50, unit: 'percent' })
@@ -11,7 +12,7 @@ describe('getDashboard', () => {
       { label: 'Numerator', value: 20, digits: 0 },
       { label: 'Denominator', value: 40, digits: 0 },
     ])
-    expect((await getDashboard('cacib')).scope.status?.missingHours).toBe(89)
+    expect((await getDashboard({ businessUnit: 'CACIB', category: null, period: null })).scope.status?.missingHours).toBe(89)
   })
 
   it('keeps the business unit rows in board order with N/A as null', async () => {
@@ -22,9 +23,3 @@ describe('getDashboard', () => {
   })
 })
 
-describe('scopeFromText', () => {
-  it('turns a text that names CACIB into the CACIB scope', () => {
-    expect(scopeFromText('CACIB people this year')).toBe('cacib')
-    expect(scopeFromText('everyone in Paris')).toBeNull()
-  })
-})

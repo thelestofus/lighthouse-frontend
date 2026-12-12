@@ -122,6 +122,13 @@ describe('apiFetch', () => {
     expect(error.extension('missing', Array.isArray)).toBeNull()
   })
 
+  it('reads the problem type slug as the error code', async () => {
+    fetchMock.mockResolvedValue(problem(409, { type: 'https://lighthouse.local/problems/course-mandatory', title: 'Conflict' }))
+    expect((await failure(apiFetch('/api/learning/x'))).problemType).toBe('course-mandatory')
+    fetchMock.mockResolvedValue(problem(409, { title: 'Conflict' }))
+    expect((await failure(apiFetch('/api/learning/x'))).problemType).toBe('')
+  })
+
   it('has no extensions when the body is not problem+json', async () => {
     fetchMock.mockResolvedValue(new Response('boom', { status: 502 }))
     const error = await failure(apiFetch('/api/learning/x'))

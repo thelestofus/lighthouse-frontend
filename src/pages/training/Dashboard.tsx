@@ -7,6 +7,7 @@ import { PageHeaderSkeleton, TablePageSkeleton } from '../../components/Skeleton
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useI18n } from '../../i18n/useI18n'
+import { COMPANY_SCOPE } from '../../lib/dashboardScope'
 import type { DashboardData, DashboardScope } from '../../services/types/training-ops'
 import { DashboardCharts } from './dashboard/DashboardCharts'
 import { DashboardFilter } from './dashboard/DashboardFilter'
@@ -44,14 +45,14 @@ function DashboardContent({ data, scope, onScope }: { data: DashboardData; scope
         />
         <DashboardCharts rows={data.businessUnits} scope={scope} />
       </Stack>
-      <DashboardPanels panel={panel} scope={scope} onClose={() => setPanel(null)} />
+      <DashboardPanels panel={panel} scope={scope} interval={data.interval} referenceDate={data.referenceDate} onClose={() => setPanel(null)} />
     </>
   )
 }
 
 export default function Dashboard() {
   const { t } = useI18n()
-  const [scope, setScope] = useState<DashboardScope>('all')
+  const [scope, setScope] = useState<DashboardScope>(COMPANY_SCOPE)
   const dashboard = useDashboard(scope)
   return (
     <Page title={t('Lighthouse · Dashboard')} width="wide">

@@ -5,6 +5,7 @@ const ROLE_BY_CLAIM: Readonly<Record<string, Role>> = {
   manager: 'Manager',
   training: 'Training',
   finance: 'Finance',
+  admin: 'Admin',
 }
 
 export const LOGIN_HINT: Readonly<Record<Role, string>> = {
@@ -12,6 +13,7 @@ export const LOGIN_HINT: Readonly<Record<Role, string>> = {
   Manager: 'adriana.ramos',
   Training: 'pedro.almeida.training',
   Finance: 'pedro.almeida.finance',
+  Admin: 'lighthouse.local.admin',
 }
 
 export interface TokenClaims {
