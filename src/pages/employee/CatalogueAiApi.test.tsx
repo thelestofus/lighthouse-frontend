@@ -7,8 +7,8 @@ import Catalogue from './Catalogue'
 
 vi.mock('../../services/insights', () => ({ requestInsight: vi.fn() }))
 
-const course = (id: string, title: string, durationHours: number | null) => ({ id, title, description: null, provider: 'LinkedIn', providerContentId: null, category: 'Security', durationHours, costEur: 0, active: true, url: null, version: 0 })
-const courses = [course('C00001', 'Security awareness basics', 0.5), course('C00002', 'Network defence fundamentals', 2), course('C00003', 'Negotiation skills', 1)]
+const course = (id: string, title: string, durationHours: number | null, costEur = 0) => ({ id, title, description: null, provider: 'LinkedIn', providerContentId: null, category: 'Security', durationHours, costEur, active: true, url: null, version: 0 })
+const courses = [course('C00001', 'Security awareness basics', 0.5), course('C00002', 'Network defence fundamentals', 2, 1200), course('C00003', 'Negotiation skills', 1)]
 
 function json(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
@@ -61,6 +61,45 @@ describe('Catalogue search with AI in api mode', () => {
     expect(kind).toBe('catalogue-search')
     expect(language).toBe('en')
     expect(facts).toMatchObject({ query: 'how to avoid phishing emails', courses: [{ id: 'C00001', title: 'Security awareness basics', provider: 'LinkedIn Learning', category: 'Security', duration: '30 min' }, { id: 'C00002' }, { id: 'C00003' }] })
+  })
+
+  it('tells the AI what each course costs and shows the free and paid courses it picks', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({
+      note: 'The catalogue has free and paid courses.',
+      results: [
+        { courseId: 'C00002', why: 'Paid course at 1,200 EUR.' },
+        { courseId: 'C00001', why: 'Free course.' },
+      ],
+    })
+    await search('cursos gratuitos e pagos')
+    expect(await screen.findByText('The catalogue has free and paid courses.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '2 suggestions' })).toBeInTheDocument()
+    const paid = screen.getByRole('link', { name: /Network defence fundamentals/ })
+    expect(within(paid).getByText('Why: Paid course at 1,200 EUR.')).toBeInTheDocument()
+    expect(within(paid).getByText('1,200 EUR')).toBeInTheDocument()
+    const free = screen.getByRole('link', { name: /Security awareness basics/ })
+    expect(within(free).getByText('Free')).toBeInTheDocument()
+    expect(vi.mocked(requestInsight).mock.calls[0]?.[1]).toMatchObject({
+      query: 'cursos gratuitos e pagos',
+      courses: [
+        { id: 'C00001', cost: '0 EUR' },
+        { id: 'C00002', cost: '1,200 EUR' },
+        { id: 'C00003', cost: '0 EUR' },
+      ],
+    })
+  })
+
+  it('shows why the AI found nothing instead of a bare empty result', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({ note: 'No course in the catalogue covers underwater welding.', results: [] })
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const box = await screen.findByRole('textbox', { name: 'Describe the course you want' }, { timeout: 3000 })
+    await user.type(box, 'underwater welding{Enter}')
+    expect(await screen.findByText('No course in the catalogue covers underwater welding.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText('AI')).toBeInTheDocument()
+    expect(screen.getByText('No course matches')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Clear search and filters' })).toBeInTheDocument()
+    expect(screen.queryByText('Suggested by AI')).toBeNull()
   })
 
   it('falls back to the keyword search when the AI fails', async () => {

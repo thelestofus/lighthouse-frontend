@@ -44,6 +44,7 @@ export function useCatalogueAi(index: readonly IndexedCourse[], query: string): 
         provider: providerLabel(course.provider) || null,
         category: course.category || null,
         duration: course.durationHours === null ? null : fmt.duration(course.durationHours),
+        cost: fmt.money(course.costEur, 'EUR'),
         mandatory: mandatoryState(course.obligation),
       })),
     [index, fmt],

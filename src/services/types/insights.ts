@@ -81,6 +81,7 @@ export interface DashboardFilterReading {
 export type MandatoryState = 'due' | 'overdue' | 'completed'
 
 export interface CatalogueSearchCourse extends InsightCourse {
+  cost: string
   mandatory: MandatoryState | null
 }
 
