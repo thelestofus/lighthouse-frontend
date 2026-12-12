@@ -1,0 +1,583 @@
+{
+ "id": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
+ "status": "COMPLETED",
+ "requestedBy": "pedro.almeida.training",
+ "createdAt": "2026-12-12T00:14:31.055939Z",
+ "startedAt": "2026-12-12T00:14:31.235672Z",
+ "finishedAt": "2026-12-12T00:14:33.587192Z",
+ "filesTotal": 20,
+ "filesProcessed": 20,
+ "totals": {
+  "rowsRead": 9756,
+  "accepted": 9756,
+  "rejected": 0,
+  "unmatched": 33,
+  "added": 0,
+  "updated": 0,
+  "skipped": 9756,
+  "rowsWithWarnings": 8
+ },
+ "failure": null,
+ "files": [
+  {
+   "id": "23fbb155-0af1-4515-9b33-407137f48b3a",
+   "position": 1,
+   "fileName": "20261118_Extract_IFCAM - Copia.csv",
+   "datasetType": "IFCAM_ACTIVITY",
+   "datasetKind": "REFERENCE",
+   "periodStart": null,
+   "periodEnd": "2026-11-18",
+   "sizeBytes": 1863783,
+   "sha256": "a7c1064946f5a8b0edde936d45d2c3ce30bc45605134daf15070263ec0e849f1",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.512022Z",
+   "counts": {
+    "rowsRead": 3870,
+    "accepted": 3870,
+    "rejected": 0,
+    "unmatched": 33,
+    "added": 0,
+    "updated": 0,
+    "skipped": 3870,
+    "rowsWithWarnings": 8
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 8,
+    "info": 1994
+   }
+  },
+  {
+   "id": "0897147f-ad1b-4f81-98c7-28cfceb8bb28",
+   "position": 2,
+   "fileName": "DetailsColonnes_FichierFluxAnnuaireIFCAM.xlsx",
+   "datasetType": "IFCAM_DIRECTORY_SPEC",
+   "datasetKind": "REFERENCE",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 7041,
+   "sha256": "5a559e82071859974fe5fccdb72c0edbe625086ee30819c5c7d933a8e5d9574d",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.651438Z",
+   "counts": {
+    "rowsRead": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 0,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 1
+   }
+  },
+  {
+   "id": "8e717306-fc2e-4e7e-8559-e4637b438334",
+   "position": 3,
+   "fileName": "IFCAM_PIFOR_Training_List_2026.xlsx",
+   "datasetType": "PIFOR_TARGET_GROUPS",
+   "datasetKind": "REFERENCE",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 5510,
+   "sha256": "3263bce60e876a6cfe57bcc90717c41d8f355431df52f5539d576045cb56ef07",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.663912Z",
+   "counts": {
+    "rowsRead": 9,
+    "accepted": 9,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 9,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "ecd7ed0b-0b9a-4acb-a96b-ac28abba1496",
+   "position": 4,
+   "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+   "datasetType": "HR_EMPLOYEES",
+   "datasetKind": "REFERENCE",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 423834,
+   "sha256": "63dba3ab45bed313717180b51bc7b6faec9ed9ae4f24b347a4133ddff89a05a9",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.849956Z",
+   "counts": {
+    "rowsRead": 2360,
+    "accepted": 2360,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 2360,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "f5088e75-3da0-463b-a9f3-39583f45c00e",
+   "position": 5,
+   "fileName": "LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv",
+   "datasetType": "LINKEDIN_ACTIVITY",
+   "datasetKind": "REFERENCE",
+   "periodStart": "2026-09-30",
+   "periodEnd": "2026-10-31",
+   "sizeBytes": 175544,
+   "sha256": "b518d81487d84ef6dc83322f3aa9617b6692a4dc3dadfa3028744c7ae3f8ef32",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.947959Z",
+   "counts": {
+    "rowsRead": 603,
+    "accepted": 603,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 603,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 262
+   }
+  },
+  {
+   "id": "4f82b772-236a-4b0b-9ff9-1a7bebfe133c",
+   "position": 6,
+   "fileName": "Pluralsight_CourseSummary_202610.csv",
+   "datasetType": "PLURALSIGHT_ACTIVITY",
+   "datasetKind": "REFERENCE",
+   "periodStart": "2026-10-01",
+   "periodEnd": "2026-10-31",
+   "sizeBytes": 21077,
+   "sha256": "d5f65aec92d107b227b67745c2347121ac34c1a5317d4dad19d6ff24b644f5c7",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.980385Z",
+   "counts": {
+    "rowsRead": 67,
+    "accepted": 67,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 67,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 6
+   }
+  },
+  {
+   "id": "d9887183-4748-434e-91b1-8cfefaf584b9",
+   "position": 7,
+   "fileName": "Referencial_IFCAM_Structure_2026.xlsx",
+   "datasetType": "STRUCTURE_REFERENCE",
+   "datasetKind": "REFERENCE",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 5414,
+   "sha256": "699483d4aebc4256395c35ae644a78630a7d7205fdef40165aed0bd009c34046",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:31.997164Z",
+   "counts": {
+    "rowsRead": 19,
+    "accepted": 19,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 19,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "43a6b38a-faa7-46b0-9f28-5fce4e2195cf",
+   "position": 8,
+   "fileName": "generic_KLx_AC_PIFOR_20261106.csv",
+   "datasetType": "IFCAM_PREVIOUS_DIRECTORY",
+   "datasetKind": "REFERENCE",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 283458,
+   "sha256": "d89687c389297810a3482234904e6b8569719379e13ead57df1740fff3986d71",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.069853Z",
+   "counts": {
+    "rowsRead": 1155,
+    "accepted": 1155,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 1155,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "cf4a089d-dccc-4c88-a970-e04c83e27ca5",
+   "position": 9,
+   "fileName": "Certifications.csv",
+   "datasetType": "CERTIFICATIONS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 15271,
+   "sha256": "1818a86bd6a6737c62ca333ae542db83db4d6976c34b3c57c94fb188c16fad13",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.106344Z",
+   "counts": {
+    "rowsRead": 60,
+    "accepted": 60,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 60,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "4a7c81cb-201c-46a3-a925-6666340b6865",
+   "position": 10,
+   "fileName": "Employee_Contract_History.csv",
+   "datasetType": "HR_CONTRACT_HISTORY",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 104742,
+   "sha256": "ab07a0fd49cb648dc726e4c93858f320c492a49362e494398eb5b269908cc42d",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.129706Z",
+   "counts": {
+    "rowsRead": 321,
+    "accepted": 321,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 321,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "0beeb146-00a2-426e-aed4-41093791cfa5",
+   "position": 11,
+   "fileName": "Employee_Movements.csv",
+   "datasetType": "HR_MOVEMENTS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 3093,
+   "sha256": "da5b7be292500cec70cc855b86238f4f1a626d1f9760aa6ce4706d2cea61b7b9",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.144677Z",
+   "counts": {
+    "rowsRead": 9,
+    "accepted": 9,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 9,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "7deddee8-bab2-49a9-b025-37a22ff35914",
+   "position": 12,
+   "fileName": "Learning_Path_Assignments.csv",
+   "datasetType": "LEARNING_PATH_ASSIGNMENTS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 2527,
+   "sha256": "da85d4c833a51b8cfb744b1c41c18143d0d96dbd35161c75921737049b722c87",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.154194Z",
+   "counts": {
+    "rowsRead": 30,
+    "accepted": 30,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 30,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "81a0ae05-a816-4b75-ab9d-a9d300e68a76",
+   "position": 13,
+   "fileName": "Learning_Paths.csv",
+   "datasetType": "LEARNING_PATHS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 367,
+   "sha256": "0ee27937b2e18321bcd1001f7b87f78a0edad4d22e96788730a99564dc443124",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.163693Z",
+   "counts": {
+    "rowsRead": 5,
+    "accepted": 5,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 5,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "c1199463-1168-4b45-8d4a-4b09e31e9ec3",
+   "position": 14,
+   "fileName": "PIFOR_Course_Mapping.csv",
+   "datasetType": "PIFOR_COURSE_MAPPING",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 1294,
+   "sha256": "c20881140b296d0a7504a69d16a1c3dccc2da7acbeb92581cbb6c47f854cee00",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.171796Z",
+   "counts": {
+    "rowsRead": 13,
+    "accepted": 13,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 13,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "a01abfac-18c8-428d-8a37-28346c9178cd",
+   "position": 15,
+   "fileName": "Platform_Access.csv",
+   "datasetType": "PLATFORM_ACCESS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 8015,
+   "sha256": "1e79476408a12d5affbd8cd31767d268da6d22414696df4c4edd2414d9e44e8c",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.182816Z",
+   "counts": {
+    "rowsRead": 100,
+    "accepted": 100,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 100,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "fad67ff8-cf7c-434a-bf04-ef24d773d9c1",
+   "position": 16,
+   "fileName": "Supplementary_Learning_Activity.csv",
+   "datasetType": "SUPPLEMENTARY_ACTIVITY",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 28860,
+   "sha256": "864bce042b9ec911e6d87e4200bcdc9779c148480efa9fa06fb34c907383e58d",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.203837Z",
+   "counts": {
+    "rowsRead": 190,
+    "accepted": 190,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 190,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 1
+   }
+  },
+  {
+   "id": "e59ae2c3-ac00-4b29-8e77-0df2e7c1694c",
+   "position": 17,
+   "fileName": "Training_Approvals.csv",
+   "datasetType": "TRAINING_APPROVALS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 8772,
+   "sha256": "7b23e09fbfa36c00e1164d121d14ba1f75c18edb5782ebb97e22eff610fac1fc",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.227899Z",
+   "counts": {
+    "rowsRead": 160,
+    "accepted": 160,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 160,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "84aa2746-2679-47e2-9e80-0343b06588d9",
+   "position": 18,
+   "fileName": "Training_Assignments.csv",
+   "datasetType": "TRAINING_ASSIGNMENTS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 26356,
+   "sha256": "21d268d13533ec69f9b96665d570b79fe31d462efa9bb5d61f6d92b2539299bd",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.253960Z",
+   "counts": {
+    "rowsRead": 300,
+    "accepted": 300,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 300,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "a8500e2a-47cd-447e-a241-8aa3d0f0a4c3",
+   "position": 19,
+   "fileName": "Training_Catalogue.csv",
+   "datasetType": "TRAINING_CATALOGUE",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 79775,
+   "sha256": "fb02b56d45d165f74c462ead7c1e67e97aa9e6fe0a11ecb1a88e7d36aaca20c5",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.287589Z",
+   "counts": {
+    "rowsRead": 385,
+    "accepted": 385,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 385,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  },
+  {
+   "id": "b214f1a9-8fab-4745-88a1-c61917fadb90",
+   "position": 20,
+   "fileName": "Training_Requests.csv",
+   "datasetType": "TRAINING_REQUESTS",
+   "datasetKind": "COMPLEMENTARY",
+   "periodStart": null,
+   "periodEnd": null,
+   "sizeBytes": 13010,
+   "sha256": "36832e9332161bae87e114debe62c553dddb67e2c397b0215d91204869474eaa",
+   "status": "PROCESSED",
+   "processedAt": "2026-12-12T00:14:32.311100Z",
+   "counts": {
+    "rowsRead": 100,
+    "accepted": 100,
+    "rejected": 0,
+    "unmatched": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 100,
+    "rowsWithWarnings": 0
+   },
+   "diagnostics": {
+    "error": 0,
+    "warning": 0,
+    "info": 0
+   }
+  }
+ ]
+}

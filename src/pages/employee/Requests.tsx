@@ -19,7 +19,9 @@ import styles from './Requests.module.css'
 
 function InProgress({ request }: { request: EmployeeRequest }) {
   const { t, fmt } = useI18n()
-  const meta = request.costCentre ? `${fmt.integer(request.costEur)} EUR · ${request.costCentre}` : t('{0} EUR · Cost centre missing', fmt.integer(request.costEur))
+  const cost = `${fmt.integer(request.costEur)} EUR`
+  const missing = t('{0} EUR · Cost centre missing', fmt.integer(request.costEur))
+  const meta = request.costCentre === undefined ? cost : request.costCentre ? `${cost} · ${request.costCentre}` : missing
   return (
     <Card>
       <div className={styles.cardTop}>
@@ -42,11 +44,19 @@ function InProgress({ request }: { request: EmployeeRequest }) {
   )
 }
 
+function summaryOf(requests: readonly EmployeeRequest[], t: (key: string, ...values: (string | number)[]) => string, date: (iso: string) => string): string | undefined {
+  const [first] = requests
+  if (!first) return undefined
+  if (requests.length === 1 && first.currentStep === 'Training' && first.managerDecidedOn) {
+    return t('1 request, waiting for Training. {0} approved it on {1}.', first.manager, date(first.managerDecidedOn))
+  }
+  return t('Requests: {0} in total, {1} in progress.', requests.length, requests.filter((request) => request.state === 'Pending').length)
+}
+
 function Content({ data, onNew }: { data: RequestsData; onNew: () => void }) {
   const { t, fmt } = useI18n()
-  const [first] = data.requests
   const pending = data.requests.find((request) => request.state === 'Pending')
-  const summary = first && t('1 request, waiting for Training. {0} approved it on {1}.', first.manager, fmt.date(first.managerDecidedOn))
+  const summary = summaryOf(data.requests, t, fmt.date)
   return (
     <>
       <PageHeader
@@ -81,7 +91,7 @@ export default function Requests() {
       <AsyncContent resource={resource} skeleton={<TablePageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
         {(data) => <Content data={data} onNew={() => setOpen(true)} />}
       </AsyncContent>
-      {resource.data && <NewRequestModal data={resource.data.newRequest} manager={manager} open={open} onClose={() => setOpen(false)} />}
+      {resource.data && <NewRequestModal data={resource.data.newRequest} manager={manager} open={open} onClose={() => setOpen(false)} onReload={resource.reload} />}
     </Page>
   )
 }

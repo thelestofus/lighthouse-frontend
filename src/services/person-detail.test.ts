@@ -13,9 +13,15 @@ describe('getPersonDetail', () => {
     expect(view.detail?.certifications[0].document.reference).toBe('CERT055')
   })
 
-  it('builds another direct report from the team row only', async () => {
-    const view = await getPersonDetail('vasco.henriques.00443')
-    expect(view).toMatchObject({ kind: 'direct-report', detail: null, person: { name: 'Vasco Henriques', overdueCount: 7 } })
+  it('returns the own record of every other direct report', async () => {
+    const vasco = await getPersonDetail('vasco.henriques.00443')
+    expect(vasco).toMatchObject({ kind: 'direct-report', person: { name: 'Vasco Henriques', overdueCount: 7 } })
+    if (vasco.kind !== 'direct-report') return
+    expect(vasco.detail?.personId).toBe('vasco.henriques.00443')
+    expect(vasco.detail?.headline.overdue).toBe(7)
+    expect(vasco.detail?.request).toMatchObject({ id: 'R088', status: 'Waiting for Manager' })
+    const duarte = await getPersonDetail('duarte.azevedo.01201')
+    expect(duarte).toMatchObject({ kind: 'direct-report', detail: { headline: { overdue: 1 }, certifications: [], request: null } })
   })
 
   it('tells anyone else apart as outside the team', async () => {

@@ -28,10 +28,11 @@ function AuditContent({ data }: { data: AuditData }) {
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const [entryId, setEntryId] = useState(data.initial.entryId)
   const [downloaded, setDownloaded] = useState(false)
-  const { table, columns, filters } = useAuditTable(data.entries, (id) => {
+  const openEntry = (id: string) => {
     setEntryId(id)
     setOverlay('entry')
-  })
+  }
+  const { table, columns, filters } = useAuditTable(data.entries, openEntry)
   const entry = data.entries.find((item) => item.id === entryId) ?? data.entries[0]
   const close = () => setOverlay(null)
   return (
@@ -51,7 +52,7 @@ function AuditContent({ data }: { data: AuditData }) {
           </Button>
         }
       />
-      <DataTable table={table} columns={columns} filters={filters} minWidth={820} searchPlaceholder={t('Search actor, event, source or value')} />
+      <DataTable table={table} columns={columns} filters={filters} minWidth={820} searchPlaceholder={t('Search actor, event, source or value')} rowTarget={(entry) => ({ onOpen: () => openEntry(entry.id) })} />
       <EntryDialog entry={entry} open={overlay === 'entry'} onClose={close} />
       <ExportDialog
         open={overlay === 'export'}

@@ -3,15 +3,15 @@ import { getDashboard, scopeFromText } from './dashboard'
 
 describe('getDashboard', () => {
   it('holds the company headline and the KPI evidence of the board', async () => {
-    const { scopes } = await getDashboard()
-    expect(scopes.all.headline).toMatchObject({ rate: 4.18, people: 52, population: 1244, hoursToClear: 5299, nonCompliant: 1192 })
-    const rate = scopes.all.kpis.find((kpi) => kpi.key === 'rate')
+    const { scope } = await getDashboard('all')
+    expect(scope.headline).toMatchObject({ rate: 4.18, people: 52, population: 1244, hoursToClear: 5299, nonCompliant: 1192 })
+    const rate = scope.kpis.find((kpi) => kpi.key === 'rate')
     expect(rate).toMatchObject({ value: 50, unit: 'percent' })
     expect(rate?.rows).toEqual([
       { label: 'Numerator', value: 20, digits: 0 },
       { label: 'Denominator', value: 40, digits: 0 },
     ])
-    expect(scopes.cacib.status.missingHours).toBe(89)
+    expect((await getDashboard('cacib')).scope.status?.missingHours).toBe(89)
   })
 
   it('keeps the business unit rows in board order with N/A as null', async () => {

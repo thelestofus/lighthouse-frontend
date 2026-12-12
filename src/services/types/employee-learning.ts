@@ -33,9 +33,11 @@ export interface Evidence {
   headline: Value
   how: Value
   records: EvidenceRecord[]
-  sources: string[]
+  sources: (string | Templated)[]
   referenceDate: string | null
 }
+
+export type ObligationsResponse = Pick<MyTrainingView, 'context' | 'summary' | 'todo' | 'completed' | 'evidence'>
 
 export type SortDirection = 1 | -1
 
@@ -81,6 +83,9 @@ export interface Recommendation {
   title: string
   provider: string
   durationHours: number | null
+  courseId?: string
+  recommendedBy?: string
+  recommendedOn?: string
 }
 
 export interface PathModule {
@@ -111,7 +116,7 @@ export interface PlatformAccess {
   platform: string
   licenceState: StateKey
   renewal: string | null
-  seenInExports: boolean
+  seenInExports: boolean | null
   records: number | null
   lastAccess: string | null
   mandatory: { total: number; completed: number; open: number }
@@ -151,14 +156,14 @@ export interface MyTrainingView {
   initial: MyTrainingInitialState
   todo: TodoTraining[]
   recommendations: Recommendation[]
-  path: LearningPath
+  path: LearningPath | null
   completed: CompletedTraining[]
   access: PlatformAccess[]
   openOnPlatformWithoutLicence: { platform: string; count: number }
   evidence: Evidence[]
 }
 
-export type NotificationKind = 'Recommendation' | 'Compliance change' | 'Certificate' | 'Request' | 'Assignment'
+export type NotificationKind = 'Recommendation' | 'Compliance change' | 'Certificate' | 'Request' | 'Assignment' | 'Reminder' | 'Notification'
 
 export interface NotificationBadge {
   state: StateKey
@@ -168,11 +173,11 @@ export interface NotificationBadge {
 export interface NotificationItem {
   id: string
   date: string
-  title: Templated
+  title: Value
   kind: NotificationKind
   target: { screen: string; id: string | null }
   openLabel: Value
-  badge: NotificationBadge
+  badge: NotificationBadge | null
   unread: boolean
 }
 

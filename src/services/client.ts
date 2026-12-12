@@ -1,4 +1,6 @@
+import { apiJson } from './api'
 import { authConfig } from './auth/config'
+import routes from './data-routes.json'
 
 const LATENCY_KEY = 'lighthouse.latency'
 const MAX_LATENCY_MS = 10_000
@@ -23,6 +25,27 @@ const latency = configuredLatency()
 
 function wait(ms: number): Promise<void> {
   return ms > 0 ? new Promise((resolve) => window.setTimeout(resolve, ms)) : Promise.resolve()
+}
+
+export type DataKey = keyof typeof routes
+export type DataSource = 'fixtures' | 'api'
+
+const fixtures = import.meta.glob<{ default: unknown }>('./fixtures/**/*.json')
+
+export function dataSource(): DataSource {
+  return import.meta.env.VITE_DATA_SOURCE === 'api' ? 'api' : 'fixtures'
+}
+
+export function dataPath(key: DataKey): string {
+  return routes[key].path
+}
+
+export async function loadData<T>(key: DataKey): Promise<T> {
+  if (dataSource() === 'api') return apiJson<T>(dataPath(key))
+  const loader = fixtures[`./fixtures/${key}.json`]
+  if (!loader) throw new Error(`No fixture for ${key}`)
+  const [module] = await Promise.all([loader(), wait(latency)])
+  return module.default as T
 }
 
 export async function fromFixture<T>(load: () => Promise<{ default: T }>): Promise<T> {

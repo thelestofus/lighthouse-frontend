@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { problemOf } from '../../hooks/useFinanceDecision'
+import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
 import { fieldProblems, findDuplicates, isLongCourse, parseCourseForm } from '../../lib/courseForm'
 import type { DuplicateMatch, FieldProblem, ParsedCourseForm } from '../../lib/courseForm'
-import { saveCourseForm } from '../../services/course-form'
+import { nextCourseId } from '../../services/catalogue-admin'
+import { saveCourseForm, serverProblemsOf } from '../../services/course-form'
 import type { CourseForm, CourseFormValues } from '../../services/types/training-admin'
 
 export type DescriptionTag = '' | 'generated' | 'suggested'
@@ -23,6 +26,8 @@ export interface CourseFormState {
   unchanged: boolean
   saved: boolean
   saving: boolean
+  failure: DecisionProblem | null
+  newCourseId: string
   durationHint: string
   changes: FormChange[]
   setField: (field: keyof CourseFormValues, value: string) => void
@@ -50,10 +55,14 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
   const [unchanged, setUnchanged] = useState(false)
   const [dismissed, setDismissed] = useState('')
   const [titleNeeded, setTitleNeeded] = useState(false)
+  const [serverProblems, setServerProblems] = useState<FieldProblem[]>([])
+  const [failure, setFailure] = useState<DecisionProblem | null>(null)
+  const [newCourseId, setNewCourseId] = useState(form.nextCourseId)
 
   const edit = form.mode === 'edit'
   const parsed = parseCourseForm(values)
-  const problems = fieldProblems(values)
+  const clientProblems = fieldProblems(values)
+  const problems = [...new Set([...clientProblems, ...serverProblems])]
   const duplicates = parsed.title === dismissed ? [] : findDuplicates(parsed.title, form.candidates, form.courseId)
 
   const durationText = (source: ParsedCourseForm) => (source.durationKnown ? fmt.duration(source.minutes / 60) : t('missing'))
@@ -85,6 +94,14 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
   const setField = (field: keyof CourseFormValues, value: string) => {
     setValues((previous) => ({ ...previous, [field]: value }))
     setUnchanged(false)
+    setServerProblems([])
+  }
+
+  const rejected = (error: unknown) => {
+    const mapped = serverProblemsOf(error)
+    const problem = problemOf(error)
+    setServerProblems(mapped)
+    setFailure(problem.kind === 'invalid' && mapped.length > 0 ? null : problem)
   }
 
   const durationHint = (() => {
@@ -122,19 +139,21 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
 
   const save = () => {
     setTried(true)
-    if (problems.length > 0) return
+    if (clientProblems.length > 0) return
     if (edit && changes.length === 0) {
       setUnchanged(true)
       return
     }
     setSaving(true)
-    void saveCourseForm().then(() => {
-      setSaving(false)
-      setSaved(true)
-    })
+    setFailure(null)
+    void saveCourseForm({ ...form, nextCourseId: newCourseId }, values)
+      .then(() => setSaved(true))
+      .catch(rejected)
+      .finally(() => setSaving(false))
   }
 
   const reset = () => {
+    if (saved && !edit) setNewCourseId(nextCourseId([{ id: newCourseId }]))
     setValues(initial)
     setOrigin(form.initial.descriptionOrigin)
     setTried(false)
@@ -142,6 +161,8 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     setUnchanged(false)
     setDismissed('')
     setTitleNeeded(false)
+    setServerProblems([])
+    setFailure(null)
   }
 
   return {
@@ -155,12 +176,15 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     unchanged: unchanged && problems.length === 0,
     saved,
     saving,
+    failure,
+    newCourseId,
     durationHint,
     changes,
     setField,
     toggleActive: () => {
       setValues((previous) => ({ ...previous, active: !previous.active }))
       setUnchanged(false)
+      setServerProblems([])
     },
     dismissDuplicates: () => setDismissed(parsed.title),
     suggest,

@@ -73,8 +73,9 @@ export function CourseSection({ form, state }: SectionProps) {
       <div className={styles.stack}>
         <FieldBlock>
           <FieldLabel htmlFor="f_title" text={t('Title')} hint={t('· required')} />
-          <TextInput id="f_title" value={values.title} placeholder={t('Title as the provider shows it')} aria-invalid={invalid(state, 'title')} onChange={(event) => setField('title', event.target.value)} />
+          <TextInput id="f_title" value={values.title} placeholder={t('Title as the provider shows it')} aria-invalid={invalid(state, 'title', 'titleLong')} onChange={(event) => setField('title', event.target.value)} />
           <FieldProblemText show={invalid(state, 'title')}>{t('Enter a title.')}</FieldProblemText>
+          <FieldProblemText show={invalid(state, 'titleLong')}>{t('Use at most 300 characters.')}</FieldProblemText>
           <DuplicateWarning state={state} />
         </FieldBlock>
         <Grid min={300} gap={20}>
@@ -87,8 +88,9 @@ export function CourseSection({ form, state }: SectionProps) {
           </FieldBlock>
           <FieldBlock>
             <FieldLabel htmlFor="f_pcid" text={t('Provider content ID')} />
-            <TextInput id="f_pcid" value={values.providerContentId} placeholder={t('For example FOR-8020')} onChange={(event) => setField('providerContentId', event.target.value)} />
+            <TextInput id="f_pcid" value={values.providerContentId} placeholder={t('For example FOR-8020')} aria-invalid={invalid(state, 'contentIdLong')} onChange={(event) => setField('providerContentId', event.target.value)} />
             <FieldNote>{t('Links activity in the provider files to this course.')}</FieldNote>
+            <FieldProblemText show={invalid(state, 'contentIdLong')}>{t('Use at most 200 characters.')}</FieldProblemText>
           </FieldBlock>
         </Grid>
         <Grid min={300} gap={20}>
@@ -149,10 +151,11 @@ export function DurationSection({ state }: { state: CourseFormState }) {
         </Grid>
         <FieldBlock>
           <FieldLabel htmlFor="f_url" text={t('URL')} hint={t('· required when active')} />
-          <TextInput id="f_url" type="url" placeholder={t('https://')} aria-invalid={invalid(state, 'url', 'urlFmt')} value={values.url} onChange={(event) => setField('url', event.target.value)} />
+          <TextInput id="f_url" type="url" placeholder={t('https://')} aria-invalid={invalid(state, 'url', 'urlFmt', 'urlLong')} value={values.url} onChange={(event) => setField('url', event.target.value)} />
           <FieldNote>{t('Copy it from the provider. AI never fills in a URL.')}</FieldNote>
           <FieldProblemText show={invalid(state, 'url')}>{t('An active course needs a URL.')}</FieldProblemText>
           <FieldProblemText show={invalid(state, 'urlFmt')}>{t('Enter a full URL that starts with https://.')}</FieldProblemText>
+          <FieldProblemText show={invalid(state, 'urlLong')}>{t('Use at most 2000 characters.')}</FieldProblemText>
         </FieldBlock>
       </div>
     </Section>

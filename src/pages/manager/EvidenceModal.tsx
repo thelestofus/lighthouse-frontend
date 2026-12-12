@@ -9,7 +9,7 @@ import styles from './EvidenceModal.module.css'
 export interface EvidenceModalProps {
   document: EvidenceDocument | null
   intro?: string
-  note?: string
+  note?: string | null
   onDownload: (fileName: string) => void
   onClose: () => void
 }
@@ -47,8 +47,9 @@ function Preview({ document }: { document: EvidenceDocument }) {
   )
 }
 
-function Note({ document, note }: { document: EvidenceDocument; note?: string }) {
+function Note({ document, note }: { document: EvidenceDocument; note?: string | null }) {
   const { t, fmt } = useI18n()
+  if (note === null) return null
   if (note) return <p className={styles.note}>{note}</p>
   if (document.kind === 'quote') return <p className={styles.note}>{t('Attached by {0} to {1} on {2}.', document.requestedBy, document.reference, fmt.date(document.date))}</p>
   return <p className={styles.note}>{t('{0} is pending validation by Training. Evidence reference {1}.', document.reference, document.evidenceRef)}</p>

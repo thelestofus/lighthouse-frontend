@@ -1,0 +1,64 @@
+.thinking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  animation: thinking-in var(--dur-slow) var(--ease-out);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--color-muted);
+  font-size: var(--font-17);
+  animation: thinking-in var(--dur-slow) var(--ease-out);
+}
+
+.dots {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+
+.dot {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-teal);
+  animation: pulse 1200ms var(--ease-in-out) infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 400ms;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@keyframes thinking-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}

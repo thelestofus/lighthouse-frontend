@@ -1,0 +1,8 @@
+.lead {
+  margin: 0 0 var(--space-14);
+}
+
+.failure {
+  margin: var(--space-14) 0 0;
+  color: var(--color-red);
+}

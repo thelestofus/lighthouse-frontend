@@ -1,0 +1,323 @@
+{
+  "runId": "491b280e-ff42-48b1-92da-b2a8ea572c81",
+  "referenceDate": "2026-12-10",
+  "interval": {
+    "from": "2026-01-01",
+    "to": "2026-12-10"
+  },
+  "coverage": {
+    "ifcamExtract": "2026-11-18",
+    "linkedin": {
+      "from": "2026-09-30",
+      "to": "2026-10-31"
+    },
+    "pluralsight": "2026-10"
+  },
+  "scopes": {
+    "all": {
+      "headline": {
+        "rate": 7.1,
+        "people": 13,
+        "population": 183,
+        "hoursToClear": 582.999957,
+        "nonCompliant": 170,
+        "atRisk": 8,
+        "compliant": 5,
+        "unresolved": 0,
+        "obligations": {
+          "rate": 18.65,
+          "count": 177,
+          "total": 949,
+          "courseRate": null
+        }
+      },
+      "status": {
+        "completed": 168,
+        "inProgress": 33,
+        "notStarted": 50,
+        "missingHours": 74
+      },
+      "kpis": [
+        {
+          "key": "req",
+          "kpi": "TRAINING_REQUESTS",
+          "unit": "count",
+          "value": 7.0,
+          "rows": []
+        },
+        {
+          "key": "impl",
+          "kpi": "IMPLEMENTED_TRAININGS",
+          "unit": "count",
+          "value": 0.0,
+          "rows": []
+        },
+        {
+          "key": "rate",
+          "kpi": "IMPLEMENTATION_RATE",
+          "unit": "percent",
+          "value": 0.0,
+          "rows": []
+        },
+        {
+          "key": "hours",
+          "kpi": "TOTAL_TRAINING_HOURS",
+          "unit": "hours",
+          "value": 157.210007,
+          "rows": [
+            {
+              "label": "Records with missing hours",
+              "value": 74,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "avg",
+          "kpi": "AVERAGE_TRAINING_HOURS",
+          "unit": "hours",
+          "value": 0.8590710765,
+          "rows": [
+            {
+              "label": "Total hours",
+              "value": 157.210007,
+              "digits": 4
+            },
+            {
+              "label": "Active people",
+              "value": 183,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "dist",
+          "kpi": "DISTINCT_COURSES",
+          "unit": "count",
+          "value": 105.0,
+          "rows": []
+        },
+        {
+          "key": "part",
+          "kpi": "INDIVIDUAL_PARTICIPATIONS",
+          "unit": "count",
+          "value": 226.0,
+          "rows": []
+        },
+        {
+          "key": "status",
+          "kpi": "TRAINING_STATUS",
+          "unit": "records",
+          "value": 251.0,
+          "rows": [
+            {
+              "label": "Completed",
+              "value": 168,
+              "digits": 0
+            },
+            {
+              "label": "In Progress",
+              "value": 33,
+              "digits": 0
+            },
+            {
+              "label": "Not Started",
+              "value": 50,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "comp",
+          "kpi": "EMPLOYEE_RATE",
+          "unit": "percent",
+          "value": 7.1,
+          "rows": [
+            {
+              "label": "Compliant",
+              "value": 5,
+              "digits": 0
+            },
+            {
+              "label": "At Risk",
+              "value": 8,
+              "digits": 0
+            },
+            {
+              "label": "Non-Compliant",
+              "value": 170,
+              "digits": 0
+            },
+            {
+              "label": "Unresolved",
+              "value": 0,
+              "digits": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "businessUnits": [
+    {
+      "id": "AZQORE",
+      "name": "AZQORE",
+      "activePeople": 375,
+      "compliantRate": 2.13,
+      "compliant": 8,
+      "determinable": 375,
+      "hoursToClear": 1614.766611,
+      "hoursPerNonCompliant": 4.4
+    },
+    {
+      "id": "Business Development",
+      "name": "Business Development",
+      "activePeople": 11,
+      "compliantRate": 0.0,
+      "compliant": 0,
+      "determinable": 11,
+      "hoursToClear": 52.466661,
+      "hoursPerNonCompliant": 4.77
+    },
+    {
+      "id": "CAA",
+      "name": "CAA",
+      "activePeople": 78,
+      "compliantRate": 10.26,
+      "compliant": 8,
+      "determinable": 78,
+      "hoursToClear": 307.766656,
+      "hoursPerNonCompliant": 4.4
+    },
+    {
+      "id": "CACEIS",
+      "name": "CACEIS",
+      "activePeople": 75,
+      "compliantRate": 2.67,
+      "compliant": 2,
+      "determinable": 75,
+      "hoursToClear": 385.233296,
+      "hoursPerNonCompliant": 5.28
+    },
+    {
+      "id": "CACIB",
+      "name": "CACIB",
+      "activePeople": 183,
+      "compliantRate": 7.1,
+      "compliant": 13,
+      "determinable": 183,
+      "hoursToClear": 582.999957,
+      "hoursPerNonCompliant": 3.43
+    },
+    {
+      "id": "CAGIP",
+      "name": "CAGIP",
+      "activePeople": 47,
+      "compliantRate": 0.0,
+      "compliant": 0,
+      "determinable": 47,
+      "hoursToClear": 212.966657,
+      "hoursPerNonCompliant": 4.53
+    },
+    {
+      "id": "CAIWM",
+      "name": "CAIWM",
+      "activePeople": 30,
+      "compliantRate": 0.0,
+      "compliant": 0,
+      "determinable": 30,
+      "hoursToClear": 125.366666,
+      "hoursPerNonCompliant": 4.18
+    },
+    {
+      "id": "CALF",
+      "name": "CALF",
+      "activePeople": 107,
+      "compliantRate": 4.67,
+      "compliant": 5,
+      "determinable": 107,
+      "hoursToClear": 478.016635,
+      "hoursPerNonCompliant": 4.69
+    },
+    {
+      "id": "CAPF&M",
+      "name": "CAPF&M",
+      "activePeople": 23,
+      "compliantRate": 4.35,
+      "compliant": 1,
+      "determinable": 23,
+      "hoursToClear": 105.599993,
+      "hoursPerNonCompliant": 4.8
+    },
+    {
+      "id": "CAPS",
+      "name": "CAPS",
+      "activePeople": 123,
+      "compliantRate": 4.07,
+      "compliant": 5,
+      "determinable": 123,
+      "hoursToClear": 534.6333,
+      "hoursPerNonCompliant": 4.53
+    },
+    {
+      "id": "Corporate Services",
+      "name": "Corporate Services",
+      "activePeople": 67,
+      "compliantRate": 5.97,
+      "compliant": 4,
+      "determinable": 67,
+      "hoursToClear": 357.183308,
+      "hoursPerNonCompliant": 5.67
+    },
+    {
+      "id": "Doxallia",
+      "name": "Doxallia",
+      "activePeople": 4,
+      "compliantRate": 0.0,
+      "compliant": 0,
+      "determinable": 4,
+      "hoursToClear": 16.2,
+      "hoursPerNonCompliant": 4.05
+    },
+    {
+      "id": "Expertise Development",
+      "name": "Expertise Development",
+      "activePeople": 16,
+      "compliantRate": 6.25,
+      "compliant": 1,
+      "determinable": 16,
+      "hoursToClear": 67.233331,
+      "hoursPerNonCompliant": 4.48
+    },
+    {
+      "id": "LCL",
+      "name": "LCL",
+      "activePeople": 75,
+      "compliantRate": 5.33,
+      "compliant": 4,
+      "determinable": 75,
+      "hoursToClear": 320.866643,
+      "hoursPerNonCompliant": 4.52
+    },
+    {
+      "id": "One Shot",
+      "name": "One Shot",
+      "activePeople": 30,
+      "compliantRate": 3.33,
+      "compliant": 1,
+      "determinable": 30,
+      "hoursToClear": 136.649991,
+      "hoursPerNonCompliant": 4.71
+    },
+    {
+      "id": "Unknown",
+      "name": "Unknown",
+      "activePeople": 2,
+      "compliantRate": null,
+      "compliant": 0,
+      "determinable": 0,
+      "hoursToClear": 0,
+      "hoursPerNonCompliant": null
+    }
+  ]
+}

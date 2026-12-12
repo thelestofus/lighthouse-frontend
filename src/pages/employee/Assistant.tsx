@@ -10,6 +10,8 @@ import { Icon } from '../../components/Icon/Icon'
 import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
+import { dataSource } from '../../services/client'
+import { LiveAssistantPage } from '../assistant/LiveAssistantPage'
 import { PageHeaderSkeleton, TableSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { useAssistant } from '../../hooks/useAssistant'
@@ -141,7 +143,7 @@ function AssistantContent({ view, topic, typed, onSelect }: { view: AssistantVie
   )
 }
 
-export default function Assistant() {
+function FixtureAssistant() {
   const { t } = useI18n()
   const resource = useAssistant()
   const [chosen, setChosen] = useState<AssistantTopicKey | null>(null)
@@ -171,4 +173,10 @@ export default function Assistant() {
       <Composer placeholder={t('Ask anything about your training')} onSubmit={ask} />
     </Page>
   )
+}
+
+export default function Assistant() {
+  const { t } = useI18n()
+  if (dataSource() !== 'api') return <FixtureAssistant />
+  return <LiveAssistantPage title={t('Ask about your training')} placeholder={t('Ask anything about your training')} suggestions={[t('Which of my trainings are overdue?'), t('What is due soon?')]} />
 }

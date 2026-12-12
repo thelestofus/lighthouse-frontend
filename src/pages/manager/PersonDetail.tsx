@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
+import { LearningProblemText } from '../../components/Async/LearningProblemText'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
@@ -17,20 +18,26 @@ import { Page } from '../../components/Page/Page'
 import { DetailSkeleton, PageHeaderSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
+import { TabPanel, Tabs } from '../../components/Tabs/Tabs'
 import { Toast } from '../../components/Toast/Toast'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
+import { useEvidenceDownload } from '../../hooks/useEvidenceDownload'
 import { useManagerActions } from '../../hooks/useManagerActions'
 import { usePersonDetail } from '../../hooks/usePersonDetail'
 import { useI18n } from '../../i18n/useI18n'
+import { dataSource } from '../../services/client'
 import type { DirectReportDetail, ManagerActions, OutsideTeamNotice, PersonCertification, PersonDetailRecord } from '../../services/types/manager'
 import { ActionModals } from './ActionModals'
 import type { ActionKind } from './ActionModals'
 import { EvidenceModal } from './EvidenceModal'
+import { PersonReminderModal } from './PersonReminderModal'
+import { translateExplanation, translateSource } from './obligationText'
 import { timeToFinish } from './managerText'
 import { Certifications, ObligationsTable, PlatformAccessFacts, Recommendations, RecoveryPlan, RequestCard } from './PersonSections'
 import styles from './PersonDetail.module.css'
 
 type Panel = 'plan' | 'obl'
+type PersonTab = 'mandatory' | 'certifications' | 'requests' | 'recommendations'
 
 function Outside({ notice }: { notice: OutsideTeamNotice }) {
   const { t } = useI18n()
@@ -73,11 +80,11 @@ function ObligationPanel({ record, id, reference }: { record: PersonDetailRecord
       />
       <div>
         <div className={styles.label}>{t('How it is calculated')}</div>
-        <div>{t(item.explanation)}</div>
+        <div>{translateExplanation(item.explanation, t)}</div>
       </div>
       <div>
         <div className={styles.label}>{t('Source')}</div>
-        <div>{t(item.source)}</div>
+        <div>{translateSource(item.source, t)}</div>
       </div>
       <p className={styles.small}>{t('Reference date {0}', reference)}</p>
     </div>
@@ -87,21 +94,44 @@ function ObligationPanel({ record, id, reference }: { record: PersonDetailRecord
 function Panels({ view, record, panel, pick, close }: { view: DirectReportDetail; record: PersonDetailRecord; panel: Panel | null; pick: string; close: () => void }) {
   const { t, fmt } = useI18n()
   const reference = fmt.date(view.referenceDate)
-  const firstThree = record.recoveryPlan.filter((step) => step.rank !== null)
+  const ranked = record.recoveryPlan.filter((step) => step.rank !== null)
   const missing = record.recoveryPlan.find((step) => step.durationHours === null)
+  const how = missing
+    ? t('Sum of the catalogue duration of the three shortest overdue trainings. {0} has no duration and is not counted.', missing.title)
+    : t('Sum of the catalogue duration of the three courses.')
   return (
     <Drawer open={panel !== null} onClose={close} title={panel === 'obl' ? t('Where this deadline comes from') : t('Where this comes from')}>
       {panel === 'plan' && (
         <EvidencePanel
           big={fmt.hours(record.headline.shortestThreeHours)}
-          how={t('Sum of the catalogue duration of the three shortest overdue trainings. {0} has no duration and is not counted.', missing?.title ?? '')}
-          extra={<Lines items={firstThree.map((step) => ({ label: step.title, value: <span className={styles.planDuration}>{fmt.hours(step.durationHours ?? 0)}</span> }))} />}
-          source={[t('Training_Catalogue.csv, C00012, C00010 and C00013'), t('Reference date {0}', reference)]}
+          how={how}
+          extra={<Lines items={ranked.map((step) => ({ label: step.title, value: <span className={styles.planDuration}>{fmt.hours(step.durationHours ?? 0)}</span> }))} />}
+          source={[t('Training_Catalogue.csv, {0}, {1} and {2}', ...ranked.map((step) => step.courseId)), t('Reference date {0}', reference)]}
         />
       )}
       {panel === 'obl' && <ObligationPanel record={record} id={pick} reference={reference} />}
     </Drawer>
   )
+}
+
+function Headline({ record, onOpenPlan }: { record: PersonDetailRecord; onOpenPlan: () => void }) {
+  const { t, fmt } = useI18n()
+  const { overdue, dueSoon, shortestThree, shortestThreeHours } = record.headline
+  if (shortestThree >= 3) {
+    const text =
+      dueSoon.count > 0
+        ? t('{0} trainings overdue and {1} due in {2} days. The three shortest take', overdue, dueSoon.count, dueSoon.inDays)
+        : t('{0} trainings overdue. The three shortest take', overdue)
+    return (
+      <>
+        {`${text} `}
+        <NumButton onClick={onOpenPlan}>{fmt.duration(shortestThreeHours)}</NumButton>
+        {'.'}
+      </>
+    )
+  }
+  const overdueText = overdue === 0 ? `${t('Nothing overdue')}.` : overdue === 1 ? t('1 training overdue.') : t('{0} trainings overdue.', overdue)
+  return dueSoon.count > 0 ? `${overdueText} ${t('{0} due in {1} days.', dueSoon.count, dueSoon.inDays)}` : overdueText
 }
 
 function Content({ view, record, actions }: { view: DirectReportDetail; record: PersonDetailRecord; actions: ManagerActions }) {
@@ -112,8 +142,17 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
   const [modal, setModal] = useState<ActionKind | null>(null)
   const [certificate, setCertificate] = useState<PersonCertification | null>(null)
   const [toast, setToast] = useState('')
+  const [tab, setTab] = useState<PersonTab>('mandatory')
   const { download, notice } = useDocumentDownload()
+  const evidence = useEvidenceDownload(download)
   const { headline } = record
+  const liveReminder = dataSource() === 'api'
+  const tabItems = [
+    { key: 'mandatory', label: t('Mandatory'), count: record.obligations.length },
+    { key: 'certifications', label: t('Certifications'), count: record.certifications.length },
+    { key: 'requests', label: t('Requests'), count: record.request ? 1 : 0 },
+    { key: 'recommendations', label: t('Recommendations'), count: record.recommendations.length },
+  ]
   const counts = (state: string) => record.obligations.filter((item) => item.state === state).length
   const first = record.recoveryPlan.filter((step) => step.rank !== null).map((step) => step.title)
   const message = t(
@@ -134,13 +173,7 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
       <PageHeader
         status={person.state}
         title={person.name}
-        subtitle={
-          <>
-            {`${t('{0} trainings overdue and {1} due in {2} days. The three shortest take', headline.overdue, headline.dueSoon.count, headline.dueSoon.inDays)} `}
-            <NumButton onClick={() => setPanel('plan')}>{fmt.duration(headline.shortestThreeHours)}</NumButton>
-            {'.'}
-          </>
-        }
+        subtitle={<Headline record={record} onOpenPlan={() => setPanel('plan')} />}
         actions={
           <>
             <Button kind="out" onClick={() => setModal('rec')}>{t('Recommend')}</Button>
@@ -151,40 +184,60 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
       />
       <TwoColumns
         main={
-          <>
-            <Section title={t('Fastest way back')} note={t('Shortest overdue trainings first')}>
-              <RecoveryPlan steps={record.recoveryPlan} hours={headline.shortestThreeHours} onOpenHours={() => setPanel('plan')} />
-            </Section>
-            <Section
-              title={t('Obligations')}
-              note={t('{0} obligations: {1} completed, {2} overdue, {3} At Risk, {4} Compliant', record.obligations.length, counts('Completed'), counts('Non-Compliant'), counts('At Risk'), counts('Compliant'))}
-            >
-              <ObligationsTable
-                rows={record.obligations}
-                name={person.name}
-                onOpen={(id) => {
-                  setPick(id)
-                  setPanel('obl')
-                }}
-              />
-            </Section>
-            <Section title={t('Certifications')}>
-              <Certifications record={record} onView={(index) => setCertificate(record.certifications[index] ?? null)} onDownload={download} />
-            </Section>
-            <Section title={t('Recommendations')}>
-              <Recommendations name={person.name} onRecommend={() => setModal('rec')} />
-            </Section>
-            <Section
-              title={t('Requests')}
-              actions={
-                <ButtonLink to={paths.manager.approvals} kind="out" size="sm">
-                  {t('Open approvals')}
-                </ButtonLink>
-              }
-            >
-              <RequestCard request={record.request} />
-            </Section>
-          </>
+          <div className={styles.tabbed}>
+            <Tabs items={tabItems} active={tab} onSelect={(key) => setTab(key as PersonTab)} />
+            <TabPanel>
+              {tab === 'mandatory' && (
+                <>
+                  {record.recoveryPlan.length > 0 && (
+                    <Section title={t('Overdue trainings, shortest first')}>
+                      <RecoveryPlan steps={record.recoveryPlan} hours={headline.shortestThreeHours} ranked={headline.shortestThree} onOpenHours={() => setPanel('plan')} />
+                    </Section>
+                  )}
+                  <Section
+                    title={t('Mandatory trainings')}
+                    note={t('{0} mandatory trainings: {1} completed, {2} overdue, {3} At Risk, {4} Compliant', record.obligations.length, counts('Completed'), counts('Non-Compliant'), counts('At Risk'), counts('Compliant'))}
+                  >
+                    {record.obligations.length === 0 ? (
+                      <EmptyState title={t('Mandatory trainings')} text={t('{0} has no mandatory trainings in the demo data.', person.name)} />
+                    ) : (
+                      <ObligationsTable
+                        rows={record.obligations}
+                        name={person.name}
+                        onOpen={(id) => {
+                          setPick(id)
+                          setPanel('obl')
+                        }}
+                      />
+                    )}
+                  </Section>
+                </>
+              )}
+              {tab === 'certifications' && (
+                <>
+                  <Certifications
+                    record={record}
+                    name={person.name}
+                    referenceDate={view.referenceDate}
+                    onView={(index) => setCertificate(record.certifications[index] ?? null)}
+                    onDownload={(item) => void evidence.download(item.id, item.document.fileName)}
+                  />
+                  {evidence.problem && <LearningProblemText problem={evidence.problem} subject="evidence" />}
+                </>
+              )}
+              {tab === 'requests' && (
+                <>
+                  {record.request ? <RequestCard request={record.request} /> : <EmptyState title={t('No requests yet')} text={t('{0} has not sent any training request.', person.name)} />}
+                  <div>
+                    <ButtonLink to={paths.manager.approvals} kind="out" size="sm">
+                      {t('Open approvals')}
+                    </ButtonLink>
+                  </div>
+                </>
+              )}
+              {tab === 'recommendations' && <Recommendations name={person.name} items={record.recommendations} onRecommend={() => setModal('rec')} />}
+            </TabPanel>
+          </div>
         }
         side={
           <>
@@ -192,26 +245,37 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
               <Facts
                 items={[
                   { label: t('Business unit'), value: person.businessUnit ?? t('missing') },
-                  { label: t('Team'), value: record.profile.team },
+                  { label: t('Team'), value: record.profile.team ?? t('missing') },
                   { label: t('Employee type'), value: t(person.employeeType) },
                   { label: t('Job title'), value: person.jobTitle },
-                  { label: t('Entry date'), value: fmt.date(record.profile.entryDate) },
+                  { label: t('Entry date'), value: record.profile.entryDate ? fmt.date(record.profile.entryDate) : t('missing') },
                   { label: t('Manager'), value: record.profile.manager },
                 ]}
               />
             </SideCard>
             <SideCard title={t('Platform access')}>
-              <PlatformAccessFacts access={record.platformAccess} name={person.name} />
+              <PlatformAccessFacts access={record.platformAccess} name={person.name} note={record.platformNote} />
             </SideCard>
           </>
         }
       />
       <Panels view={view} record={record} panel={panel} pick={pick} close={() => setPanel(null)} />
-      <ActionModals kind={modal} targets={[{ id: person.id, name: person.name, time: '' }]} showTargets={false} actions={actions} message={message} onClose={() => setModal(null)} onDone={done} />
+      <ActionModals kind={liveReminder && modal === 'remind' ? null : modal} targets={[{ id: person.id, name: person.name, time: '' }]} showTargets={false} actions={actions} message={message} onClose={() => setModal(null)} onDone={done} />
+      {liveReminder && (
+        <PersonReminderModal
+          open={modal === 'remind'}
+          person={{ personId: person.id, name: person.name }}
+          obligations={record.obligations}
+          referenceDate={view.referenceDate}
+          message={message}
+          onClose={() => setModal(null)}
+          onDone={done}
+        />
+      )}
       <EvidenceModal
         document={certificate?.document ?? null}
-        note={certificate ? t('Pending validation by Training. Evidence reference {0}.', certificate.document.evidenceRef) : undefined}
-        onDownload={download}
+        note={certificate ? (certificate.state === 'Pending' ? t('Pending validation by Training. Evidence reference {0}.', certificate.document.evidenceRef) : null) : undefined}
+        onDownload={(fileName) => (certificate ? void evidence.download(certificate.id, fileName) : download(fileName))}
         onClose={() => setCertificate(null)}
       />
       {notice}

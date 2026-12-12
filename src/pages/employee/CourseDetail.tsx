@@ -4,7 +4,7 @@ import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
-import { buttonClass } from '../../components/Button/Button'
+import { Button, buttonClass } from '../../components/Button/Button'
 import { Cover } from '../../components/Cover/Cover'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
@@ -17,9 +17,10 @@ import { Page } from '../../components/Page/Page'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
 import { useCourseDetail } from '../../hooks/useCourseDetail'
 import { useI18n } from '../../i18n/useI18n'
-import { PROVIDER_LABELS } from '../../services/types/employee-records'
+import { providerLabel } from '../../services/types/employee-records'
 import type { CourseDetail as CourseDetailData, CoursePersonalRecord, Evidence } from '../../services/types/employee-records'
 import { CourseEnrolModal } from './CourseEnrolModal'
+import { CourseRequestModal } from './CourseRequestModal'
 import { AboutSection, AccessCard, CourseMeta, FactsCard, ObligationSection, ProgressSection, SimilarCard } from './CourseDetailParts'
 import type { CoursePanel } from './CourseDetailParts'
 import { formatFactValue } from './formatFact'
@@ -31,17 +32,22 @@ function OpenButton({ detail }: { detail: CourseDetailData }) {
   if (!externalUrl) return null
   return (
     <a href={externalUrl} className={buttonClass({ kind: 'main' })} target="_blank" rel="noopener noreferrer">
-      {t('Open in {0}', PROVIDER_LABELS[provider])}
+      {t('Open in {0}', providerLabel(provider))}
       <Icon name="external" strokeWidth={1.6} />
       <VisuallyHidden>{` ${t('(opens in a new tab)')}`}</VisuallyHidden>
     </a>
   )
 }
 
-function Header({ detail }: { detail: CourseDetailData }) {
+function RequestButton({ onRequest }: { onRequest: () => void }) {
+  const { t } = useI18n()
+  return <Button onClick={onRequest}>{t('Request this course')}</Button>
+}
+
+function Header({ detail, onRequest }: { detail: CourseDetailData; onRequest: () => void }) {
   const { t } = useI18n()
   const { course, record } = detail
-  const provider = PROVIDER_LABELS[course.provider]
+  const provider = providerLabel(course.provider)
   const subtitle = record ? t('{0} · Mandatory, due in {1} days', provider, record.obligation.daysLeft) : provider
   return (
     <div className={styles.top}>
@@ -49,7 +55,17 @@ function Header({ detail }: { detail: CourseDetailData }) {
         <Cover provider={course.provider} radius={12} />
       </div>
       <div className={styles.headline}>
-        <PageHeader title={course.title} subtitle={subtitle} status={record?.obligation.status} actions={<OpenButton detail={detail} />} />
+        <PageHeader
+          title={course.title}
+          subtitle={subtitle}
+          status={record?.obligation.status}
+          actions={
+            <>
+              {detail.requestable && <RequestButton onRequest={onRequest} />}
+              <OpenButton detail={detail} />
+            </>
+          }
+        />
       </div>
     </div>
   )
@@ -95,7 +111,15 @@ function NoRecord() {
   return <EmptyState title={t('Nothing recorded for you')} text={t('Lighthouse has no assignment or progress for you on this course.')} />
 }
 
-function Content({ detail, open, enrolled, enrol }: { detail: CourseDetailData; open: (panel: CoursePanel) => void; enrolled: ReadonlySet<string>; enrol: (id: string) => void }) {
+interface ContentProps {
+  detail: CourseDetailData
+  open: (panel: CoursePanel) => void
+  enrolled: ReadonlySet<string>
+  enrol: (id: string) => void
+  onRequest: () => void
+}
+
+function Content({ detail, open, enrolled, enrol, onRequest }: ContentProps) {
   const { t } = useI18n()
   const { course, record, similar } = detail
   const side = (
@@ -107,7 +131,7 @@ function Content({ detail, open, enrolled, enrol }: { detail: CourseDetailData; 
   return (
     <>
       <BackLink to={paths.employee.catalogue}>{t('Catalogue')}</BackLink>
-      <Header detail={detail} />
+      <Header detail={detail} onRequest={onRequest} />
       <TwoColumns main={<Personal detail={detail} open={open} />} side={side} />
       {similar.length > 0 && (
         <Section title={t('Similar courses')} note={t('Voluntary and free. Enrolling needs no approval and does not change your obligations.')}>
@@ -136,6 +160,7 @@ export default function CourseDetail() {
   const [enrolOpen, setEnrolOpen] = useState(false)
   const [enrolled, setEnrolled] = useState<ReadonlySet<string>>(new Set())
   const [done, setDone] = useState(false)
+  const [requestOpen, setRequestOpen] = useState(false)
 
   const detail = resource.data
   const similar = detail?.similar ?? []
@@ -154,9 +179,10 @@ export default function CourseDetail() {
   return (
     <Page title={t('Lighthouse · {0}', detail?.course.title ?? courseId)} width="wide">
       <AsyncContent resource={resource} skeleton={<DetailPageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />} isEmpty={(data) => data === null} empty={<NotFound />}>
-        {(data) => data && <Content detail={data} open={setPanel} enrolled={enrolled} enrol={startEnrol} />}
+        {(data) => data && <Content detail={data} open={setPanel} enrolled={enrolled} enrol={startEnrol} onRequest={() => setRequestOpen(true)} />}
       </AsyncContent>
       <Panels record={detail?.record ?? null} panel={panel} close={() => setPanel(null)} />
+      {detail && <CourseRequestModal course={detail.course} open={requestOpen} onClose={() => setRequestOpen(false)} onConflict={resource.reload} />}
       <CourseEnrolModal course={picked} done={done} open={enrolOpen} onClose={() => setEnrolOpen(false)} onConfirm={confirm} />
     </Page>
   )

@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { LearningProblemText } from '../../../components/Async/LearningProblemText'
 import { Button } from '../../../components/Button/Button'
 import { Dropzone } from '../../../components/Files/Dropzone'
 import { FileRow } from '../../../components/Files/FileRow'
 import { SummaryLines } from '../../../components/Files/SummaryLines'
+import { DateField } from '../../../components/Form/DateField'
 import { Select } from '../../../components/Form/Select'
 import { TextField } from '../../../components/Form/TextField'
 import { Icon } from '../../../components/Icon/Icon'
@@ -11,8 +13,13 @@ import { Modal } from '../../../components/Modal/Modal'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import { Tag } from '../../../components/Tag/Tag'
 import { OkMessage } from '../../../components/Toast/OkMessage'
+import { useLearningAction } from '../../../hooks/useLearningAction'
 import { useI18n } from '../../../i18n/useI18n'
 import { NEW_CERTIFICATE, draftErrors, hasErrors } from '../../../lib/certificateDraft'
+import { toIsoDate } from '../../../lib/dayMonthYear'
+import { EVIDENCE_ACCEPT, evidenceFileProblem } from '../../../lib/evidenceFile'
+import type { EvidenceFileProblem } from '../../../lib/evidenceFile'
+import { registerCertification } from '../../../services/certifications'
 import type { CertificateDraft } from '../../../lib/certificateDraft'
 import type { Certificate, RenewalPreset } from '../../../services/types/employee-records'
 import styles from './AddCertificateModal.module.css'
@@ -39,15 +46,19 @@ function AiLabel({ children }: { children: string }) {
 interface ReviewProps {
   draft: CertificateDraft
   tried: boolean
+  suggested: boolean
+  roleRelevant: boolean
+  onRoleRelevant: (value: boolean) => void
   fileName: string
   certificates: readonly Certificate[]
   onChange: (change: Partial<CertificateDraft>) => void
   onRemove: () => void
 }
 
-function ReviewStep({ draft, tried, fileName, certificates, onChange, onRemove }: ReviewProps) {
+function ReviewStep({ draft, tried, suggested, roleRelevant, onRoleRelevant, fileName, certificates, onChange, onRemove }: ReviewProps) {
   const { t, fmt } = useI18n()
   const errors = draftErrors(draft)
+  const label = (text: string) => (suggested ? <AiLabel>{text}</AiLabel> : text)
   const shown = (field: keyof typeof errors, message: string) => (tried && errors[field] ? t(message) : undefined)
   const options = [
     ...certificates.map((certificate) => ({ value: certificate.id, label: t('{0} · {1} · expired {2}', certificate.id, certificate.name, fmt.date(certificate.expiresOn)) })),
@@ -55,34 +66,41 @@ function ReviewStep({ draft, tried, fileName, certificates, onChange, onRemove }
   ]
   return (
     <div className={styles.stack}>
-      <div className={styles.hint}>
-        <Icon name="spark" size={16} strokeWidth={1.5} />
-        <span>{t('Suggested by AI from the file. Please confirm each field.')}</span>
-      </div>
+      {suggested && (
+        <div className={styles.hint}>
+          <Icon name="spark" size={16} strokeWidth={1.5} />
+          <span>{t('Suggested by AI from the file. Please confirm each field.')}</span>
+        </div>
+      )}
       <FileRow name={fileName} onRemove={onRemove} />
-      <TextField label={<AiLabel>{t('Name')}</AiLabel>} value={draft.name} onChange={(event) => onChange({ name: event.target.value })} error={shown('name', 'Enter the certificate name.')} />
-      <TextField label={<AiLabel>{t('Issuer')}</AiLabel>} value={draft.issuer} onChange={(event) => onChange({ issuer: event.target.value })} error={shown('issuer', 'Enter the issuer.')} />
+      <TextField label={label(t('Name'))} value={draft.name} onChange={(event) => onChange({ name: event.target.value })} error={shown('name', 'Enter the certificate name.')} />
+      <TextField label={label(t('Issuer'))} value={draft.issuer} onChange={(event) => onChange({ issuer: event.target.value })} error={shown('issuer', 'Enter the issuer.')} />
       <div className={styles.dates}>
         <div className={styles.date}>
-          <TextField
-            label={<AiLabel>{t('Obtained')}</AiLabel>}
+          <DateField
+            label={label(t('Obtained'))}
             value={draft.obtained}
-            placeholder="dd/mm/yyyy"
-            onChange={(event) => onChange({ obtained: event.target.value })}
-            error={shown('obtained', 'Use a valid date as dd/mm/yyyy.')}
+            onChange={(obtained) => onChange({ obtained })}
+            error={shown('obtained', 'Choose the date you obtained it.')}
           />
         </div>
         <div className={styles.date}>
-          <TextField
-            label={<AiLabel>{t('Expires')}</AiLabel>}
+          <DateField
+            label={label(t('Expires'))}
             value={draft.expires}
-            placeholder="dd/mm/yyyy"
-            onChange={(event) => onChange({ expires: event.target.value })}
-            error={shown('expires', 'Use a date after the obtained date, as dd/mm/yyyy.')}
+            min={toIsoDate(draft.obtained) || undefined}
+            onChange={(expires) => onChange({ expires })}
+            error={shown('expires', 'Choose an expiry date after the obtained date.')}
           />
         </div>
       </div>
       <Select label={t('Renews which certificate')} hideLabel={false} full options={options} value={draft.renews} onChange={(renews) => onChange({ renews })} />
+      {!suggested && (
+        <label className={styles.check}>
+          <input type="checkbox" checked={roleRelevant} onChange={(event) => onRoleRelevant(event.target.checked)} />
+          {t('Role relevant')}
+        </label>
+      )}
       {draft.renews !== NEW_CERTIFICATE && <div className={styles.note}>{t('{0} keeps counting until Training validates this renewal.', draft.renews)}</div>}
     </div>
   )
@@ -109,31 +127,107 @@ function DoneStep({ draft }: { draft: CertificateDraft }) {
   )
 }
 
+const FILE_PROBLEM_TEXTS: Record<EvidenceFileProblem, string> = {
+  tooLarge: 'The file is larger than 10 MB. Choose a smaller file.',
+  wrongType: 'Choose a PDF, PNG or JPEG file.',
+  empty: 'The file is empty. Choose another file.',
+}
+
+function UploadStep({ onFile, fileProblem }: { onFile: (file: File) => void; fileProblem: EvidenceFileProblem | null }) {
+  const { t } = useI18n()
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <Dropzone text={t('Drop the certificate here')} onDropFile={onFile}>
+        <input
+          ref={input}
+          hidden
+          type="file"
+          accept={EVIDENCE_ACCEPT}
+          aria-label={t('Certificate file')}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) onFile(file)
+            event.target.value = ''
+          }}
+        />
+        <Button kind="out" onClick={() => input.current?.click()}>
+          {t('Choose a file')}
+        </Button>
+      </Dropzone>
+      {fileProblem && (
+        <p role="alert" className={styles.failure}>
+          {t(FILE_PROBLEM_TEXTS[fileProblem])}
+        </p>
+      )}
+    </>
+  )
+}
+
 export function AddCertificateModal({ open, onClose, preset, certificates }: AddCertificateModalProps) {
   const { t, fmt } = useI18n()
+  const demo = preset.fileName !== ''
   const empty: CertificateDraft = { name: '', issuer: '', obtained: '', expires: '', renews: preset.renews }
   const [step, setStep] = useState<Step>('upload')
   const [tried, setTried] = useState(false)
   const [draft, setDraft] = useState(empty)
+  const [file, setFile] = useState<File | null>(null)
+  const [fileProblem, setFileProblem] = useState<EvidenceFileProblem | null>(null)
+  const [roleRelevant, setRoleRelevant] = useState(false)
+  const attempt = useRef(crypto.randomUUID())
+  const sending = useLearningAction((evidence: File) =>
+    registerCertification(
+      {
+        name: draft.name.trim(),
+        issuer: draft.issuer.trim(),
+        obtainedDate: toIsoDate(draft.obtained),
+        expirationDate: toIsoDate(draft.expires),
+        roleRelevant,
+        renewsCertificationId: draft.renews === NEW_CERTIFICATE ? null : draft.renews,
+      },
+      evidence,
+      attempt.current,
+    ),
+  )
 
-  const choose = () => {
+  const choose = (chosen: File) => {
+    const problem = evidenceFileProblem(chosen)
+    setFileProblem(problem)
+    if (problem) return
+    setFile(chosen)
+    setStep('review')
+    setTried(false)
+    sending.reset()
+  }
+  const chooseDemo = () => {
+    setFile(new File([], preset.fileName))
     setStep('review')
     setTried(false)
     setDraft({ name: preset.name, issuer: preset.issuer, obtained: fmt.date(preset.obtainedOn), expires: fmt.date(preset.expiresOn), renews: preset.renews })
   }
   const remove = () => {
     setStep('upload')
+    setFile(null)
     setDraft(empty)
+    sending.reset()
   }
-  const submit = () => {
+  const submit = async () => {
     setTried(true)
-    if (!hasErrors(draftErrors(draft))) setStep('done')
+    if (!file || hasErrors(draftErrors(draft))) return
+    if (await sending.submit(file)) {
+      attempt.current = crypto.randomUUID()
+      setStep('done')
+    }
   }
   const finish = () => {
     onClose()
     setStep('upload')
     setTried(false)
     setDraft(empty)
+    setFile(null)
+    setFileProblem(null)
+    setRoleRelevant(false)
+    sending.reset()
   }
 
   const cancel = (
@@ -146,7 +240,9 @@ export function AddCertificateModal({ open, onClose, preset, certificates }: Add
     review: (
       <>
         {cancel}
-        <Button onClick={submit}>{t('Submit for validation')}</Button>
+        <Button busy={sending.busy} onClick={submit}>
+          {t('Submit for validation')}
+        </Button>
       </>
     ),
     done: <Button onClick={finish}>{t('Close')}</Button>,
@@ -154,15 +250,31 @@ export function AddCertificateModal({ open, onClose, preset, certificates }: Add
 
   return (
     <Modal open={open} onClose={step === 'done' ? finish : onClose} title={t('Add a certificate')} width={620} footer={footers[step]}>
-      {step === 'upload' && (
-        <Dropzone text={t('Drop the certificate here')}>
-          <Button kind="out" onClick={choose}>
-            {t('Choose a file')}
-          </Button>
-        </Dropzone>
-      )}
+      {step === 'upload' &&
+        (demo ? (
+          <Dropzone text={t('Drop the certificate here')}>
+            <Button kind="out" onClick={chooseDemo}>
+              {t('Choose a file')}
+            </Button>
+          </Dropzone>
+        ) : (
+          <UploadStep onFile={choose} fileProblem={fileProblem} />
+        ))}
       {step === 'review' && (
-        <ReviewStep draft={draft} tried={tried} fileName={preset.fileName} certificates={certificates} onChange={(change) => setDraft({ ...draft, ...change })} onRemove={remove} />
+        <>
+          <ReviewStep
+            draft={draft}
+            tried={tried}
+            suggested={demo}
+            roleRelevant={roleRelevant}
+            onRoleRelevant={setRoleRelevant}
+            fileName={file?.name ?? ''}
+            certificates={certificates}
+            onChange={(change) => setDraft({ ...draft, ...change })}
+            onRemove={remove}
+          />
+          {sending.problem && <LearningProblemText problem={sending.problem} subject="certificate" />}
+        </>
       )}
       {step === 'done' && <DoneStep draft={draft} />}
     </Modal>

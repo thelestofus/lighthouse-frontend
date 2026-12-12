@@ -4,6 +4,7 @@ import { ErrorState } from '../../components/Async/ErrorState'
 import { Button } from '../../components/Button/Button'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
+import { Icon } from '../../components/Icon/Icon'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
 import { PageHeaderSkeleton } from '../../components/Skeleton/Composed'
@@ -11,13 +12,14 @@ import { Skeleton, SkeletonBox } from '../../components/Skeleton/Skeleton'
 import { Stack } from '../../components/Layout/Blocks'
 import { OkMessage } from '../../components/Toast/OkMessage'
 import { useRules } from '../../hooks/useRules'
+import { useRulesActions } from '../../hooks/useRulesActions'
 import { useI18n } from '../../i18n/useI18n'
 import type { RulesData } from '../../services/types/training-ops'
 import { ChangePreview } from './rules/ChangePreview'
 import { RestoreDialog, SaveDialog } from './rules/Dialogs'
 import { Parameters } from './rules/Parameters'
 import { ReferenceDate } from './rules/ReferenceDate'
-import { defaultDraft, describeChanges, describeImpact, hasInvalidParam, initialDraft, savedDraft } from './rules/rulesForm'
+import { defaultDraft, describeChanges, describeImpact, hasInvalidParam, initialDraft, parameterValues, savedDraft } from './rules/rulesForm'
 import type { Draft } from './rules/rulesForm'
 import styles from './rules/Rules.module.css'
 
@@ -45,7 +47,7 @@ function ReferencePreview({ data, dateIndex, onOpenEvidence }: { data: RulesData
   return <ChangePreview preview={preview} comparedOn={preview.comparedWith} onOpenEvidence={onOpenEvidence} />
 }
 
-function RulesContent({ data }: { data: RulesData }) {
+function RulesContent({ data, onChanged }: { data: RulesData; onChanged: () => void }) {
   const i18n = useI18n()
   const { t, fmt } = i18n
   const [draft, setDraft] = useState<Draft>(() => initialDraft(data))
@@ -54,6 +56,7 @@ function RulesContent({ data }: { data: RulesData }) {
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [flash, setFlash] = useState<Flash | null>(null)
   const [evidenceOpen, setEvidenceOpen] = useState(false)
+  const actions = useRulesActions(onChanged)
   const defaults = defaultDraft(data)
   const preview = data.previews[draft.dateIndex]
   const lastIndex = data.referenceDates.length - 1
@@ -64,12 +67,14 @@ function RulesContent({ data }: { data: RulesData }) {
     setTried(false)
   }
   const requestSave = () => (hasInvalidParam(draft) ? setTried(true) : setDialog('save'))
-  const confirmSave = () => {
+  const confirmSave = async () => {
+    if (!(await actions.save(parameterValues(data, draft)))) return
     setSaved(draft)
     setDialog(null)
     setFlash('saved')
   }
-  const confirmRestore = () => {
+  const confirmRestore = async () => {
+    if (!(await actions.restore())) return
     setDraft(defaults)
     setSaved(defaults)
     setDialog(null)
@@ -91,6 +96,12 @@ function RulesContent({ data }: { data: RulesData }) {
           </>
         }
       />
+      {actions.failed && (
+        <div role="alert" className={styles.alert}>
+          <Icon name="bang" />
+          {t('Nothing was changed. Try again in a moment.')}
+        </div>
+      )}
       {flash === 'restored' && <OkMessage>{t('Defaults restored. The numbers match the baseline again.')}</OkMessage>}
       {flash === 'saved' && <OkMessage>{t('Saved. The new values apply to the next calculation.')}</OkMessage>}
       <section className={styles.dateSection}>
@@ -113,11 +124,12 @@ function RulesContent({ data }: { data: RulesData }) {
       <SaveDialog
         open={dialog === 'save'}
         lines={describeChanges(data, saved, draft, i18n)}
+        busy={actions.busy}
         impact={draft.dateIndex === saved.dateIndex ? null : describeImpact(preview, i18n)}
         onClose={() => setDialog(null)}
         onConfirm={confirmSave}
       />
-      <RestoreDialog open={dialog === 'restore'} lines={describeChanges(data, draft, defaults, i18n)} onClose={() => setDialog(null)} onConfirm={confirmRestore} />
+      <RestoreDialog busy={actions.busy} open={dialog === 'restore'} lines={describeChanges(data, draft, defaults, i18n)} onClose={() => setDialog(null)} onConfirm={confirmRestore} />
       <Drawer open={evidenceOpen} onClose={() => setEvidenceOpen(false)} title={t('Where this comes from')}>
         {preview.evidence && <EvidencePanel big={fmt.integer(preview.evidence.value)} how={t(preview.evidence.how)} source={preview.evidence.sources.map((source) => t(source))} />}
       </Drawer>
@@ -131,7 +143,7 @@ export default function Rules() {
   return (
     <Page title={t('Lighthouse · Rules')}>
       <AsyncContent resource={rules} skeleton={<RulesSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-        {(data) => <RulesContent data={data} />}
+        {(data) => <RulesContent data={data} onChanged={rules.reload} />}
       </AsyncContent>
     </Page>
   )

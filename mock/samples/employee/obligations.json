@@ -1,0 +1,384 @@
+{
+  "context": {
+    "role": "Employee",
+    "person": "Adriana Esteves",
+    "manager": "Adriana Ramos",
+    "referenceDate": "2026-12-10"
+  },
+  "summary": {
+    "completed": 7,
+    "total": 13,
+    "overdue": 4,
+    "dueSoon": 1,
+    "dueSoonDays": 5
+  },
+  "todo": [
+    {
+      "id": "C00010",
+      "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+      "provider": "IFCAM",
+      "trainingStatus": "Not Completed",
+      "due": "2024-10-31",
+      "origin": "ENTRY_PLUS_DAYS",
+      "windowDays": 15,
+      "durationHours": 0.666667,
+      "state": "Non-Compliant",
+      "evidenceId": "25954d2e-52b0-46e8-8eef-4ea991306f96"
+    },
+    {
+      "id": "C00012",
+      "title": "L'Ethique & Vous – Ethics & You",
+      "provider": "IFCAM",
+      "trainingStatus": "Not Completed",
+      "due": "2024-10-31",
+      "origin": "ENTRY_PLUS_DAYS",
+      "windowDays": 15,
+      "durationHours": 0.25,
+      "state": "Non-Compliant",
+      "evidenceId": "8fdaf5a1-dcc8-4d28-a3d4-2f2d653a6eb1"
+    },
+    {
+      "id": "C00013",
+      "title": "At the heart of the Societal Project",
+      "provider": "IFCAM",
+      "trainingStatus": "Not Completed",
+      "due": "2024-10-31",
+      "origin": "ENTRY_PLUS_DAYS",
+      "windowDays": 15,
+      "durationHours": 0.75,
+      "state": "Non-Compliant",
+      "evidenceId": "d8658b58-9e4d-462b-b77c-566fc97eb5a2"
+    },
+    {
+      "id": "C00055",
+      "title": "Media update: From text-to-image to 3D and beyond",
+      "provider": "LinkedIn",
+      "trainingStatus": "Not Completed",
+      "due": "2026-12-01",
+      "origin": "ASSIGNMENT_TARGET_DATE",
+      "windowDays": 15,
+      "durationHours": null,
+      "state": "Non-Compliant",
+      "evidenceId": "d5e0c6b0-d612-43f1-ad6a-d8adef953ced"
+    },
+    {
+      "id": "C00175",
+      "title": "Project Management Foundations: Budgets",
+      "provider": "LinkedIn",
+      "trainingStatus": "Not Started",
+      "due": "2026-12-15",
+      "origin": "ASSIGNMENT_TARGET_DATE",
+      "windowDays": 15,
+      "durationHours": null,
+      "state": "At Risk",
+      "evidenceId": "0813aa8c-deb9-4689-99ff-ecc423a7e42e"
+    },
+    {
+      "id": "C00295",
+      "title": "SQL Essential Training",
+      "provider": "LinkedIn",
+      "trainingStatus": "Not Started",
+      "due": "2027-02-01",
+      "origin": "ASSIGNMENT_TARGET_DATE",
+      "windowDays": 15,
+      "durationHours": null,
+      "state": "Compliant",
+      "evidenceId": "e666a523-4c1c-4fc1-a283-f25b16cbbf0f"
+    }
+  ],
+  "completed": [
+    {
+      "id": "C00006",
+      "title": "SI MOOC SECURITY - PASS",
+      "provider": "IFCAM",
+      "completedOn": "2024-12-30",
+      "due": "2024-12-31",
+      "durationHours": 1.133333,
+      "state": "Completed",
+      "evidenceId": "c52b0efd-6a17-4eb1-b54c-812ac16d4669"
+    },
+    {
+      "id": "C00005",
+      "title": "Sanctions internationales : formation générale",
+      "provider": "IFCAM",
+      "completedOn": "2024-11-06",
+      "due": "2024-11-07",
+      "durationHours": 0.75,
+      "state": "Completed",
+      "evidenceId": "86d2be7c-6442-4c79-81c5-0a1396386b1c"
+    },
+    {
+      "id": "C00004",
+      "title": "Lutte contre la fraude / Fight against fraud",
+      "provider": "IFCAM",
+      "completedOn": "2024-10-10",
+      "due": "2024-12-31",
+      "durationHours": 0.5,
+      "state": "Completed",
+      "evidenceId": "821edafb-f2b2-4b61-8022-cad182d7d28d"
+    },
+    {
+      "id": "CRT-EW3YWBP6",
+      "title": null,
+      "provider": null,
+      "completedOn": null,
+      "due": "2027-12-12",
+      "durationHours": null,
+      "state": "Completed",
+      "evidenceId": "1f943897-f251-4089-a6d1-0630717fa667"
+    },
+    {
+      "id": "CRT-G7UQXWTE",
+      "title": null,
+      "provider": null,
+      "completedOn": null,
+      "due": "2027-12-12",
+      "durationHours": null,
+      "state": "Completed",
+      "evidenceId": "dd82319d-1fac-4542-b39b-00aca1081c92"
+    },
+    {
+      "id": "CRT-QEFKFOH7",
+      "title": null,
+      "provider": null,
+      "completedOn": null,
+      "due": "2027-12-12",
+      "durationHours": null,
+      "state": "Completed",
+      "evidenceId": "23663542-3ca4-4225-920d-1da2656062fb"
+    },
+    {
+      "id": "CRT-Z3G6KESV",
+      "title": null,
+      "provider": null,
+      "completedOn": null,
+      "due": "2027-12-12",
+      "durationHours": null,
+      "state": "Completed",
+      "evidenceId": "cf07c4a6-2fa3-4ffb-875e-f428486bcb27"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "25954d2e-52b0-46e8-8eef-4ea991306f96",
+      "courseId": "C00010",
+      "referenceDate": "2026-12-10",
+      "due": "2024-10-31",
+      "origin": "ENTRY_PLUS_DAYS",
+      "windowDays": 15,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 11,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "8fdaf5a1-dcc8-4d28-a3d4-2f2d653a6eb1",
+      "courseId": "C00012",
+      "referenceDate": "2026-12-10",
+      "due": "2024-10-31",
+      "origin": "ENTRY_PLUS_DAYS",
+      "windowDays": 15,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 13,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "d8658b58-9e4d-462b-b77c-566fc97eb5a2",
+      "courseId": "C00013",
+      "referenceDate": "2026-12-10",
+      "due": "2024-10-31",
+      "origin": "ENTRY_PLUS_DAYS",
+      "windowDays": 15,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 14,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "86d2be7c-6442-4c79-81c5-0a1396386b1c",
+      "courseId": "C00005",
+      "referenceDate": "2026-12-10",
+      "due": "2024-11-07",
+      "origin": "IFCAM_END_OF_REGISTRATION",
+      "windowDays": 15,
+      "completedOn": "2024-11-06",
+      "activity": [
+        {
+          "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
+          "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+          "fileName": "20261118_Extract_IFCAM - Copia.csv",
+          "rowNumber": 3330,
+          "outcome": "CREATED"
+        }
+      ],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 6,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "821edafb-f2b2-4b61-8022-cad182d7d28d",
+      "courseId": "C00004",
+      "referenceDate": "2026-12-10",
+      "due": "2024-12-31",
+      "origin": "IFCAM_END_OF_REGISTRATION",
+      "windowDays": 15,
+      "completedOn": "2024-10-10",
+      "activity": [
+        {
+          "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
+          "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+          "fileName": "20261118_Extract_IFCAM - Copia.csv",
+          "rowNumber": 3329,
+          "outcome": "CREATED"
+        }
+      ],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 5,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "c52b0efd-6a17-4eb1-b54c-812ac16d4669",
+      "courseId": "C00006",
+      "referenceDate": "2026-12-10",
+      "due": "2024-12-31",
+      "origin": "IFCAM_END_OF_REGISTRATION",
+      "windowDays": 15,
+      "completedOn": "2024-12-30",
+      "activity": [
+        {
+          "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
+          "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+          "fileName": "20261118_Extract_IFCAM - Copia.csv",
+          "rowNumber": 3328,
+          "outcome": "CREATED"
+        }
+      ],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 7,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "d5e0c6b0-d612-43f1-ad6a-d8adef953ced",
+      "courseId": "C00055",
+      "referenceDate": "2026-12-10",
+      "due": "2026-12-01",
+      "origin": "ASSIGNMENT_TARGET_DATE",
+      "windowDays": 15,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 56,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "0813aa8c-deb9-4689-99ff-ecc423a7e42e",
+      "courseId": "C00175",
+      "referenceDate": "2026-12-10",
+      "due": "2026-12-15",
+      "origin": "ASSIGNMENT_TARGET_DATE",
+      "windowDays": 15,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 176,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "e666a523-4c1c-4fc1-a283-f25b16cbbf0f",
+      "courseId": "C00295",
+      "referenceDate": "2026-12-10",
+      "due": "2027-02-01",
+      "origin": "ASSIGNMENT_TARGET_DATE",
+      "windowDays": 15,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": {
+        "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+        "fileId": "37b2b612-8571-4640-9b33-461a96f4bb92",
+        "fileName": "Training_Catalogue.csv",
+        "rowNumber": 296,
+        "outcome": "UNCHANGED"
+      }
+    },
+    {
+      "id": "1f943897-f251-4089-a6d1-0630717fa667",
+      "courseId": "CRT-EW3YWBP6",
+      "referenceDate": "2026-12-10",
+      "due": "2027-12-12",
+      "origin": "CERTIFICATION_EXPIRY",
+      "windowDays": 60,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": null
+    },
+    {
+      "id": "dd82319d-1fac-4542-b39b-00aca1081c92",
+      "courseId": "CRT-G7UQXWTE",
+      "referenceDate": "2026-12-10",
+      "due": "2027-12-12",
+      "origin": "CERTIFICATION_EXPIRY",
+      "windowDays": 60,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": null
+    },
+    {
+      "id": "23663542-3ca4-4225-920d-1da2656062fb",
+      "courseId": "CRT-QEFKFOH7",
+      "referenceDate": "2026-12-10",
+      "due": "2027-12-12",
+      "origin": "CERTIFICATION_EXPIRY",
+      "windowDays": 60,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": null
+    },
+    {
+      "id": "cf07c4a6-2fa3-4ffb-875e-f428486bcb27",
+      "courseId": "CRT-Z3G6KESV",
+      "referenceDate": "2026-12-10",
+      "due": "2027-12-12",
+      "origin": "CERTIFICATION_EXPIRY",
+      "windowDays": 60,
+      "completedOn": null,
+      "activity": [],
+      "catalogue": null
+    }
+  ]
+}

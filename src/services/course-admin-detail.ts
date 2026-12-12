@@ -1,5 +1,7 @@
+import { todayIso } from './api-pages'
 import { getCatalogueAdminData } from './catalogue-admin'
-import { fromFixture } from './client'
+import { fetchCourse, mapCourseRecord } from './catalogue-api'
+import { dataSource, loadData } from './client'
 import type {
   CatalogueAdminCourse,
   CourseAdminDetail,
@@ -14,7 +16,7 @@ import type {
 const SHORT_COURSE_MAX_HOURS = 20
 
 function getDetailData(): Promise<CourseAdminDetailData> {
-  return fromFixture<CourseAdminDetailData>(() => import('./fixtures/training/course-admin-detail.json') as Promise<{ default: CourseAdminDetailData }>)
+  return loadData<CourseAdminDetailData>('training/course-admin-detail')
 }
 
 export function warningWindowOf(durationHours: number | null): WarningWindow {
@@ -37,7 +39,27 @@ function historyOf(course: CatalogueAdminCourse, extras: CourseAdminExtras | und
   ]
 }
 
+async function getCourseAdminDetailFromApi(courseId: string): Promise<CourseAdminDetail | null> {
+  const found = await fetchCourse(courseId)
+  if (!found) return null
+  const course = { ...mapCourseRecord(found), line: null }
+  return {
+    referenceDate: todayIso(),
+    reviewer: '',
+    course,
+    url: found.url,
+    warningWindow: warningWindowOf(course.durationHours),
+    description: null,
+    obligations: null,
+    usage: null,
+    activity: null,
+    history: [],
+    version: found.version,
+  }
+}
+
 export async function getCourseAdminDetail(courseId: string): Promise<CourseAdminDetail | null> {
+  if (dataSource() === 'api') return getCourseAdminDetailFromApi(courseId)
   const [catalogue, detail] = await Promise.all([getCatalogueAdminData(), getDetailData()])
   const index = catalogue.courses.findIndex((item) => item.id === courseId)
   const record = catalogue.courses[index]
@@ -55,5 +77,6 @@ export async function getCourseAdminDetail(courseId: string): Promise<CourseAdmi
     usage: extras?.usage ?? null,
     activity: extras?.activity ?? null,
     history: historyOf(course, extras),
+    version: null,
   }
 }

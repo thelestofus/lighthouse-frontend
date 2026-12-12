@@ -1,14 +1,15 @@
 import { paths } from '../../../app/paths'
-import { ButtonLink } from '../../../components/Button/Button'
 import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../../components/DataTable'
-import type { Column } from '../../../components/DataTable'
+import type { Column, FilterControl } from '../../../components/DataTable'
 import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import { useI18n } from '../../../i18n/useI18n'
+import { distinctValues, toOptions } from '../../../lib/options'
 import { textSortValue } from '../../../lib/sort'
 import type { TableSort, TodoTraining } from '../../../services/types/employee-learning'
 
 const SEVERITY: Record<string, number> = { 'Non-Compliant': 1, 'At Risk': 2, Compliant: 3 }
+const SEARCH_KEYS = ['title', 'provider'] as const
 
 export interface TodoPanelProps {
   rows: readonly TodoTraining[]
@@ -23,7 +24,7 @@ export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps
     {
       id: 'title',
       label: t('Training'),
-      width: 38,
+      width: 44,
       render: (row) => (
         <>
           <CellLink to={paths.employee.course(row.id)}>{row.title}</CellLink>
@@ -48,19 +49,33 @@ export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps
       sortValue: (row) => row.durationHours,
     },
     { id: 'state', label: t('State'), width: 15, render: (row) => <StateBadge state={row.state} />, sortValue: (row) => SEVERITY[row.state] ?? null },
-    {
-      id: 'actions',
-      label: '',
-      width: 6,
-      align: 'right',
-      sortable: false,
-      render: (row) => (
-        <ButtonLink to={paths.employee.course(row.id)} kind="out" size="sm" ariaLabel={t('Open {0}', row.title)}>
-          {t('Open')}
-        </ButtonLink>
-      ),
-    },
   ]
-  const table = useTableState(rows, { columns, sortKey: sort.column, direction: sort.direction, pageSize })
-  return <DataTable table={table} columns={columns} caption={t('Mandatory trainings to do')} hidePager />
+  const filters: FilterControl[] = [
+    { id: 'state', label: t('State'), allLabel: t('All states'), options: toOptions(distinctValues(rows, (row) => row.state).sort((a, b) => (SEVERITY[a] ?? 9) - (SEVERITY[b] ?? 9)), t), minWidth: 170 },
+    { id: 'provider', label: t('Provider'), allLabel: t('All providers'), options: toOptions(distinctValues(rows, (row) => row.provider)), minWidth: 180 },
+    { id: 'origin', label: t('Deadline from'), allLabel: t('All deadline sources'), options: toOptions(distinctValues(rows, (row) => row.origin), t), minWidth: 210 },
+  ]
+  const table = useTableState(rows, {
+    columns,
+    searchKeys: SEARCH_KEYS,
+    filters: [
+      { id: 'state', value: (row) => row.state },
+      { id: 'provider', value: (row) => row.provider },
+      { id: 'origin', value: (row) => row.origin },
+    ],
+    sortKey: sort.column,
+    direction: sort.direction,
+    pageSize,
+  })
+  return (
+    <DataTable
+      table={table}
+      columns={columns}
+      caption={t('Mandatory trainings to do')}
+      searchPlaceholder={t('Search trainings')}
+      filters={filters}
+      rowTarget={(row) => ({ href: paths.employee.course(row.id) })}
+      hidePager
+    />
+  )
 }

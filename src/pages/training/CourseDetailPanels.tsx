@@ -24,7 +24,7 @@ function DurationPanel({ detail }: { detail: CourseAdminDetail }) {
         fmt.duration(hours),
         detail.warningWindow.days,
       )}
-      source={[t('Training_Catalogue.csv, row {0}, column DurationHours', detail.course.line)]}
+      source={detail.course.line === null ? [] : [t('Training_Catalogue.csv, row {0}, column DurationHours', detail.course.line)]}
     />
   )
 }

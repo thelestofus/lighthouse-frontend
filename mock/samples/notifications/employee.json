@@ -1,0 +1,164 @@
+{
+    "items": [
+        {
+            "id": "3261265f-df32-488d-9e14-6e712a3276b1",
+            "type": "REMINDER",
+            "params": {
+                "courseIds": "C00010,C00012,C00013,C00055,C00175",
+                "dueBy": "2026-12-18",
+                "message": "Hello, this is a reminder that you have training courses due by 2026-12-18. Please complete them before the deadline.",
+                "reminderId": "b62c3520-7bc7-403e-8ea4-166b4738e62f"
+            },
+            "sourceEventId": "b62c3520-7bc7-403e-8ea4-166b4738e62f",
+            "createdAt": "2026-12-12T00:14:48.480871Z",
+            "readAt": null
+        },
+        {
+            "id": "f0c1ff48-854e-42f3-922e-b353e34e1822",
+            "type": "CERTIFICATION_VALIDATED",
+            "params": {
+                "certificationId": "CRT-G7UQXWTE",
+                "state": "VALIDATED"
+            },
+            "sourceEventId": "45cc3a8b-c1b4-4233-a266-a96fa012cc52",
+            "createdAt": "2026-12-12T00:14:41.641171Z",
+            "readAt": null
+        },
+        {
+            "id": "dee7b19f-16ca-4f94-ad68-2c622dd3dad7",
+            "type": "REQUEST_APPROVED",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-AWVW7CXE",
+                "state": "APPROVED"
+            },
+            "sourceEventId": "091a5b10-b0e8-4ab3-9445-7e643e9e7f0b",
+            "createdAt": "2026-12-12T00:14:41.576837Z",
+            "readAt": null
+        },
+        {
+            "id": "24663c36-e26e-469b-a80e-a1688503c60b",
+            "type": "REMINDER",
+            "params": {
+                "courseIds": "C00013,C00010,C00012,C00055,C00175",
+                "dueBy": "2026-12-18",
+                "message": "Hello, this is a reminder that you have training courses due by 2026-12-18. Please complete them before the deadline.",
+                "reminderId": "3af9308e-8bff-40df-a4e6-66dd66fed3b0"
+            },
+            "sourceEventId": "3af9308e-8bff-40df-a4e6-66dd66fed3b0",
+            "createdAt": "2026-12-12T00:14:06.206013Z",
+            "readAt": null
+        },
+        {
+            "id": "796f69b4-74b2-4351-8b75-d3db27d5f147",
+            "type": "CERTIFICATION_VALIDATED",
+            "params": {
+                "certificationId": "CRT-QEFKFOH7",
+                "state": "VALIDATED"
+            },
+            "sourceEventId": "1dd893a2-8631-403d-8f78-5dd2458249bb",
+            "createdAt": "2026-12-12T00:13:59.403063Z",
+            "readAt": null
+        },
+        {
+            "id": "9727633c-0643-4ea7-9682-9a313d222e51",
+            "type": "REQUEST_APPROVED",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-QLQKAKZK",
+                "state": "APPROVED"
+            },
+            "sourceEventId": "e6e877e5-a2cb-4c9f-84ca-721eafc6f914",
+            "createdAt": "2026-12-12T00:13:59.349475Z",
+            "readAt": null
+        },
+        {
+            "id": "adbc2c33-c337-40b1-adec-b24c0f9bf37e",
+            "type": "REMINDER",
+            "params": {
+                "courseIds": "C00010,C00012,C00013,C00055,C00175",
+                "dueBy": "2026-12-18",
+                "message": "Hello, this is a reminder that you have training courses due by 2026-12-18. Please complete them before the deadline.",
+                "reminderId": "9c1db1a5-e44c-4468-8306-5a521e21c0c8"
+            },
+            "sourceEventId": "9c1db1a5-e44c-4468-8306-5a521e21c0c8",
+            "createdAt": "2026-12-12T00:13:40.404627Z",
+            "readAt": null
+        },
+        {
+            "id": "0bb77949-e508-473c-9b93-3ee1ccc377fa",
+            "type": "CERTIFICATION_VALIDATED",
+            "params": {
+                "certificationId": "CRT-EW3YWBP6",
+                "state": "VALIDATED"
+            },
+            "sourceEventId": "9ac9ddcd-9fb9-4e2e-8ebd-69d5dedbf546",
+            "createdAt": "2026-12-12T00:13:31.860522Z",
+            "readAt": null
+        },
+        {
+            "id": "2d731ac4-63ff-4506-aa18-31e5a2a139d2",
+            "type": "REMINDER",
+            "params": {
+                "courseIds": "C00013,C00010,C00012,C00055,C00175",
+                "dueBy": "2026-12-18",
+                "message": "Hello, this is a reminder that you have training courses due by 2026-12-18. Please complete them before the deadline.",
+                "reminderId": "d7dc4506-4aab-4fc5-a1b2-a7fb55555301"
+            },
+            "sourceEventId": "d7dc4506-4aab-4fc5-a1b2-a7fb55555301",
+            "createdAt": "2026-12-12T00:13:16.753570Z",
+            "readAt": null
+        },
+        {
+            "id": "9b2c3bd5-19ab-4108-a99b-03d72c3617b5",
+            "type": "CERTIFICATION_VALIDATED",
+            "params": {
+                "certificationId": "CRT-Z3G6KESV",
+                "state": "VALIDATED"
+            },
+            "sourceEventId": "378a51f6-7d02-4fdd-8d84-fbace52cff63",
+            "createdAt": "2026-12-12T00:13:12.469471Z",
+            "readAt": null
+        },
+        {
+            "id": "1391f957-2d54-4a54-ade2-854d765c204e",
+            "type": "MANDATORY_ASSIGNED",
+            "params": {
+                "assignmentId": "A0295",
+                "courseId": "C00295",
+                "targetDate": "2027-02-01"
+            },
+            "sourceEventId": "faa715b6-e143-47a7-92cf-77fd2689ef06",
+            "createdAt": "2026-12-12T00:13:02.493796Z",
+            "readAt": null
+        },
+        {
+            "id": "3ee5981b-440f-4248-8883-adda7629da26",
+            "type": "MANDATORY_ASSIGNED",
+            "params": {
+                "assignmentId": "A0175",
+                "courseId": "C00175",
+                "targetDate": "2026-12-15"
+            },
+            "sourceEventId": "1bc1cbdb-1117-40b6-9d80-b50ab33091cc",
+            "createdAt": "2026-12-12T00:13:01.802599Z",
+            "readAt": null
+        },
+        {
+            "id": "04e80e48-02a0-4e62-8cfe-4c2e1b77be08",
+            "type": "MANDATORY_ASSIGNED",
+            "params": {
+                "assignmentId": "A0055",
+                "courseId": "C00055",
+                "targetDate": "2026-12-01"
+            },
+            "sourceEventId": "7e7e3878-9354-45c1-8fa5-5a17fc4f7045",
+            "createdAt": "2026-12-12T00:13:01.158288Z",
+            "readAt": null
+        }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalItems": 13,
+    "totalPages": 1
+}

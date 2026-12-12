@@ -1,24 +1,48 @@
-import { apiErrorFrom } from './api-error'
+import { ApiError, apiErrorFrom } from './api-error'
 import { authGateway } from './auth/gateway'
 
 export { ApiError } from './api-error'
 export type { ApiErrorKind, FieldError } from './api-error'
 
 const API_PREFIXES = ['/api/compliance/', '/api/learning/']
+export const DEFAULT_TIMEOUT_MS = 20_000
+export const UPLOAD_TIMEOUT_MS = 120_000
+export const ASSISTANT_TIMEOUT_MS = 75_000
 
 export interface ApiRequest extends Omit<RequestInit, 'headers'> {
   headers?: Record<string, string>
   correlationId?: string
+  timeoutMs?: number
 }
 
 function assertApiPath(path: string): void {
   if (!API_PREFIXES.some((prefix) => path.startsWith(prefix))) throw new Error(`Not an API path: ${path}`)
 }
 
-function send(path: string, request: ApiRequest, token: string | null, correlationId: string): Promise<Response> {
+function timedOut(path: string, correlationId: string): ApiError {
+  return new ApiError({
+    status: 504,
+    title: 'The service did not answer in time',
+    detail: '',
+    instance: path,
+    correlationId,
+    fieldErrors: [],
+    retryAfterSeconds: null,
+  })
+}
+
+async function send(path: string, request: ApiRequest, token: string | null, correlationId: string): Promise<Response> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, ...init } = request
   const headers: Record<string, string> = { ...request.headers, 'X-Correlation-Id': correlationId }
   if (token) headers.Authorization = `Bearer ${token}`
-  return fetch(path, { ...request, headers })
+  const timeout = AbortSignal.timeout(timeoutMs)
+  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
+  try {
+    return await fetch(path, { ...init, headers, signal })
+  } catch (error) {
+    if (timeout.aborted && !init.signal?.aborted) throw timedOut(path, correlationId)
+    throw error
+  }
 }
 
 async function sendRenewingOnce(path: string, request: ApiRequest, correlationId: string): Promise<Response> {

@@ -3,8 +3,10 @@ import { Button } from '../../components/Button/Button'
 import { Lines } from '../../components/Layout/Blocks'
 import { Modal } from '../../components/Modal/Modal'
 import { TextArea } from '../../components/Form/TextArea'
+import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
 import type { ApprovalDetailRecord, ApprovalDetailView } from '../../services/types/manager'
+import { DecisionProblemText } from '../training/DecisionProblemText'
 import styles from './ApprovalDetail.module.css'
 
 export interface ApprovalDecisionModalsProps {
@@ -13,17 +15,23 @@ export interface ApprovalDecisionModalsProps {
   modal: 'approve' | 'reject' | null
   reason: string
   setReason: (reason: string) => void
+  busy: boolean
+  problem: DecisionProblem | null
   onClose: () => void
-  onApprove: () => void
+  onApprove: (note: string) => void
   onReject: () => void
 }
 
-export function ApprovalDecisionModals({ view, record, modal, reason, setReason, onClose, onApprove, onReject }: ApprovalDecisionModalsProps) {
+export function ApprovalDecisionModals({ view, record, modal, reason, setReason, busy, problem, onClose, onApprove, onReject }: ApprovalDecisionModalsProps) {
   const { t, fmt } = useI18n()
   const [tried, setTried] = useState(false)
+  const [note, setNote] = useState('')
   const { request } = view
   const empty = reason.trim() === ''
   const reject = () => (empty ? setTried(true) : onReject())
+  const cost = record.catalogueCost
+    ? t('{0}, catalogue price {1}', fmt.money(request.cost.amount, request.cost.currency), fmt.money(record.catalogueCost.amount, record.catalogueCost.currency))
+    : fmt.money(request.cost.amount, request.cost.currency)
   const cancel = <Button kind="out" onClick={onClose}>{t('Cancel')}</Button>
   return (
     <>
@@ -34,7 +42,7 @@ export function ApprovalDecisionModals({ view, record, modal, reason, setReason,
         footer={
           <>
             {cancel}
-            <Button onClick={onApprove}>{t('Approve request')}</Button>
+            <Button busy={busy} onClick={() => onApprove(note)}>{t('Approve request')}</Button>
           </>
         }
       >
@@ -43,10 +51,11 @@ export function ApprovalDecisionModals({ view, record, modal, reason, setReason,
           items={[
             { label: t('Person'), value: request.person },
             { label: t('Course'), value: request.subject },
-            { label: t('Cost'), value: t('{0}, catalogue price {1}', fmt.money(request.cost.amount, request.cost.currency), fmt.money(record.catalogueCost.amount, record.catalogueCost.currency)) },
+            { label: t('Cost'), value: cost },
           ]}
         />
-        <TextArea label={t('Note for Training (optional)')} rows={3} />
+        <TextArea label={t('Note for Training (optional)')} rows={3} value={note} onChange={(event) => setNote(event.target.value)} />
+        {problem && <DecisionProblemText problem={problem} subject="teamRequest" />}
       </Modal>
       <Modal
         open={modal === 'reject'}
@@ -58,7 +67,7 @@ export function ApprovalDecisionModals({ view, record, modal, reason, setReason,
         footer={
           <>
             {cancel}
-            <Button kind="danger" onClick={reject}>{t('Reject request')}</Button>
+            <Button kind="danger" busy={busy} onClick={reject}>{t('Reject request')}</Button>
           </>
         }
       >
@@ -90,6 +99,7 @@ export function ApprovalDecisionModals({ view, record, modal, reason, setReason,
           }}
           error={tried && empty ? t('Write a reason. {0} sees it.', request.person) : undefined}
         />
+        {problem && <DecisionProblemText problem={problem} subject="teamRequest" />}
       </Modal>
     </>
   )

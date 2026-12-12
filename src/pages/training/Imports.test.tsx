@@ -9,9 +9,10 @@ describe('Imports', () => {
     await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })
     expect(await screen.findByRole('heading', { level: 1, name: '15 files loaded, 33 rows need a person' })).toBeInTheDocument()
     expect(screen.getByText(/^Showing 1.8 of 15$/)).toBeInTheDocument()
-    expect(screen.getByText(/^Showing 1.8 of 19$/)).toBeInTheDocument()
     expect(screen.getByText('3,837')).toBeInTheDocument()
     expect(screen.getByText('0 new, 3,870 skipped')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Diagnostics 19' }))
+    expect(await screen.findByText(/^Showing 1.8 of 19$/)).toBeInTheDocument()
   })
 
   it('opens a file and leads to the unresolved people panel', async () => {
@@ -29,6 +30,7 @@ describe('Imports', () => {
   it('opens a diagnostic with its rule and next step', async () => {
     const user = userEvent.setup()
     await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })
+    await user.click(await screen.findByRole('button', { name: 'Diagnostics 19' }))
     await user.click((await screen.findAllByRole('button', { name: 'Ambiguous number' }))[0])
     const dialog = await screen.findByRole('dialog', { name: 'Ambiguous number' })
     expect(within(dialog).getByText('Rule applied')).toBeInTheDocument()

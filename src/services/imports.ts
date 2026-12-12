@@ -1,9 +1,19 @@
-import { fromFixture } from './client'
+import { dataSource, loadData } from './client'
+import { fetchImportProgress, fetchImports, uploadImports } from './imports-api'
 import type { Lang } from '../i18n/languages'
-import type { ImportFile, ImportFileStatus, ImportsData } from './types/training-ops'
+import type { ImportFile, ImportFileStatus, ImportProgress, ImportsData } from './types/training-ops'
 
 export function getImports(): Promise<ImportsData> {
-  return fromFixture<ImportsData>(() => import('./fixtures/training/imports.json') as Promise<{ default: ImportsData }>)
+  return dataSource() === 'api' ? fetchImports() : loadData<ImportsData>('training/imports')
+}
+
+export function startImport(files: readonly File[]): Promise<ImportProgress> {
+  if (dataSource() === 'api') return uploadImports(files)
+  return Promise.resolve({ batchId: '', status: 'COMPLETED', filesTotal: files.length, filesProcessed: files.length })
+}
+
+export function getImportProgress(batchId: string): Promise<ImportProgress> {
+  return fetchImportProgress(batchId)
 }
 
 export function importFileStatus(file: ImportFile): ImportFileStatus {

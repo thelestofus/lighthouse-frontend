@@ -4,6 +4,8 @@ import { cx } from '../../lib/cx'
 import widths from '../../styles/widths.module.css'
 import { VisuallyHidden } from '../Layout/Blocks'
 import { alignClass } from './alignClass'
+import { TableRow } from './TableRow'
+import type { RowTarget } from './TableRow'
 import type { CellAlign, TableMinWidth } from './types'
 import tableStyles from './Table.module.css'
 import styles from './StaticTable.module.css'
@@ -21,6 +23,7 @@ export interface StaticTableProps {
   rows: readonly (readonly ReactNode[])[]
   minWidth?: TableMinWidth
   variant?: StaticTableVariant
+  rowTargets?: readonly (RowTarget | undefined)[]
 }
 
 function EmptyLabel({ variant }: { variant: StaticTableVariant }) {
@@ -28,7 +31,7 @@ function EmptyLabel({ variant }: { variant: StaticTableVariant }) {
   return variant === 'list' ? <br /> : <VisuallyHidden>{t('Actions')}</VisuallyHidden>
 }
 
-export function StaticTable({ columns, rows, minWidth, variant = 'list' }: StaticTableProps) {
+export function StaticTable({ columns, rows, minWidth, variant = 'list', rowTargets }: StaticTableProps) {
   const list = variant === 'list'
   const headClass = list ? styles.listHead : styles.plainHead
   const cellClass = list ? styles.listCell : styles.plainCell
@@ -51,7 +54,7 @@ export function StaticTable({ columns, rows, minWidth, variant = 'list' }: Stati
         </thead>
         <tbody>
           {rows.map((row, rowIndex) => (
-            <tr key={rowIndex}>
+            <TableRow key={rowIndex} target={rowTargets?.[rowIndex]}>
               {row.map((content, index) => {
                 const align = alignClass(columns[index]?.align ?? 'left')
                 if (index === 0) {
@@ -67,7 +70,7 @@ export function StaticTable({ columns, rows, minWidth, variant = 'list' }: Stati
                   </td>
                 )
               })}
-            </tr>
+            </TableRow>
           ))}
         </tbody>
       </table>

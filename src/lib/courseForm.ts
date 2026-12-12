@@ -9,7 +9,7 @@ export interface DuplicateMatch {
   kind: DuplicateKind
 }
 
-export type FieldProblem = 'title' | 'prov' | 'durNum' | 'durZero' | 'cost' | 'url' | 'urlFmt'
+export type FieldProblem = 'title' | 'titleLong' | 'prov' | 'contentIdLong' | 'durNum' | 'durZero' | 'cost' | 'url' | 'urlFmt' | 'urlLong'
 
 export interface ParsedCourseForm {
   title: string
@@ -22,6 +22,9 @@ export interface ParsedCourseForm {
   cost: number
 }
 
+const MAX_TITLE_LENGTH = 300
+const MAX_CONTENT_ID_LENGTH = 200
+const MAX_URL_LENGTH = 2000
 const MAX_DUPLICATES = 3
 const MIN_TITLE_LENGTH = 6
 const MIN_WORD_LENGTH = 4
@@ -124,12 +127,15 @@ export function fieldProblems(values: CourseFormValues): FieldProblem[] {
   const parsed = parseCourseForm(values)
   const flags: Record<FieldProblem, boolean> = {
     title: !parsed.title,
+    titleLong: parsed.title.length > MAX_TITLE_LENGTH,
     prov: values.active && !values.provider,
+    contentIdLong: values.providerContentId.trim().length > MAX_CONTENT_ID_LENGTH,
     durNum: !parsed.durationEmpty && !parsed.durationValid,
     durZero: !parsed.durationEmpty && parsed.durationValid && parsed.minutes === 0,
     cost: !parsed.costValid,
     url: values.active && !parsed.url,
     urlFmt: parsed.url !== '' && !URL_PATTERN.test(parsed.url),
+    urlLong: parsed.url.length > MAX_URL_LENGTH,
   }
   return (Object.keys(flags) as FieldProblem[]).filter((key) => flags[key])
 }

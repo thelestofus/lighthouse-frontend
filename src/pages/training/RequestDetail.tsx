@@ -23,9 +23,13 @@ import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
 import { Tag } from '../../components/Tag/Tag'
+import { useFinanceDecision } from '../../hooks/useFinanceDecision'
+import type { DecisionProblem } from '../../hooks/useFinanceDecision'
+import { useReviewer } from '../../hooks/useReviewer'
 import { useTrainingRequestDetail } from '../../hooks/useTrainingRequestDetail'
 import { useI18n } from '../../i18n/useI18n'
 import type { ApprovalDecision, TrainingRequestDetail } from '../../services/types/training-admin'
+import { DecisionProblemText } from './DecisionProblemText'
 import styles from './RequestDetail.module.css'
 
 type Decision = '' | 'ok' | 'no'
@@ -253,6 +257,8 @@ interface DecisionModalsProps {
   reason: string
   setReason: (value: string) => void
   tried: boolean
+  busy: boolean
+  problem: DecisionProblem | null
 }
 
 function Summary({ detail }: { detail: TrainingRequestDetail }) {
@@ -295,7 +301,7 @@ function reasonPresets(detail: TrainingRequestDetail, t: ReturnType<typeof useI1
   ]
 }
 
-function DecisionModals({ detail, modal, close, approve, reject, reason, setReason, tried }: DecisionModalsProps) {
+function DecisionModals({ detail, modal, close, approve, reject, reason, setReason, tried, busy, problem }: DecisionModalsProps) {
   const { t, fmt } = useI18n()
   const { request } = detail
   const presets = reasonPresets(detail, t, fmt)
@@ -311,7 +317,7 @@ function DecisionModals({ detail, modal, close, approve, reject, reason, setReas
             <Button kind="out" onClick={close}>
               {t('Cancel')}
             </Button>
-            <Button onClick={approve}>{request.costEur > 0 ? t('Approve and send to Finance') : t('Approve')}</Button>
+            <Button busy={busy} onClick={approve}>{request.costEur > 0 ? t('Approve and send to Finance') : t('Approve')}</Button>
           </>
         }
       >
@@ -322,6 +328,7 @@ function DecisionModals({ detail, modal, close, approve, reject, reason, setReas
             : t('Approving {0} completes it, because the course is free. {1} sees the result.', request.id, request.person)}
         </p>
         <Caution detail={detail} />
+        {problem && <DecisionProblemText problem={problem} subject="request" />}
       </Modal>
       <Modal
         open={modal === 'no'}
@@ -332,7 +339,7 @@ function DecisionModals({ detail, modal, close, approve, reject, reason, setReas
             <Button kind="out" onClick={close}>
               {t('Cancel')}
             </Button>
-            <Button kind="danger" onClick={reject}>
+            <Button kind="danger" busy={busy} onClick={reject}>
               {t('Reject request')}
             </Button>
           </>
@@ -362,6 +369,7 @@ function DecisionModals({ detail, modal, close, approve, reject, reason, setReas
             </div>
           </div>
         )}
+        {problem && <DecisionProblemText problem={problem} subject="request" />}
       </Modal>
     </>
   )
@@ -374,7 +382,9 @@ function statusOf(detail: TrainingRequestDetail, decision: Decision, t: ReturnTy
   return { state: detail.request.stateKey, label: t(detail.request.status) }
 }
 
-function DetailContent({ detail }: { detail: TrainingRequestDetail }) {
+function DetailContent({ loaded, reload }: { loaded: TrainingRequestDetail; reload: () => void }) {
+  const reviewer = useReviewer(loaded.reviewer)
+  const detail = { ...loaded, reviewer }
   const { t, fmt } = useI18n()
   const [decision, setDecision] = useState<Decision>('')
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -386,20 +396,26 @@ function DetailContent({ detail }: { detail: TrainingRequestDetail }) {
   const { request } = detail
   const status = statusOf(detail, decision, t)
   const canDecide = request.decidable && decision === ''
+  const { busy, problem, submit, reset } = useFinanceDecision({ requestId: request.id, target: detail.target, onChanged: reload })
 
-  const approve = () => {
-    setDecision('ok')
+  const finish = (outcome: Decision) => {
+    setDecision(outcome)
     setModal(null)
     setPanel(null)
   }
-  const reject = () => {
+  const approve = async () => {
+    if (await submit('APPROVE', '')) finish('ok')
+  }
+  const reject = async () => {
     if (!reason.trim()) {
       setTried(true)
       return
     }
-    setDecision('no')
-    setModal(null)
-    setPanel(null)
+    if (await submit('REJECT', reason.trim())) finish('no')
+  }
+  const openModal = (kind: Modals) => {
+    reset()
+    setModal(kind)
   }
 
   return (
@@ -413,10 +429,10 @@ function DetailContent({ detail }: { detail: TrainingRequestDetail }) {
         actions={
           canDecide ? (
             <>
-              <Button kind="out" onClick={() => setModal('no')} aria-label={t('Reject {0}', request.id)}>
+              <Button kind="out" onClick={() => openModal('no')} aria-label={t('Reject {0}', request.id)}>
                 {t('Reject')}
               </Button>
-              <Button onClick={() => setModal('ok')} aria-label={t('Approve {0}', request.id)}>
+              <Button onClick={() => openModal('ok')} aria-label={t('Approve {0}', request.id)}>
                 {t('Approve')}
               </Button>
             </>
@@ -459,6 +475,8 @@ function DetailContent({ detail }: { detail: TrainingRequestDetail }) {
         detail={detail}
         modal={modal}
         close={() => setModal(null)}
+        busy={busy}
+        problem={problem}
         approve={approve}
         reject={reject}
         reason={reason}
@@ -485,7 +503,7 @@ export default function RequestDetail() {
         isEmpty={(data) => data === null}
         empty={<EmptyState title={t('Request not found')} text={t('No request has this ID.')} />}
       >
-        {(data) => (data ? <DetailContent detail={data} /> : null)}
+        {(data) => (data ? <DetailContent loaded={data} reload={detail.reload} /> : null)}
       </AsyncContent>
     </Page>
   )

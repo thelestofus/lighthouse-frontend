@@ -8,6 +8,8 @@ import { alignClass } from './alignClass'
 import { useRowsCrossfade } from './useRowsCrossfade'
 import { TableHead } from './TableHead'
 import { TablePager } from './TablePager'
+import { TableRow } from './TableRow'
+import type { RowTarget } from './TableRow'
 import { TableToolbar } from './TableToolbar'
 import type { FilterControl } from './TableToolbar'
 import type { Column, TableMinWidth } from './types'
@@ -27,6 +29,7 @@ export interface DataTableProps<Row extends { id: string }> {
   hidePager?: boolean
   fixedLayout?: boolean
   wideSuggestions?: boolean
+  rowTarget?: (row: Row) => RowTarget | undefined
 }
 
 function useFreshRows(viewKey: string): boolean {
@@ -39,10 +42,10 @@ function useFreshRows(viewKey: string): boolean {
   return fresh
 }
 
-function RowCells<Row extends { id: string }>({ row, columns, table, selectable }: { row: Row; columns: readonly Column<Row>[]; table: TableState<Row>; selectable: boolean }) {
+function RowCells<Row extends { id: string }>({ row, columns, table, selectable, target }: { row: Row; columns: readonly Column<Row>[]; table: TableState<Row>; selectable: boolean; target?: RowTarget }) {
   const { t } = useI18n()
   return (
-    <tr>
+    <TableRow target={target}>
       {selectable && (
         <td className={styles.selectCell}>
           <label className={cx(styles.checkLabel, styles.rowCheck)}>
@@ -63,7 +66,7 @@ function RowCells<Row extends { id: string }>({ row, columns, table, selectable 
           </Cell>
         )
       })}
-    </tr>
+    </TableRow>
   )
 }
 
@@ -94,6 +97,7 @@ export function DataTable<Row extends { id: string }>({
   hidePager = false,
   fixedLayout = false,
   wideSuggestions = false,
+  rowTarget,
 }: DataTableProps<Row>) {
   const fresh = useFreshRows(table.viewKey)
   const scrollRef = useRowsCrossfade(table.viewKey)
@@ -107,7 +111,7 @@ export function DataTable<Row extends { id: string }>({
           <TableHead columns={columns} table={table} selectable={selectable} />
           <tbody key={table.viewKey} className={fresh ? styles.fresh : undefined}>
             {table.rows.map((row) => (
-              <RowCells key={row.id} row={row} columns={columns} table={table} selectable={selectable} />
+              <RowCells key={row.id} row={row} columns={columns} table={table} selectable={selectable} target={rowTarget?.(row)} />
             ))}
           </tbody>
         </table>

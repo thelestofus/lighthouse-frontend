@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon/Icon'
 import { Modal } from '../../components/Modal/Modal'
 import { OkMessage } from '../../components/Toast/OkMessage'
 import { useI18n } from '../../i18n/useI18n'
-import type { RequestDetail } from '../../services/types/employee-records'
+import type { AttachmentPreset, RequestDetail } from '../../services/types/employee-records'
 import styles from './RequestDetail.module.css'
 
 export type UploadStep = 'pick' | 'file' | 'done'
@@ -70,6 +70,7 @@ export function CancelModal({ detail, open, cancelled, onClose, onConfirm }: Can
 
 export interface AttachmentModalProps {
   detail: RequestDetail
+  preset: AttachmentPreset
   open: boolean
   step: UploadStep
   onClose: () => void
@@ -78,9 +79,9 @@ export interface AttachmentModalProps {
   onUpload: () => void
 }
 
-export function AttachmentModal({ detail, open, step, onClose, onChoose, onRemove, onUpload }: AttachmentModalProps) {
+export function AttachmentModal({ detail, preset: attachmentPreset, open, step, onClose, onChoose, onRemove, onUpload }: AttachmentModalProps) {
   const { t } = useI18n()
-  const { attachmentPreset, request } = detail
+  const { request } = detail
   const footer =
     step === 'done' ? (
       <Button onClick={onClose}>{t('Close')}</Button>
@@ -118,9 +119,9 @@ export function AttachmentModal({ detail, open, step, onClose, onChoose, onRemov
   )
 }
 
-export function ViewAttachmentModal({ detail, open, onClose }: { detail: RequestDetail; open: boolean; onClose: () => void }) {
+export function ViewAttachmentModal({ detail, preset: attachmentPreset, open, onClose }: { detail: RequestDetail; preset: AttachmentPreset; open: boolean; onClose: () => void }) {
   const { t, fmt } = useI18n()
-  const { request, attachmentPreset } = detail
+  const { request } = detail
   const footer = (
     <>
       <Button kind="out">

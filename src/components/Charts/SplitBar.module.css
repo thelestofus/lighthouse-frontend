@@ -1,0 +1,74 @@
+.figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: var(--space-16);
+}
+
+.part {
+  flex: 0 0 auto;
+  min-width: var(--size-3);
+  transform-origin: left;
+  animation: part-in var(--dur-slow) var(--ease-out);
+}
+
+.part:first-child {
+  border-radius: var(--radius-4) 0 0 var(--radius-4);
+}
+
+.part:last-child {
+  border-radius: 0 var(--radius-4) var(--radius-4) 0;
+}
+
+.part:only-child {
+  border-radius: var(--radius-4);
+}
+
+@keyframes part-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.compliant {
+  background: var(--color-blue);
+}
+
+.nonCompliant {
+  background: var(--color-red);
+}
+
+.unknown {
+  background: var(--color-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-20);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.swatch {
+  width: var(--size-11);
+  height: var(--size-11);
+  border-radius: var(--radius-3);
+}
+
+.number {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}

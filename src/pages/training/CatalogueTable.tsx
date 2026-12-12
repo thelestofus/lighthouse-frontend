@@ -118,6 +118,7 @@ export function CatalogueTable({ catalogue, table, columns }: { catalogue: Catal
     <DataTable
       table={table}
       columns={columns}
+      rowTarget={(course) => ({ href: paths.training.course(course.id) })}
       caption={t('Catalogue courses')}
       searchPlaceholder={t('Search by title or ID')}
       filters={catalogueFilters(catalogue, t)}

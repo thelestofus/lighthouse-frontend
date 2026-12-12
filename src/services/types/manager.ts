@@ -1,4 +1,5 @@
 import type { StateKey } from '../../components/StateBadge/StateBadge'
+import type { FinanceTarget } from './finance'
 
 export interface Money {
   amount: number
@@ -109,7 +110,7 @@ export interface RecoveryStep {
   durationHours: number | null
 }
 
-export type ObligationKind = 'PIFOR' | 'Mandatory'
+export type ObligationKind = 'PIFOR' | 'Mandatory' | 'Certification'
 
 export interface Obligation {
   id: string
@@ -136,6 +137,7 @@ export interface PersonCertification {
   roleRelevant: boolean
   state: StateKey
   stateLabel: string
+  hasEvidenceFile?: boolean
   document: CertificateDocument
 }
 
@@ -164,7 +166,7 @@ export interface PlatformAccess {
 
 export interface PersonDetailRecord {
   personId: string
-  profile: { team: string; entryDate: string; manager: string }
+  profile: { team: string | null; entryDate: string | null; manager: string }
   headline: {
     overdue: number
     dueSoon: { count: number; inDays: number }
@@ -175,9 +177,41 @@ export interface PersonDetailRecord {
   obligations: Obligation[]
   certifications: PersonCertification[]
   recommendations: string[]
-  request: PersonRequest
+  request: PersonRequest | null
   platformAccess: PlatformAccess[]
+  platformNote?: string | null
 }
+
+export type ApiObligationKind = 'PIFOR' | 'MANDATORY' | 'CERTIFICATION'
+
+export interface ApiObligation {
+  id: string
+  courseId: string
+  title: string
+  kind: ApiObligationKind
+  provider: string
+  durationHours: number | null
+  dueDate: string
+  completedOn: string | null
+  daysUntilDue: number | null
+  deadlineOrigin: string
+  windowDays: number
+  state: StateKey
+}
+
+export interface CompliancePersonResponse {
+  personId: string
+  profile: PersonDetailRecord['profile']
+  headline: Omit<PersonDetailRecord['headline'], 'dueSoon'> & { dueSoon: { count: number; inDays: number | null } }
+  recoveryPlan: RecoveryStep[]
+  obligations: ApiObligation[]
+}
+
+export interface ApiTeamResponse extends Omit<TeamData, 'summary'> {
+  summary: Pick<TeamSummary, 'totalOverdueHours' | 'obligationsWithoutDuration'> & Partial<TeamSummary>
+}
+
+export type PersonDetailRecords = Record<string, PersonDetailRecord>
 
 export interface DirectReportDetail {
   kind: 'direct-report'
@@ -252,7 +286,7 @@ export interface ApprovalDetailRecord {
   requestId: string
   personId: string
   courseId: string
-  catalogueCost: Money
+  catalogueCost: Money | null
   costCentre: string | null
   waitingSince: string
   decisionDate: string
@@ -262,9 +296,9 @@ export interface ApprovalDetailRecord {
     assignment: { kind: ObligationKind; dueDate: string }
     activityRecords: number
     freeAlternatives: FreeAlternative[]
-  }
+  } | null
   rejectReasons: string[]
-  evidence: { price: EvidenceNote; assignment: EvidenceNote; activity: EvidenceNote }
+  evidence: { price: EvidenceNote; assignment: EvidenceNote; activity: EvidenceNote } | null
 }
 
 export interface ApprovalDetailView {
@@ -272,6 +306,9 @@ export interface ApprovalDetailView {
   requester: TeamRow | null
   detail: ApprovalDetailRecord | null
   reachesFinance: boolean
+  target: FinanceTarget | null
+  steps: RequestStep[] | null
+  decisions: LastDecision[]
 }
 
 export interface OutsideSample {

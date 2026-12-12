@@ -31,5 +31,5 @@ export function DiagnosticsTable({ diagnostics, onOpen }: { diagnostics: readonl
     { id: 'type', label: t('Type'), allLabel: t('All types'), minWidth: 230, options: distinct(diagnostics.map((item) => item.type)).sort().map((value) => ({ value, label: t(value) })) },
     { id: 'file', label: t('File'), allLabel: t('All files'), minWidth: 190, options: distinct(diagnostics.map((item) => item.file)).map((value) => ({ value, label: t(value) })) },
   ]
-  return <DataTable table={table} columns={columns} filters={filters} minWidth={760} searchPlaceholder={t('Search type, file, row or raw value')} />
+  return <DataTable table={table} columns={columns} filters={filters} minWidth={760} searchPlaceholder={t('Search type, file, row or raw value')} rowTarget={(item) => ({ onOpen: () => onOpen(item.id) })} />
 }

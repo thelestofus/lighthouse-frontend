@@ -2,14 +2,13 @@ import { useState } from 'react'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { Stack } from '../../components/Layout/Blocks'
-import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
 import { PageHeaderSkeleton, TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useI18n } from '../../i18n/useI18n'
 import type { DashboardData, DashboardScope } from '../../services/types/training-ops'
-import { BusinessUnitTable } from './dashboard/BusinessUnitTable'
+import { DashboardCharts } from './dashboard/DashboardCharts'
 import { DashboardFilter } from './dashboard/DashboardFilter'
 import { DashboardHeadline } from './dashboard/DashboardHeadline'
 import { DashboardPanels } from './dashboard/DashboardPanels'
@@ -27,15 +26,13 @@ function DashboardSkeleton() {
   )
 }
 
-function DashboardContent({ data }: { data: DashboardData }) {
-  const { t } = useI18n()
-  const [scope, setScope] = useState<DashboardScope>('all')
+function DashboardContent({ data, scope, onScope }: { data: DashboardData; scope: DashboardScope; onScope: (scope: DashboardScope) => void }) {
   const [panel, setPanel] = useState<DashboardPanel | null>(null)
-  const current = data.scopes[scope]
+  const current = data.scope
   return (
     <>
       <Stack gap={36}>
-        <DashboardFilter data={data} scope={scope} onScope={setScope} />
+        <DashboardFilter data={data} scope={scope} onScope={onScope} />
         <DashboardHeadline headline={current.headline} scope={scope} />
         <DashboardTiles
           kpis={current.kpis}
@@ -45,29 +42,21 @@ function DashboardContent({ data }: { data: DashboardData }) {
             if (kpi) setPanel({ kind: 'kpi', kpi })
           }}
         />
-        <Section title={t('Compliance by business unit')} note={t('Closest to compliant first: fewest hours per Non-Compliant person. Select a rate to see how it is calculated.')}>
-          <BusinessUnitTable
-            rows={data.businessUnits}
-            scope={scope}
-            onOpen={(name) => {
-              const unit = data.businessUnits.find((row) => row.name === name)
-              if (unit) setPanel({ kind: 'unit', unit })
-            }}
-          />
-        </Section>
+        <DashboardCharts rows={data.businessUnits} scope={scope} />
       </Stack>
-      <DashboardPanels panel={panel} onClose={() => setPanel(null)} />
+      <DashboardPanels panel={panel} scope={scope} onClose={() => setPanel(null)} />
     </>
   )
 }
 
 export default function Dashboard() {
   const { t } = useI18n()
-  const dashboard = useDashboard()
+  const [scope, setScope] = useState<DashboardScope>('all')
+  const dashboard = useDashboard(scope)
   return (
     <Page title={t('Lighthouse · Dashboard')} width="wide">
       <AsyncContent resource={dashboard} skeleton={<DashboardSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-        {(data) => <DashboardContent data={data} />}
+        {(data) => <DashboardContent data={data} scope={scope} onScope={setScope} />}
       </AsyncContent>
     </Page>
   )

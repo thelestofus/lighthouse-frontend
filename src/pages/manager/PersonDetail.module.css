@@ -133,3 +133,10 @@
 .noticeName {
   font-weight: var(--weight-semibold);
 }
+
+.tabbed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  min-width: 0;
+}

@@ -8,7 +8,11 @@ describe('Employee home', () => {
   it('states the situation and the three trainings to start', async () => {
     await renderWithProviders(<Home />, { role: 'Employee', route: '/employee' })
     expect(await screen.findByRole('heading', { level: 1, name: 'You have 4 overdue trainings' })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /^Start / })).toHaveLength(3)
+    const starts = screen.getAllByRole('link', { name: /^Start / })
+    expect(starts).toHaveLength(6)
+    expect(starts[0]).toHaveAccessibleName("Start L'Ethique & Vous – Ethics & You")
+    expect(starts[3]).toHaveAccessibleName('Start Media update: From text-to-image to 3D and beyond')
+    expect(screen.getByText("15 min · Was due 31/10/2024")).toBeInTheDocument()
     expect(screen.getByText('Was due 01/12/2026')).toBeInTheDocument()
     expect(screen.getByText('Due 15/12/2026')).toBeInTheDocument()
   })

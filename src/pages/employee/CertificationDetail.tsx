@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
+import { LearningProblemText } from '../../components/Async/LearningProblemText'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
@@ -15,7 +16,9 @@ import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
+import type { LearningProblem } from '../../hooks/learningProblem'
 import { useCertificationDetail } from '../../hooks/useCertificationDetail'
+import { useEvidenceDownload } from '../../hooks/useEvidenceDownload'
 import { useI18n } from '../../i18n/useI18n'
 import type { CertificationDetail as CertificationDetailData } from '../../services/types/employee-records'
 import { CertificateFileModal } from './certifications/CertificateFileModal'
@@ -101,16 +104,19 @@ interface ContentProps {
   sent: boolean
   onRenew: () => void
   onView: () => void
+  onDownload: () => void
+  downloadProblem: LearningProblem | null
 }
 
-function Content({ detail, sent, onRenew, onView }: ContentProps) {
+function Content({ detail, sent, onRenew, onView, onDownload, downloadProblem }: ContentProps) {
   const { t, fmt } = useI18n()
   const { certificate } = detail
   const history = detail.history.map((event) => ({ when: event.date ? fmt.date(event.date) : t('date missing'), who: t(event.actor), what: t(event.what), state: event.state }))
   const main = (
     <>
       <Section title={t('Evidence')}>
-        <Attachment name={certificate.evidenceRef} meta={t(detail.evidenceNote)} onView={onView} onDownload={onView} />
+        <Attachment name={certificate.evidenceRef} meta={t(detail.evidenceNote)} onView={onView} onDownload={certificate.hasEvidenceFile === false ? undefined : onDownload} />
+        {downloadProblem && <LearningProblemText problem={downloadProblem} subject="evidence" />}
       </Section>
       <Section title={t('What it means for compliance')}>
         <ComplianceCard detail={detail} />
@@ -151,11 +157,15 @@ export default function CertificationDetail() {
   const [fileOpen, setFileOpen] = useState(false)
   const [step, setStep] = useState<RenewalStep>('pick')
   const detail = resource.data
+  const evidence = useEvidenceDownload(() => setFileOpen(true))
+  const download = () => {
+    if (detail && !evidence.busy) void evidence.download(detail.certificate.id, detail.certificate.evidenceRef)
+  }
 
   return (
     <Page title={t('Lighthouse · Certificate {0}', certificationId)} width="wide">
       <AsyncContent resource={resource} skeleton={<DetailPageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />} isEmpty={(data) => data === null} empty={<NotFound />}>
-        {(data) => data && <Content detail={data} sent={step === 'sent'} onRenew={() => setRenewOpen(true)} onView={() => setFileOpen(true)} />}
+        {(data) => data && <Content detail={data} sent={step === 'sent'} onRenew={() => setRenewOpen(true)} onView={() => setFileOpen(true)} onDownload={download} downloadProblem={evidence.problem} />}
       </AsyncContent>
       {detail && (
         <>

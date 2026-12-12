@@ -1,0 +1,83 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('./auth/gateway', () => ({ authGateway: { token: () => Promise.resolve('token'), renew: () => Promise.resolve(null), login: () => undefined } }))
+
+import { askAssistant } from './ask'
+import { sendReminder } from './reminders'
+import { ApiError } from './api'
+
+const fetchMock = vi.fn<typeof fetch>()
+
+function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': status < 400 ? 'application/json' : 'application/problem+json', ...headers } })
+}
+
+const base = {
+  investigationId: 'i1',
+  mode: 'deterministic',
+  answer: 'First line.\n\nSecond line.',
+  evidence: [{ label: 'Obligations', view: 'obligations', rowIds: ['1'], sourceRefs: ['HR.csv:3', 'HR.csv:4'] }],
+  dataAsOf: '2026-12-10T00:00:00Z',
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  fetchMock.mockReset()
+})
+
+describe('askAssistant', () => {
+  it('posts the question and maps answer, evidence and data date', async () => {
+    fetchMock.mockResolvedValue(json(base))
+    const reply = await askAssistant('How many?')
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/learning/assistant/questions')
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'How many?' })
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
+    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null })
+  })
+
+  it('keeps a missing data date empty and ignores proposals other than reminders', async () => {
+    fetchMock.mockResolvedValue(json({ ...base, dataAsOf: null, proposal: { type: 'CERTIFICATION_REVIEW' } }))
+    expect(await askAssistant('q')).toMatchObject({ dataAsOf: null, reminder: null })
+  })
+
+  it('maps a reminder proposal to a draft with courses and deadlines', async () => {
+    const proposal = {
+      type: 'REMINDER',
+      dueBy: '2026-12-18',
+      message: 'Hello',
+      recipients: [{ personId: 'p1', displayName: 'Ana', courses: [{ obligationId: 'o', courseId: 'C1', title: 'Course', deadline: '2026-12-01', state: 'Non-Compliant', version: 1 }] }],
+    }
+    fetchMock.mockResolvedValue(json({ ...base, proposal }))
+    expect((await askAssistant('remind')).reminder).toEqual({
+      dueBy: '2026-12-18',
+      message: 'Hello',
+      recipients: [{ personId: 'p1', name: 'Ana', courses: [{ courseId: 'C1', title: 'Course', deadline: '2026-12-01' }] }],
+    })
+  })
+
+  it('rejects with the status of a 429 and a 503', async () => {
+    fetchMock.mockResolvedValueOnce(json({ title: 'Too Many Requests' }, 429, { 'Retry-After': '7' }))
+    await expect(askAssistant('q')).rejects.toMatchObject({ status: 429, retryAfterSeconds: 7 })
+    fetchMock.mockResolvedValueOnce(json({ title: 'Service Unavailable' }, 503))
+    await expect(askAssistant('q')).rejects.toBeInstanceOf(ApiError)
+  })
+})
+
+describe('sendReminder', () => {
+  it('posts the draft with the idempotency key and the expected deadlines', async () => {
+    fetchMock.mockResolvedValue(json({}, 200))
+    await sendReminder({
+      idempotencyKey: 'key-12345',
+      draft: { dueBy: '2026-12-18', message: 'Hello', recipients: [{ personId: 'p1', name: 'Ana', courses: [{ courseId: 'C1', title: 'T', deadline: '2026-12-01' }] }] },
+    })
+    const [path, init] = fetchMock.mock.calls[0] ?? []
+    expect(path).toBe('/api/learning/reminders')
+    expect(init?.method).toBe('POST')
+    expect(init?.headers).toMatchObject({ 'Idempotency-Key': 'key-12345' })
+    expect(JSON.parse(String(init?.body))).toEqual({ dueBy: '2026-12-18', message: 'Hello', recipients: [{ personId: 'p1', courseIds: ['C1'], expectedDeadlines: { C1: '2026-12-01' } }] })
+  })
+})

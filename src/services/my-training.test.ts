@@ -11,7 +11,7 @@ describe('getMyTraining', () => {
     expect(data.todo[3]).toMatchObject({ due: '2026-12-01', durationHours: null, state: 'Non-Compliant', evidenceId: 'e055' })
     expect(data.completed[0]).toMatchObject({ id: 'C00006', completedOn: '2024-12-30', durationHours: 1.1333 })
     expect(data.path).toMatchObject({ id: 'LP001', percent: 60, completedModules: 3, mandatoryModules: 5 })
-    expect(data.path.modules.filter((module) => module.state === 'Completed')).toHaveLength(3)
+    expect(data.path?.modules.filter((module) => module.state === 'Completed')).toHaveLength(3)
     expect(data.access.map((row) => row.mandatory.total)).toEqual([6, 3, 0])
     expect(data.evidence.map((item) => item.id)).toEqual(['e2024', 'e055', 'e175', 'e295', 'c004', 'c005', 'c006', 'lp', 'lic', 'ifc'])
   })

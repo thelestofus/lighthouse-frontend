@@ -1,0 +1,7 @@
+{
+    "detail": "Person not found.",
+    "instance": "/api/compliance/team/94f94a80-41cb-4d65-8658-6d92c3f1a472",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://lighthouse.local/problems/not-found"
+}

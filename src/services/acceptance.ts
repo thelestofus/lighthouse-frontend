@@ -1,8 +1,8 @@
-import { fromFixture } from './client'
+import { loadData } from './client'
 import type { AcceptanceCase, AcceptanceData, AcceptanceSummary } from './types/training-ops'
 
 export function getAcceptance(): Promise<AcceptanceData> {
-  return fromFixture<AcceptanceData>(() => import('./fixtures/training/acceptance.json') as Promise<{ default: AcceptanceData }>)
+  return loadData<AcceptanceData>('training/acceptance')
 }
 
 export function summarizeCases(cases: readonly AcceptanceCase[]): AcceptanceSummary {

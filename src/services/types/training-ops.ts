@@ -19,13 +19,14 @@ export interface EvidenceRow {
 
 export interface DashboardKpi {
   key: KpiKey
+  kpi?: string
   title: string
   unit: KpiUnit
-  value: number
+  value: number | null
   how: string
   rows: EvidenceRow[]
-  source: string
-  narrative: string
+  source: string | null
+  narrative: string | null
 }
 
 export interface CourseRateRange {
@@ -54,7 +55,7 @@ export interface ComplianceHeadline {
 
 export interface TrainingStatusCounts {
   completed: number
-  notCompleted: number
+  notCompleted: number | null
   inProgress: number
   notStarted: number
   missingHours: number
@@ -62,7 +63,7 @@ export interface TrainingStatusCounts {
 
 export interface DashboardScopeData {
   headline: ComplianceHeadline
-  status: TrainingStatusCounts
+  status: TrainingStatusCounts | null
   kpis: DashboardKpi[]
 }
 
@@ -83,7 +84,7 @@ export interface DashboardCoverage {
   pluralsight: string
 }
 
-export interface DashboardData {
+export interface DashboardFixture {
   referenceDate: string
   interval: DateRange
   coverage: DashboardCoverage
@@ -92,9 +93,41 @@ export interface DashboardData {
   businessUnits: BusinessUnitRow[]
 }
 
-export type SyncStep = 'ready' | 'running' | 'done'
+export interface DashboardData {
+  referenceDate: string
+  interval: DateRange
+  coverage: DashboardCoverage
+  filterExample: string
+  scope: DashboardScopeData
+  businessUnits: BusinessUnitRow[]
+}
 
-export type CauseKey = 'title' | 'manager' | 'fallback' | 'pifor' | 'start' | 'structure' | 'code' | 'movements'
+export interface TraceSource {
+  fileName: string
+  rowNumber: number
+}
+
+export interface TraceRecord {
+  type: 'OBLIGATION' | 'PERSON' | 'ACTIVITY'
+  id: string
+  courseId: string | null
+  status: string
+  inNumerator: boolean | null
+  hours: number | null
+  date: string | null
+  sources: TraceSource[]
+}
+
+export interface KpiTrace {
+  kpi: string
+  value: number
+  numerator: number | null
+  denominator: number | null
+  records: TraceRecord[]
+  total: number
+}
+
+export type SyncStep = 'ready' | 'running' | 'done'
 
 export type ChangeType = Extract<StateKey, 'Added' | 'Removed' | 'Modified'>
 
@@ -112,7 +145,7 @@ export interface SyncRunStep {
 }
 
 export interface SyncCause {
-  key: CauseKey
+  key: string
   title: string
   count: number
   why: string
@@ -136,7 +169,7 @@ export interface SyncException {
   id: string
   kind: string
   people: number
-  status: ExceptionStatus
+  status: ExceptionStatus | null
   rule: string
   outcome: string
   source: string
@@ -158,18 +191,19 @@ export interface SyncResult {
   removed: number
   exceptions: number
   fieldChanges: number
-  insight: string
+  insight: string | null
   causes: SyncCause[]
   changes: FieldChange[]
   exceptionList: SyncException[]
 }
 
 export interface SyncData {
-  referenceDate: string
-  previousDirectoryDate: string
-  hrExportDate: string
+  syncId?: string
+  referenceDate: string | null
+  previousDirectoryDate: string | null
+  hrExportDate: string | null
   inputs: SyncInput[]
-  manualEffortPersonDays: number
+  manualEffortPersonDays: number | null
   run: { steps: SyncRunStep[] }
   result: SyncResult
   downloads: { directory: DownloadSpec; changeReport: DownloadSpec }
@@ -284,6 +318,8 @@ export interface AuditEntry {
   sourceFile: string
   sourceRow: string
   period: AuditPeriod
+  eventValues?: (string | number)[]
+  afterValues?: (string | number)[]
 }
 
 export interface AuditData {
@@ -382,4 +418,13 @@ export interface AcceptanceDetailFixture extends AcceptanceDetailBody {
 export interface AcceptanceDetail {
   summary: AcceptanceCase
   detail: AcceptanceDetailBody | null
+}
+
+export type ImportBatchStatus = 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED'
+
+export interface ImportProgress {
+  batchId: string
+  status: ImportBatchStatus
+  filesTotal: number
+  filesProcessed: number
 }

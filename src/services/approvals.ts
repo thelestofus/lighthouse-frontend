@@ -1,8 +1,9 @@
-import { fromFixture } from './client'
+import { fetchApprovalsData } from './approvals-api'
+import { dataSource, loadData } from './client'
 import type { Approvals, ApprovalsData } from './types/manager'
 
 export function getApprovalsData(): Promise<ApprovalsData> {
-  return fromFixture<ApprovalsData>(() => import('./fixtures/manager/approvals.json') as Promise<{ default: ApprovalsData }>)
+  return dataSource() === 'api' ? fetchApprovalsData() : loadData<ApprovalsData>('manager/approvals')
 }
 
 export async function getApprovals(): Promise<Approvals> {

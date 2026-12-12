@@ -1,0 +1,63 @@
+[
+ {
+  "id": "00000000-0000-0000-0000-000000000001",
+  "name": "Baseline",
+  "kind": "BASELINE",
+  "parameters": {
+   "referenceDate": "2026-12-10",
+   "reportingStart": "2026-01-01",
+   "reportingEnd": "2026-12-10",
+   "shortCourseMaxHours": 20,
+   "trainingWarningDaysShort": 15,
+   "trainingWarningDaysLong": 30,
+   "certificationWarningDays": 60,
+   "roleRegexMode": "CONTAINS",
+   "currency": "EUR"
+  },
+  "currentRunId": "1cdc83b8-1b81-420d-b4a0-e5b6c3a21a22",
+  "createdBy": "system",
+  "createdAt": "2026-12-11T22:57:11.892562Z",
+  "updatedAt": "2026-12-12T00:14:37.985074Z",
+  "currentRun": {
+   "runId": "1cdc83b8-1b81-420d-b4a0-e5b6c3a21a22",
+   "scenarioId": "00000000-0000-0000-0000-000000000001",
+   "referenceDate": "2026-12-10",
+   "status": "COMPLETED",
+   "startedAt": "2026-12-12T00:14:36.648073Z",
+   "finishedAt": "2026-12-12T00:14:37.985074Z",
+   "population": {
+    "people": 2361,
+    "active": 1246
+   },
+   "obligations": {
+    "total": 8755,
+    "byStatus": {
+     "COMPLIANT": 698,
+     "AT_RISK": 156,
+     "NON_COMPLIANT": 7901
+    }
+   },
+   "people": {
+    "byState": {
+     "NON_COMPLIANT": 1192,
+     "UNRESOLVED": 2,
+     "AT_RISK": 20,
+     "COMPLIANT": 32,
+     "NOT_APPLICABLE": 0
+    }
+   },
+   "rates": {
+    "obligation": {
+     "numerator": 854,
+     "denominator": 8755,
+     "value": 9.754426
+    },
+    "employee": {
+     "numerator": 52,
+     "denominator": 1244,
+     "value": 4.180064
+    }
+   }
+  }
+ }
+]

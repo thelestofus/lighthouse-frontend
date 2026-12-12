@@ -6,6 +6,7 @@ import { StateBadge } from '../../components/StateBadge/StateBadge'
 import type { StateKey } from '../../components/StateBadge/StateBadge'
 import { useI18n } from '../../i18n/useI18n'
 import type { CourseAdminDetail } from '../../services/types/training-admin'
+import { CourseProblemText } from './CourseProblemText'
 import type { CourseAdminState } from './useCourseAdminState'
 import styles from './CourseDetail.module.css'
 
@@ -58,7 +59,7 @@ function DeactivateModal({ detail, state }: ModalsProps) {
   const code = obligations?.code ?? ''
   const done = !state.active
   const confirm = (
-    <Button kind="danger" onClick={state.deactivate}>
+    <Button kind="danger" busy={state.busy} onClick={state.deactivate}>
       {t('Deactivate course')}
     </Button>
   )
@@ -77,6 +78,7 @@ function DeactivateModal({ detail, state }: ModalsProps) {
             />
           </div>
           <TextArea label={t('Reason')} rows={3} value={state.reason} onChange={(event) => state.setReason(event.target.value)} />
+          {state.problem && <CourseProblemText problem={state.problem} adding={false} />}
         </div>
       )}
     </Modal>
@@ -86,13 +88,20 @@ function DeactivateModal({ detail, state }: ModalsProps) {
 function ActivateModal({ detail, state }: ModalsProps) {
   const { t, fmt } = useI18n()
   const done = state.active
-  const confirm = <Button onClick={state.activate}>{t('Activate')}</Button>
+  const confirm = (
+    <Button busy={state.busy} onClick={state.activate}>
+      {t('Activate')}
+    </Button>
+  )
   return (
     <Modal open={state.modal === 'act'} onClose={state.close} title={t('Activate {0} again?', detail.course.title)} footer={<Footer done={done} confirm={confirm} state={state} />}>
       {done ? (
         <Outcome state="Active" label={t('Active again')} text={t('New enrolments and assignments are open again from {0}.', fmt.date(detail.referenceDate))} />
       ) : (
-        <p className={styles.paragraph}>{t('People can enrol in it and be assigned it again, including PIFOR {0} for people who join a training group.', detail.obligations?.code ?? '')}</p>
+        <>
+          <p className={styles.paragraph}>{t('People can enrol in it and be assigned it again, including PIFOR {0} for people who join a training group.', detail.obligations?.code ?? '')}</p>
+          {state.problem && <CourseProblemText problem={state.problem} adding={false} />}
+        </>
       )}
     </Modal>
   )

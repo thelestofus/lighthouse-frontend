@@ -1,0 +1,89 @@
+{
+    "items": [
+        {
+            "id": "39b8ac55-316a-4ccd-90f0-02d270ece76f",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-AWVW7CXE",
+                "state": "PENDING"
+            },
+            "sourceEventId": "908d5b6d-64dc-49cd-a769-f722ef7ca20e",
+            "createdAt": "2026-12-12T00:14:41.555240Z",
+            "readAt": null
+        },
+        {
+            "id": "41fe77fd-ed9b-4264-b0da-a6e13d870e0d",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-AWVW7CXE",
+                "state": "PENDING"
+            },
+            "sourceEventId": "4b9c67d0-f21e-422e-bc77-c2e27990c545",
+            "createdAt": "2026-12-12T00:14:41.534696Z",
+            "readAt": null
+        },
+        {
+            "id": "b3fbf228-534e-47a7-9e5a-fc5a415078b4",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-QLQKAKZK",
+                "state": "PENDING"
+            },
+            "sourceEventId": "b662cc2c-b089-4044-8b10-de5e24447064",
+            "createdAt": "2026-12-12T00:13:59.330890Z",
+            "readAt": null
+        },
+        {
+            "id": "c8bacdd0-6d83-493d-8571-7a77a86434cd",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-QLQKAKZK",
+                "state": "PENDING"
+            },
+            "sourceEventId": "66284bd6-63b8-44cf-b430-22b9216e63f5",
+            "createdAt": "2026-12-12T00:13:59.309839Z",
+            "readAt": null
+        },
+        {
+            "id": "f3754e45-ba7d-4f78-bf49-fe6a83cb068c",
+            "type": "RECOMMENDATION_RECEIVED",
+            "params": {
+                "assignmentId": "A0242",
+                "courseId": "C00242"
+            },
+            "sourceEventId": "1e66e235-4755-4603-b9f2-47748962e2d1",
+            "createdAt": "2026-12-12T00:13:02.205750Z",
+            "readAt": null
+        },
+        {
+            "id": "a8baf655-9afa-4636-9a2e-7392ca6f0139",
+            "type": "RECOMMENDATION_RECEIVED",
+            "params": {
+                "assignmentId": "A0122",
+                "courseId": "C00122"
+            },
+            "sourceEventId": "3cfbddc9-8809-426f-bed5-aac402ec8162",
+            "createdAt": "2026-12-12T00:13:01.532336Z",
+            "readAt": null
+        },
+        {
+            "id": "b1e84381-f743-474c-a120-ca54092e5c60",
+            "type": "CERTIFICATION_VALIDATED",
+            "params": {
+                "certificationId": "CERT002",
+                "state": "VALIDATED"
+            },
+            "sourceEventId": "8cd206d0-664b-4c9e-9b4b-d9ffd9b4fb07",
+            "createdAt": "2026-12-12T00:12:58.701637Z",
+            "readAt": null
+        }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalItems": 7,
+    "totalPages": 1
+}

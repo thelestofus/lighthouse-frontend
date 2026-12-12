@@ -1,15 +1,48 @@
+import { ApiError } from './api'
+import { todayIso } from './api-pages'
 import { getCatalogueAdminData, nextCourseId } from './catalogue-admin'
-import { afterLatency, fromFixture } from './client'
+import { createApiCourse, fetchCourse, mapCourseRecord, updateApiCourse } from './catalogue-api'
+import { afterLatency, dataSource, loadData } from './client'
+import { parseCourseForm } from '../lib/courseForm'
+import type { FieldProblem } from '../lib/courseForm'
+import type { ApiCourseCommand } from './types/learning-api'
 import type { CatalogueCourseRecord, CourseForm, CourseFormData, CourseFormValues } from './types/training-admin'
 
 const MINUTES_PER_HOUR = 60
+const DURATION_DECIMALS = 6
+const BLANK_COURSE: CourseFormValues = {
+  title: '',
+  provider: '',
+  providerContentId: '',
+  category: '',
+  durationHours: '',
+  durationMinutes: '',
+  cost: '0',
+  url: '',
+  active: true,
+  description: '',
+  descriptionOrigin: '',
+}
+const FIELD_PROBLEMS: Readonly<Record<string, FieldProblem[]>> = {
+  title: ['titleLong'],
+  providerContentId: ['contentIdLong'],
+  externalUrl: ['urlLong'],
+  durationHours: ['durNum'],
+  costEur: ['cost'],
+  completeWhenActive: ['prov', 'url'],
+}
 
 function getFormData(): Promise<CourseFormData> {
-  return fromFixture<CourseFormData>(() => import('./fixtures/training/course-form.json') as Promise<{ default: CourseFormData }>)
+  return loadData<CourseFormData>('training/course-form')
 }
 
 function sortedUnique(values: string[]): string[] {
-  return [...new Set(values)].sort()
+  return [...new Set(values)].filter(Boolean).sort()
+}
+
+function blankToNull(value: string): string | null {
+  const text = value.trim()
+  return text === '' ? null : text
 }
 
 function splitDuration(hours: number | null): { durationHours: string; durationMinutes: string } {
@@ -33,7 +66,32 @@ function editValues(course: CatalogueCourseRecord, extras: CourseFormData['edit'
   }
 }
 
+function listingsOf(courses: CatalogueCourseRecord[]): Pick<CourseForm, 'providers' | 'categories' | 'nextCourseId' | 'candidates'> {
+  return {
+    providers: sortedUnique(courses.map((item) => item.provider)),
+    categories: sortedUnique(courses.map((item) => item.category)),
+    nextCourseId: nextCourseId(courses),
+    candidates: courses.map(({ id, title, provider }) => ({ id, title, provider })),
+  }
+}
+
+async function getCourseFormFromApi(courseId: string | null): Promise<CourseForm | null> {
+  const [catalogue, found] = await Promise.all([getCatalogueAdminData(), courseId === null ? null : fetchCourse(courseId)])
+  if (courseId !== null && !found) return null
+  return {
+    mode: found ? 'edit' : 'add',
+    courseId,
+    referenceDate: todayIso(),
+    reviewer: '',
+    initial: found ? editValues(mapCourseRecord(found), { url: found.url ?? '', description: '', descriptionOrigin: '' }) : BLANK_COURSE,
+    ...listingsOf(catalogue.courses),
+    pifor: null,
+    version: found?.version ?? null,
+  }
+}
+
 export async function getCourseForm(courseId: string | null): Promise<CourseForm | null> {
+  if (dataSource() === 'api') return getCourseFormFromApi(courseId)
   const [catalogue, form] = await Promise.all([getCatalogueAdminData(), getFormData()])
   const course = courseId === null ? null : catalogue.courses.find((item) => item.id === courseId)
   if (courseId !== null && !course) return null
@@ -44,14 +102,50 @@ export async function getCourseForm(courseId: string | null): Promise<CourseForm
     referenceDate: form.referenceDate,
     reviewer: form.reviewer,
     initial: course ? editValues(course, extras) : form.newCourse,
-    providers: sortedUnique(catalogue.courses.map((item) => item.provider)),
-    categories: sortedUnique(catalogue.courses.map((item) => item.category)),
-    nextCourseId: nextCourseId(catalogue.courses),
-    candidates: catalogue.courses.map(({ id, title, provider }) => ({ id, title, provider })),
+    ...listingsOf(catalogue.courses),
     pifor: extras ? form.pifor : null,
+    version: null,
   }
 }
 
-export function saveCourseForm(): Promise<void> {
-  return afterLatency(undefined)
+function commandOf(form: CourseForm, values: CourseFormValues): ApiCourseCommand {
+  const parsed = parseCourseForm(values)
+  return {
+    courseId: form.courseId ?? form.nextCourseId,
+    title: parsed.title,
+    provider: blankToNull(values.provider),
+    providerContentId: blankToNull(values.providerContentId),
+    category: blankToNull(values.category),
+    durationHours: parsed.durationKnown ? Number((parsed.minutes / MINUTES_PER_HOUR).toFixed(DURATION_DECIMALS)) : null,
+    costEur: parsed.cost,
+    active: values.active,
+    externalUrl: blankToNull(parsed.url),
+    expectedVersion: form.version,
+  }
+}
+
+export function activationCommand(course: CatalogueCourseRecord, url: string | null, version: number | null): ApiCourseCommand {
+  return {
+    courseId: course.id,
+    title: course.title,
+    provider: blankToNull(course.provider),
+    providerContentId: blankToNull(course.providerContentId),
+    category: blankToNull(course.category),
+    durationHours: course.durationHours,
+    costEur: course.costEur,
+    active: true,
+    externalUrl: url,
+    expectedVersion: version,
+  }
+}
+
+export async function saveCourseForm(form: CourseForm, values: CourseFormValues): Promise<void> {
+  if (dataSource() !== 'api') return afterLatency(undefined)
+  const command = commandOf(form, values)
+  await (form.mode === 'add' ? createApiCourse(command) : updateApiCourse(form.courseId ?? '', command))
+}
+
+export function serverProblemsOf(error: unknown): FieldProblem[] {
+  if (!(error instanceof ApiError) || error.kind !== 'invalid') return []
+  return [...new Set(error.fieldErrors.flatMap((entry) => FIELD_PROBLEMS[entry.field] ?? []))]
 }

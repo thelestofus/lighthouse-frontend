@@ -19,7 +19,7 @@ export interface AuditTable {
 
 export function useAuditTable(entries: readonly AuditEntry[], onOpen: (id: string) => void): AuditTable {
   const { t, fmt } = useI18n()
-  const change = (entry: AuditEntry) => (entry.before === 'Not applicable' ? t(entry.after) : t(`${entry.before} → ${entry.after}`))
+  const change = (entry: AuditEntry) => (entry.before === 'Not applicable' ? t(entry.after, ...(entry.afterValues ?? [])) : t(`${entry.before} → ${entry.after}`))
   const columns: Column<AuditEntry>[] = [
     {
       id: 'when',
@@ -40,7 +40,7 @@ export function useAuditTable(entries: readonly AuditEntry[], onOpen: (id: strin
         </>
       ),
     },
-    { id: 'event', label: t('Event'), width: 27, sortValue: (entry) => textSortValue(t(entry.event)), render: (entry) => <CellOpen onClick={() => onOpen(entry.id)}>{t(entry.event)}</CellOpen> },
+    { id: 'event', label: t('Event'), width: 27, sortValue: (entry) => textSortValue(t(entry.event, ...(entry.eventValues ?? []))), render: (entry) => <CellOpen onClick={() => onOpen(entry.id)}>{t(entry.event, ...(entry.eventValues ?? []))}</CellOpen> },
     { id: 'chg', label: t('Change'), width: 24, sortValue: (entry) => textSortValue(change(entry)), render: (entry) => <CellMuted>{change(entry)}</CellMuted> },
     { id: 'src', label: t('Source'), width: 15, sortValue: (entry) => textSortValue(t(entry.sourceFile)), render: (entry) => <CellMuted>{t(entry.sourceFile)}</CellMuted> },
   ]

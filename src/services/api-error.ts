@@ -22,7 +22,10 @@ export interface ApiErrorDetails {
   correlationId: string
   fieldErrors: FieldError[]
   retryAfterSeconds: number | null
+  extensions?: Readonly<Record<string, unknown>>
 }
+
+const STANDARD_MEMBERS = ['type', 'title', 'status', 'detail', 'instance', 'errors', 'correlationId']
 
 const KIND_BY_STATUS: Readonly<Record<number, ApiErrorKind>> = {
   400: 'invalid',
@@ -42,6 +45,7 @@ export class ApiError extends Error {
   readonly correlationId: string
   readonly fieldErrors: FieldError[]
   readonly retryAfterSeconds: number | null
+  readonly extensions: Readonly<Record<string, unknown>>
 
   constructor(details: ApiErrorDetails) {
     super(details.title)
@@ -53,6 +57,12 @@ export class ApiError extends Error {
     this.correlationId = details.correlationId
     this.fieldErrors = details.fieldErrors
     this.retryAfterSeconds = details.retryAfterSeconds
+    this.extensions = details.extensions ?? {}
+  }
+
+  extension<T>(name: string, isValid: (value: unknown) => value is T): T | null {
+    const value = this.extensions[name]
+    return isValid(value) ? value : null
   }
 
   get kind(): ApiErrorKind {
@@ -79,6 +89,10 @@ function retryAfter(header: string | null): number | null {
   return header !== null && Number.isFinite(seconds) && seconds >= 0 ? seconds : null
 }
 
+function extensionsOf(body: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(body).filter(([name]) => !STANDARD_MEMBERS.includes(name)))
+}
+
 async function problemBody(response: Response): Promise<Record<string, unknown>> {
   if (!(response.headers.get('Content-Type') ?? '').includes('application/problem+json')) return {}
   try {
@@ -99,5 +113,6 @@ export async function apiErrorFrom(response: Response, fallbackCorrelationId: st
     correlationId: text(body.correlationId) || response.headers.get('X-Correlation-Id') || fallbackCorrelationId,
     fieldErrors: fieldErrors(body.errors),
     retryAfterSeconds: retryAfter(response.headers.get('Retry-After')),
+    extensions: extensionsOf(body),
   })
 }

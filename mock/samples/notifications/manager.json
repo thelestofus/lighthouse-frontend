@@ -1,0 +1,128 @@
+{
+    "items": [
+        {
+            "id": "81ee4d3d-21a5-4db2-9152-edf15ad61180",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-AWVW7CXE",
+                "state": "PENDING"
+            },
+            "sourceEventId": "ba0325b5-be4e-4bac-8209-f94b84c1e3a3",
+            "createdAt": "2026-12-12T00:14:41.500858Z",
+            "readAt": null
+        },
+        {
+            "id": "a29ce230-4c04-41cf-a2bd-a267308e994e",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "SMOKE-PAID",
+                "requestId": "REQ-QLQKAKZK",
+                "state": "PENDING"
+            },
+            "sourceEventId": "969300c3-824d-4b34-9a8f-24b90d205e1b",
+            "createdAt": "2026-12-12T00:13:59.265496Z",
+            "readAt": null
+        },
+        {
+            "id": "26389560-2011-48a6-8607-b4b709ef75e6",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00100",
+                "requestId": "R100",
+                "state": "PENDING"
+            },
+            "sourceEventId": "e51d10cd-1fc6-4087-9413-7d34897d7ba6",
+            "createdAt": "2026-12-12T00:13:03.477682Z",
+            "readAt": null
+        },
+        {
+            "id": "910d78d1-aae2-428c-ab24-e4c25933641a",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00096",
+                "requestId": "R096",
+                "state": "PENDING"
+            },
+            "sourceEventId": "c50bae40-3c9b-456e-92c0-09744c367563",
+            "createdAt": "2026-12-12T00:13:03.438967Z",
+            "readAt": null
+        },
+        {
+            "id": "2a69ffb2-c095-4b20-86eb-8a4bae27e374",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00088",
+                "requestId": "R088",
+                "state": "PENDING"
+            },
+            "sourceEventId": "1a31ec47-0379-4b72-8a6f-5988f15c7583",
+            "createdAt": "2026-12-12T00:13:03.387794Z",
+            "readAt": null
+        },
+        {
+            "id": "614eb74e-60a6-49aa-ac4d-c77b9d917d28",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00086",
+                "requestId": "R086",
+                "state": "PENDING"
+            },
+            "sourceEventId": "bccacb2c-33f2-488d-8c7f-92e8648d7b04",
+            "createdAt": "2026-12-12T00:13:03.379059Z",
+            "readAt": null
+        },
+        {
+            "id": "fc381714-7373-4587-aeee-5f8b77920772",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00074",
+                "requestId": "R074",
+                "state": "PENDING"
+            },
+            "sourceEventId": "6c4276e2-3222-4de5-a9c6-9d58623e0f67",
+            "createdAt": "2026-12-12T00:13:03.310118Z",
+            "readAt": null
+        },
+        {
+            "id": "c7f22013-f0df-4d28-b6d0-e47088050836",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00055",
+                "requestId": "R055",
+                "state": "PENDING"
+            },
+            "sourceEventId": "b1229bad-e740-4e2c-911f-7ea38cf73b08",
+            "createdAt": "2026-12-12T00:13:03.197977Z",
+            "readAt": null
+        },
+        {
+            "id": "addbd93e-06ab-4a69-aa33-6bc2a970c622",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00054",
+                "requestId": "R054",
+                "state": "PENDING"
+            },
+            "sourceEventId": "e81a48cd-fd5c-4de2-9005-1c2b2322b1ee",
+            "createdAt": "2026-12-12T00:13:03.192728Z",
+            "readAt": null
+        },
+        {
+            "id": "a2d40882-9cf2-4376-b95f-f636ddd2ffc1",
+            "type": "APPROVAL_PENDING",
+            "params": {
+                "courseId": "C00005",
+                "requestId": "R005",
+                "state": "PENDING"
+            },
+            "sourceEventId": "abd07ed4-0715-4a09-b84a-efd10555e6b6",
+            "createdAt": "2026-12-12T00:13:02.943303Z",
+            "readAt": null
+        }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalItems": 10,
+    "totalPages": 1
+}

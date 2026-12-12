@@ -12,7 +12,7 @@ import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { Toast } from '../../components/Toast/Toast'
 import { useNotifications } from '../../hooks/useNotifications'
 import { useI18n } from '../../i18n/useI18n'
-import { countUnread } from '../../services/notifications'
+import { countUnread, markNotificationRead } from '../../services/notifications'
 import type { NotificationsView } from '../../services/types/employee-learning'
 import { NotificationRow } from './notifications/NotificationRow'
 import { SegmentedFilter } from './notifications/SegmentedFilter'
@@ -42,18 +42,29 @@ function NotificationsContent({ view }: { view: NotificationsView }) {
   const [read, setRead] = useState<string[]>(view.initial.read)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(view.initial.toast)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const unread = countUnread(view.items, read)
   const summary = useUnreadSummary(unread)
   const shown = view.items.filter((item) => filter === 'all' || (item.unread && !read.includes(item.id)))
 
-  const markOne = (id: string) => {
-    setRead([...read, id])
-    setToast(t('Marked as read.'))
+  const markIds = async (ids: string[]): Promise<string[]> => {
+    setBusy(true)
+    setFailed(false)
+    const results = await Promise.allSettled(ids.map(markNotificationRead))
+    const done = ids.filter((_, index) => results[index]?.status === 'fulfilled')
+    setRead((current) => [...current, ...done])
+    setFailed(done.length < ids.length)
+    setBusy(false)
+    return done
   }
-  const markAll = () => {
-    setRead(view.items.map((item) => item.id))
+  const markOne = async (id: string) => {
+    if ((await markIds([id])).length > 0) setToast(t('Marked as read.'))
+  }
+  const markAll = async () => {
     setConfirmOpen(false)
-    setToast(unread === 1 ? t('1 notification marked as read.') : t('{0} notifications marked as read.', unread))
+    const done = await markIds(view.items.filter((item) => item.unread && !read.includes(item.id)).map((item) => item.id))
+    if (done.length > 0) setToast(done.length === 1 ? t('1 notification marked as read.') : t('{0} notifications marked as read.', done.length))
   }
 
   return (
@@ -63,7 +74,7 @@ function NotificationsContent({ view }: { view: NotificationsView }) {
         subtitle={`${summary} ${t('Shown in the app only. No email is sent.')}`}
         actions={
           unread > 0 ? (
-            <Button kind="out" onClick={() => setConfirmOpen(true)}>
+            <Button kind="out" busy={busy} onClick={() => setConfirmOpen(true)}>
               {t('Mark all as read')}
             </Button>
           ) : (
@@ -74,11 +85,16 @@ function NotificationsContent({ view }: { view: NotificationsView }) {
         }
       />
       <div className={styles.stack}>
+        {failed && (
+          <p role="alert" className={styles.failure}>
+            {t('Some notifications could not be marked as read. Try again.')}
+          </p>
+        )}
         <SegmentedFilter active={filter} allLabel={t('All ({0})', view.items.length)} unreadLabel={t('Unread ({0})', unread)} onSelect={setFilter} />
         {shown.length > 0 ? (
           <ul className={styles.list}>
             {shown.map((item) => (
-              <NotificationRow key={item.id} item={item} unread={item.unread && !read.includes(item.id)} onMarkRead={() => markOne(item.id)} />
+              <NotificationRow key={item.id} item={item} unread={item.unread && !read.includes(item.id)} busy={busy} onMarkRead={() => void markOne(item.id)} />
             ))}
           </ul>
         ) : (
@@ -102,7 +118,7 @@ function NotificationsContent({ view }: { view: NotificationsView }) {
             <Button kind="out" onClick={() => setConfirmOpen(false)}>
               {t('Cancel')}
             </Button>
-            <Button aria-label={t('Mark all as read now')} onClick={markAll}>
+            <Button aria-label={t('Mark all as read now')} busy={busy} onClick={() => void markAll()}>
               {t('Mark all as read')}
             </Button>
           </>

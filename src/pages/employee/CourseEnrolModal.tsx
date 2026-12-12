@@ -4,7 +4,7 @@ import { Cover } from '../../components/Cover/Cover'
 import { Modal } from '../../components/Modal/Modal'
 import { OkMessage } from '../../components/Toast/OkMessage'
 import { useI18n } from '../../i18n/useI18n'
-import { PROVIDER_LABELS } from '../../services/types/employee-records'
+import { providerLabel } from '../../services/types/employee-records'
 import type { CatalogueCourse } from '../../services/types/employee-records'
 import { CourseMeta } from './CourseDetailParts'
 import styles from './CourseDetail.module.css'
@@ -44,7 +44,7 @@ function DoneBody({ course }: { course: CatalogueCourse }) {
   return (
     <div className={styles.enrolDone}>
       <OkMessage>{t('You are enrolled in {0}.', course.title)}</OkMessage>
-      <p>{t('It shows in My training as voluntary. Open it on {0} whenever you like.', PROVIDER_LABELS[course.provider])}</p>
+      <p>{t('It shows in My training as voluntary. Open it on {0} whenever you like.', providerLabel(course.provider))}</p>
     </div>
   )
 }

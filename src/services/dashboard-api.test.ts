@@ -1,0 +1,82 @@
+import fs from 'node:fs'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+function sample(name: string): string {
+  return fs.readFileSync(`mock/samples/dashboard/${name}`, 'utf8')
+}
+
+async function loadDashboard() {
+  vi.resetModules()
+  vi.doMock('./auth/config', () => ({ authConfig: { mode: 'demo' } }))
+  vi.stubEnv('VITE_DATA_SOURCE', 'api')
+  return import('./dashboard')
+}
+
+function stubFetch(body: string) {
+  const spy = vi.fn(async () => new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }))
+  vi.stubGlobal('fetch', spy)
+  return spy
+}
+
+function calledPath(spy: ReturnType<typeof stubFetch>): string {
+  return (spy.mock.calls[0] as unknown as [string])[0]
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+  vi.doUnmock('./auth/config')
+})
+
+describe('dashboard in api mode', () => {
+  it('maps the real response to the view model', async () => {
+    const spy = stubFetch(sample('dashboard.all.json'))
+    const { getDashboard } = await loadDashboard()
+    const data = await getDashboard('all')
+    expect(calledPath(spy)).toBe('/api/compliance/dashboard')
+    expect(data.scope.headline).toMatchObject({ rate: 4.18, people: 52, population: 1244, nonCompliant: 1192 })
+    expect(data.scope.status).toEqual({ completed: 952, notCompleted: null, inProgress: 222, notStarted: 555, missingHours: 697 })
+    expect(data.scope.kpis.map((kpi) => kpi.key)).toEqual(['req', 'impl', 'rate', 'hours', 'avg', 'dist', 'part', 'status', 'comp'])
+    expect(data.scope.kpis[3]).toMatchObject({ kpi: 'TOTAL_TRAINING_HOURS', title: 'Total training hours', source: null, narrative: null })
+    expect(data.businessUnits).toHaveLength(16)
+    expect(data.coverage.pluralsight).toBe('2026-10')
+  })
+
+  it('keeps a missing KPI value as null', async () => {
+    const body = JSON.parse(sample('dashboard.all.json'))
+    body.scopes.all.kpis[2].value = null
+    stubFetch(JSON.stringify(body))
+    const { getDashboard } = await loadDashboard()
+    const data = await getDashboard('all')
+    expect(data.scope.kpis[2]).toMatchObject({ key: 'rate', value: null })
+    expect(data.scope.kpis[3].value).not.toBeNull()
+  })
+
+  it('asks for the CACIB business unit when the scope is CACIB', async () => {
+    const spy = stubFetch(sample('dashboard.CACIB.json'))
+    const { getDashboard } = await loadDashboard()
+    const data = await getDashboard('cacib')
+    expect(calledPath(spy)).toBe('/api/compliance/dashboard?bu=CACIB')
+    expect(data.scope.headline.rate).toBe(7.1)
+    expect(data.scope.headline.obligations.courseRate).toBeNull()
+  })
+
+  it('maps the records behind a KPI with their source file and row', async () => {
+    const spy = stubFetch(sample('trace.TOTAL_TRAINING_HOURS.all.json'))
+    const { getKpiTrace, tracesAvailable } = await loadDashboard()
+    expect(tracesAvailable()).toBe(true)
+    const trace = await getKpiTrace('TOTAL_TRAINING_HOURS', null)
+    expect(calledPath(spy)).toBe('/api/compliance/kpis/TOTAL_TRAINING_HOURS/trace?page=0&size=10')
+    expect(trace).toMatchObject({ kpi: 'TOTAL_TRAINING_HOURS', numerator: null })
+    expect(trace.records[0]).toMatchObject({ type: 'ACTIVITY', status: 'Completed' })
+    expect(trace.records[0].sources[0]).toEqual({ fileName: '20261118_Extract_IFCAM - Copia.csv', rowNumber: 2907 })
+  })
+
+  it('sends the business unit scope on a trace', async () => {
+    const spy = stubFetch(sample('trace.EMPLOYEE_RATE.CACIB.json'))
+    const { getKpiTrace } = await loadDashboard()
+    const trace = await getKpiTrace('EMPLOYEE_RATE', 'CACIB')
+    expect(calledPath(spy)).toBe('/api/compliance/kpis/EMPLOYEE_RATE/trace?page=0&size=10&scopeType=BU&scopeKey=CACIB')
+    expect(trace.denominator).toBe(183)
+  })
+})

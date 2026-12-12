@@ -7,6 +7,6 @@ describe('getRequests', () => {
     expect(data.requests).toHaveLength(1)
     expect(data.requests[0]).toMatchObject({ id: 'R055', costEur: 0, sentOn: '2026-11-20', currentStep: 'Training', state: 'Pending', statusLabel: 'Waiting for Training' })
     expect(data.requests[0].steps.map((step) => step.status)).toEqual(['done', 'now', 'skip'])
-    expect(data.newRequest.catalogueTitles).toHaveLength(384)
+    expect(data.newRequest.courses).toHaveLength(384)
   })
 })

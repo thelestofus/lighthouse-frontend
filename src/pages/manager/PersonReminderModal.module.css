@@ -1,0 +1,31 @@
+.lead {
+  margin: 0;
+}
+
+.courses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: var(--size-260);
+  overflow-y: auto;
+  border-top: 1px solid var(--color-line);
+}
+
+.course {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-4) var(--space-8) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.deadline {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}

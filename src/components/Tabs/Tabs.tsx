@@ -9,6 +9,7 @@ export interface TabItem {
   key: string
   label: ReactNode
   to?: string
+  count?: string | number
 }
 
 export interface TabsProps {
@@ -25,6 +26,16 @@ function selectWithTransition(select: () => void) {
   document.startViewTransition(() => flushSync(select))
 }
 
+function Count({ value }: { value?: string | number }) {
+  if (value === undefined) return null
+  return (
+    <>
+      {' '}
+      <span className={styles.count}>{value}</span>
+    </>
+  )
+}
+
 function Indicator() {
   return <span aria-hidden="true" className={styles.indicator} />
 }
@@ -35,6 +46,7 @@ function LinkTab({ item }: { item: TabItem & { to: string } }) {
       {({ isActive }) => (
         <>
           {item.label}
+          <Count value={item.count} />
           {isActive && <Indicator />}
         </>
       )}
@@ -51,6 +63,7 @@ function ButtonTab({ item, active, onSelect }: { item: TabItem; active: boolean;
       onClick={() => !active && onSelect && selectWithTransition(() => onSelect(item.key))}
     >
       {item.label}
+      <Count value={item.count} />
       {active && <Indicator />}
     </button>
   )

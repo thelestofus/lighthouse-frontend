@@ -1,4 +1,5 @@
-import { fromFixture } from './client'
+import { dataSource, loadData } from './client'
+import { markReadInApi, notificationsFromApi } from './notifications-api'
 import type { NotificationItem, NotificationsView } from './types/employee-learning'
 
 export function countUnread(items: NotificationItem[], read: string[]): number {
@@ -6,5 +7,11 @@ export function countUnread(items: NotificationItem[], read: string[]): number {
 }
 
 export function getNotifications(): Promise<NotificationsView> {
-  return fromFixture<NotificationsView>(() => import('./fixtures/employee/notifications.json') as Promise<{ default: NotificationsView }>)
+  if (dataSource() === 'api') return notificationsFromApi()
+  return loadData<NotificationsView>('employee/notifications')
+}
+
+export function markNotificationRead(id: string): Promise<void> {
+  if (dataSource() === 'api') return markReadInApi(id)
+  return Promise.resolve()
 }

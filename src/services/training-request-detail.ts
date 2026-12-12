@@ -1,6 +1,9 @@
 import { getCatalogueAdminData } from './catalogue-admin'
-import { fromFixture } from './client'
+import { dayOf, todayIso } from './api-pages'
+import { dataSource, loadData } from './client'
 import { getTrainingApprovalsData, toApprovalRow } from './training-approvals'
+import { fetchTrainingRequest, trainingRecordFromApi } from './training-request-api'
+import type { ApiLearningRequest, ApiStage } from './types/learning-api'
 import type { RequestStep } from './types/manager'
 import type {
   ApprovalDecision,
@@ -12,9 +15,10 @@ import type {
 type Role = RequestStep['role']
 
 const ROLE_FLOW: Role[] = ['Manager', 'Training', 'Finance']
+const ROLE_OF_STAGE: Record<ApiStage, Role> = { MANAGER: 'Manager', TRAINING: 'Training', FINANCE: 'Finance' }
 
 function getDetailData(): Promise<TrainingRequestDetailData> {
-  return fromFixture<TrainingRequestDetailData>(() => import('./fixtures/training/training-request-detail.json') as Promise<{ default: TrainingRequestDetailData }>)
+  return loadData<TrainingRequestDetailData>('training/training-request-detail')
 }
 
 function roleOfStatus(status: string): Role | null {
@@ -45,7 +49,38 @@ function stepsOf(request: TrainingApprovalRow, decisions: ApprovalDecision[]): R
   })
 }
 
+export function trainingDetailFromApi(wire: ApiLearningRequest, referenceDate: string): TrainingRequestDetail {
+  const request = toApprovalRow(trainingRecordFromApi(wire), referenceDate)
+  const awaitingTraining = wire.state === 'PENDING' && wire.stage === 'TRAINING'
+  return {
+    referenceDate,
+    reviewer: '',
+    request,
+    hasRecord: false,
+    justification: wire.justification,
+    catalogueCostEur: null,
+    durationHours: wire.durationHours,
+    catalogueRow: null,
+    requestRow: 0,
+    requestCount: 0,
+    manager: wire.manager,
+    costCentre: null,
+    decisions: wire.decisions.map((item) => ({ role: ROLE_OF_STAGE[item.role], outcome: item.outcome === 'APPROVE' ? 'Approved' : 'Rejected', date: dayOf(item.date) ?? '' })),
+    steps: wire.steps.map((step) => ({ role: ROLE_OF_STAGE[step.role], status: step.status, date: dayOf(step.date) ?? (step.status === 'now' ? dayOf(wire.waitingSince) : null) })),
+    otherRequests: [],
+    brief: null,
+    completion: null,
+    target: awaitingTraining ? { stage: 'TRAINING', version: wire.version } : null,
+  }
+}
+
+async function getTrainingRequestDetailFromApi(requestId: string): Promise<TrainingRequestDetail | null> {
+  const wire = await fetchTrainingRequest(requestId)
+  return wire ? trainingDetailFromApi(wire, todayIso()) : null
+}
+
 export async function getTrainingRequestDetail(requestId: string): Promise<TrainingRequestDetail | null> {
+  if (dataSource() === 'api') return getTrainingRequestDetailFromApi(requestId)
   const [approvals, detail, catalogue] = await Promise.all([getTrainingApprovalsData(), getDetailData(), getCatalogueAdminData()])
   const index = approvals.requests.findIndex((item) => item.id === requestId)
   const record = approvals.requests[index]
@@ -73,5 +108,6 @@ export async function getTrainingRequestDetail(requestId: string): Promise<Train
     otherRequests: approvals.requests.filter((item) => item.person === record.person && item.id !== requestId).map((item) => item.id),
     brief: extras?.brief ?? null,
     completion: extras?.completion ?? null,
+    target: request.decidable ? { stage: 'TRAINING', version: 0 } : null,
   }
 }

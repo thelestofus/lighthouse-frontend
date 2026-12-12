@@ -12,6 +12,7 @@ import { useCatalogue } from '../../hooks/useCatalogue'
 import { useCatalogueBrowser } from '../../hooks/useCatalogueBrowser'
 import type { CatalogueBrowser } from '../../hooks/useCatalogueBrowser'
 import { useI18n } from '../../i18n/useI18n'
+import { providerLabel } from '../../services/types/employee-records'
 import type { Catalogue as CatalogueData } from '../../services/types/employee-records'
 import { CatalogueFilters, CatalogueTry } from './catalogue/CatalogueFilters'
 import { CataloguePager } from './catalogue/CataloguePager'
@@ -71,6 +72,16 @@ function CatalogueResults({ browser, catalogue }: { browser: CatalogueBrowser; c
   )
 }
 
+const KNOWN_PROVIDERS = ['IFCAM', 'LinkedIn', 'Pluralsight']
+
+function CatalogueSubtitle({ catalogue }: { catalogue: CatalogueData }) {
+  const { t } = useI18n()
+  const count = catalogue.courses.length
+  const classic = catalogue.courses.every((course) => course.costEur === 0 && KNOWN_PROVIDERS.includes(course.provider))
+  if (classic) return t('{0} courses from IFCAM, LinkedIn Learning and Pluralsight, all free.', count)
+  return t('{0} courses from {1}.', count, catalogue.providers.map(providerLabel).join(', '))
+}
+
 function CatalogueContent({ catalogue }: { catalogue: CatalogueData }) {
   const { t } = useI18n()
   const browser = useCatalogueBrowser(catalogue)
@@ -78,12 +89,12 @@ function CatalogueContent({ catalogue }: { catalogue: CatalogueData }) {
     <>
       <PageHeader
         title={t('Catalogue')}
-        subtitle={t('{0} courses from IFCAM, LinkedIn Learning and Pluralsight, all free.', catalogue.courses.length)}
+        subtitle={<CatalogueSubtitle catalogue={catalogue} />}
       />
       <div className={styles.body}>
         <div className={styles.controls}>
           <CatalogueSearch browser={browser} />
-          <CatalogueTry browser={browser} example={catalogue.exampleQuery} />
+          {catalogue.exampleQuery && <CatalogueTry browser={browser} example={catalogue.exampleQuery} />}
           <CatalogueFilters browser={browser} catalogue={catalogue} />
         </div>
         <div className={styles.results}>

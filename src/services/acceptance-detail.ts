@@ -1,9 +1,9 @@
-import { fromFixture } from './client'
+import { loadData } from './client'
 import { getAcceptance } from './acceptance'
 import type { AcceptanceDetail, AcceptanceDetailFixture } from './types/training-ops'
 
 function loadFixture(): Promise<AcceptanceDetailFixture> {
-  return fromFixture<AcceptanceDetailFixture>(() => import('./fixtures/training/acceptance-detail.json') as Promise<{ default: AcceptanceDetailFixture }>)
+  return loadData<AcceptanceDetailFixture>('training/acceptance-detail')
 }
 
 export async function getAcceptanceDetail(caseId: string): Promise<AcceptanceDetail | null> {

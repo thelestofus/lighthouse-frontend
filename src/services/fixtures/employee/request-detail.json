@@ -70,26 +70,28 @@
       "state": "Pending"
     }
   ],
-  "cancelledHistory": [
-    {
-      "date": "2026-12-10",
-      "actor": "Adriana Esteves",
-      "what": "Request cancelled",
-      "state": "Rejected"
-    },
-    {
-      "date": "2026-11-21",
-      "actor": "Adriana Ramos",
-      "what": "Approved by the Manager",
-      "state": "Approved"
-    },
-    {
-      "date": "2026-11-20",
-      "actor": "Adriana Esteves",
-      "what": "Request sent to Adriana Ramos",
-      "state": "Pending"
-    }
-  ],
-  "cancelledLabel": "Cancelled",
-  "cancelledState": "Not Applicable"
+  "cancellation": {
+    "history": [
+      {
+        "date": "2026-12-10",
+        "actor": "Adriana Esteves",
+        "what": "Request cancelled",
+        "state": "Rejected"
+      },
+      {
+        "date": "2026-11-21",
+        "actor": "Adriana Ramos",
+        "what": "Approved by the Manager",
+        "state": "Approved"
+      },
+      {
+        "date": "2026-11-20",
+        "actor": "Adriana Esteves",
+        "what": "Request sent to Adriana Ramos",
+        "state": "Pending"
+      }
+    ],
+    "label": "Cancelled",
+    "state": "Not Applicable"
+  }
 }

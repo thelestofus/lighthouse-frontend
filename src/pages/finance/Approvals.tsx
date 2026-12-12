@@ -1,7 +1,6 @@
 import { Fragment } from 'react'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
-import { ButtonLink } from '../../components/Button/Button'
 import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../components/DataTable'
 import type { Column, FilterControl } from '../../components/DataTable'
 import { Icon } from '../../components/Icon/Icon'
@@ -28,9 +27,10 @@ function Stage({ name, count }: { name: string; count: string }) {
 
 function InboxEmpty({ inbox }: { inbox: FinanceInbox }) {
   const { t, fmt } = useI18n()
+  const { paidWithManagers, paidWithTraining } = inbox
   const stages = [
-    { name: t('Managers'), count: t('{0} paid', inbox.paidWithManagers) },
-    { name: t('Training'), count: t('{0} paid', inbox.paidWithTraining) },
+    { name: t('Managers'), count: paidWithManagers === null ? t('missing') : t('{0} paid', paidWithManagers) },
+    { name: t('Training'), count: paidWithTraining === null ? t('missing') : t('{0} paid', paidWithTraining) },
     { name: t('Finance'), count: fmt.integer(inbox.waitingForFinance) },
   ]
   return (
@@ -39,7 +39,9 @@ function InboxEmpty({ inbox }: { inbox: FinanceInbox }) {
         <Icon name="inbox" size={26} strokeWidth={1.4} />
       </span>
       <div className={styles.inboxTitle}>{t('Nothing to decide')}</div>
-      <div className={styles.inboxText}>{t('{0} paid requests are with Training and {1} with Managers. Each one reaches Finance after Training approves it.', inbox.paidWithTraining, inbox.paidWithManagers)}</div>
+      <div className={styles.inboxText}>
+        {paidWithManagers !== null && paidWithTraining !== null ? t('{0} paid requests are with Training and {1} with Managers. Each one reaches Finance after Training approves it.', paidWithTraining, paidWithManagers) : t('Each paid request reaches Finance after Training approves it.')}
+      </div>
       <ul aria-label={t('Where paid requests are now')} className={styles.stages}>
         {stages.map((stage, index) => (
           <Fragment key={stage.name}>
@@ -56,7 +58,7 @@ function InboxEmpty({ inbox }: { inbox: FinanceInbox }) {
   )
 }
 
-function DecidedTable({ rows }: { rows: readonly FinanceRow[] }) {
+function RequestsTable({ rows, caption }: { rows: readonly FinanceRow[]; caption: string }) {
   const { t, fmt } = useI18n()
   const columns: Column<FinanceRow>[] = [
     { id: 'req', label: t('Request'), width: 8, sortValue: (r) => textSortValue(r.id), render: (r) => <CellLink to={paths.finance.approval(r.id)}>{r.id}</CellLink> },
@@ -73,23 +75,11 @@ function DecidedTable({ rows }: { rows: readonly FinanceRow[] }) {
         </>
       ),
     },
-    { id: 'course', label: t('Course'), width: 26, sortValue: (r) => textSortValue(r.course), render: (r) => <span className={styles.course}>{r.course}</span> },
+    { id: 'course', label: t('Course'), width: 33, sortValue: (r) => textSortValue(r.course), render: (r) => <span className={styles.course}>{r.course}</span> },
     { id: 'cost', label: t('Cost'), width: 8, align: 'right', numeric: true, sortValue: (r) => r.cost.amount, render: (r) => fmt.money(r.cost.amount, r.cost.currency) },
-    { id: 'reached', label: t('Reached Finance'), width: 13, numeric: true, sortValue: (r) => r.reachedFinance, render: (r) => <CellMuted>{fmt.date(r.reachedFinance)}</CellMuted> },
-    { id: 'decided', label: t('Decided'), width: 10, numeric: true, sortValue: (r) => r.decided, render: (r) => fmt.date(r.decided) },
+    { id: 'reached', label: t('Reached Finance'), width: 13, numeric: true, sortValue: (r) => r.reachedFinance ?? '', render: (r) => <CellMuted>{fmt.date(r.reachedFinance ?? '')}</CellMuted> },
+    { id: 'decided', label: t('Decided'), width: 10, numeric: true, sortValue: (r) => r.decided ?? '', render: (r) => fmt.date(r.decided ?? '') },
     { id: 'status', label: t('Decision'), width: 10, sortValue: (r) => textSortValue(r.decision), render: (r) => <StateBadge state={r.decision} /> },
-    {
-      id: 'act',
-      label: '',
-      width: 7,
-      align: 'right',
-      sortable: false,
-      render: (r) => (
-        <ButtonLink to={paths.finance.approval(r.id)} kind="ghost" size="sm" ariaLabel={t('View {0}', r.id)}>
-          {t('View')}
-        </ButtonLink>
-      ),
-    },
   ]
   const table = useTableState(rows, {
     columns,
@@ -101,21 +91,29 @@ function DecidedTable({ rows }: { rows: readonly FinanceRow[] }) {
   const filters: FilterControl[] = [
     { id: 'bu', label: t('Business unit'), allLabel: t('All business units'), minWidth: 210, options: units.map((unit) => ({ value: unit, label: unit })) },
   ]
-  return <DataTable table={table} columns={columns} filters={filters} minWidth={980} fixedLayout caption={t('Paid requests decided by Finance')} searchPlaceholder={t('Search people, courses or request ids')} />
+  return <DataTable table={table} columns={columns} filters={filters} minWidth={980} fixedLayout caption={caption} searchPlaceholder={t('Search people, courses or request ids')} rowTarget={(r) => ({ href: paths.finance.approval(r.id) })} />
 }
 
-function ApprovalsContent({ data }: { data: FinanceApprovals }) {
+function useHeading(data: FinanceApprovals): string {
   const { t, fmt } = useI18n()
   const total = fmt.money(data.decidedTotal.amount, data.decidedTotal.currency)
   const dates = data.decidedDates.map((date) => fmt.date(date))
+  if (data.pending.length > 0) return t('{0} paid requests wait for Finance.', data.pending.length)
+  if (data.decidedApproved === 0) return t('Nothing waits for Finance today.')
+  return t('Nothing waits for Finance today. {0} paid requests were approved on {1}, {2} in total.', data.decidedApproved, dates[0] ?? '', total)
+}
+
+function ApprovalsContent({ data }: { data: FinanceApprovals }) {
+  const { t } = useI18n()
+  const heading = useHeading(data)
   return (
     <>
-      <PageHeader title={t('Approvals')} subtitle={t('Nothing waits for Finance today. {0} paid requests were approved on {1}, {2} in total.', data.decidedApproved, dates[0] ?? '', total)} />
+      <PageHeader title={t('Approvals')} subtitle={heading} />
       <Section title={t('To decide')}>
-        <InboxEmpty inbox={data.inbox} />
+        {data.pending.length > 0 ? <RequestsTable rows={data.pending} caption={t('Paid requests waiting for Finance')} /> : <InboxEmpty inbox={data.inbox} />}
       </Section>
       <Section title={t('Decided')} note={t('{0} paid requests with a Finance decision', data.rows.length)}>
-        <DecidedTable rows={data.rows} />
+        <RequestsTable rows={data.rows} caption={t('Paid requests decided by Finance')} />
       </Section>
     </>
   )

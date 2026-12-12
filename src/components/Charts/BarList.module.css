@@ -1,0 +1,117 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.caption,
+.head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.row > * {
+  padding: var(--space-6) 0;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.row:hover > * {
+  background: var(--color-row-hover);
+}
+
+.label {
+  width: 34%;
+  padding-right: var(--space-12);
+  font-weight: var(--weight-regular);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link {
+  color: var(--color-ink);
+}
+
+.link:hover {
+  color: var(--color-teal);
+}
+
+.highlight .label,
+.highlight .link {
+  font-weight: var(--weight-semibold);
+}
+
+.barCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.track {
+  position: relative;
+  flex: 1 1 auto;
+  height: var(--space-8);
+}
+
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0 var(--radius-4) var(--radius-4) 0;
+  background: var(--color-teal);
+  transform-origin: left;
+  animation: bar-in var(--dur-slow) var(--ease-out);
+}
+
+.dimmed .row:not(.highlight) .bar {
+  opacity: 0.4;
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.reference {
+  position: absolute;
+  top: calc(var(--space-4) * -1);
+  bottom: calc(var(--space-4) * -1);
+  left: 0;
+  border-right: 2px dashed var(--color-muted);
+  pointer-events: none;
+}
+
+.value {
+  flex: 0 0 var(--size-80);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.highlight .value {
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.legendMark {
+  width: var(--size-16);
+  border-top: 2px dashed var(--color-muted);
+}

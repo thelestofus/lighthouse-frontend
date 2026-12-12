@@ -12,6 +12,7 @@ import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useApprovals } from '../../hooks/useApprovals'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
+import { useReviewer } from '../../hooks/useReviewer'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
 import { textSortValue } from '../../lib/sort'
@@ -22,7 +23,7 @@ import styles from './Approvals.module.css'
 
 type Tab = ApprovalBucket | 'all'
 
-const STATUS_RANK: Record<string, number> = { 'Waiting for you': 1, 'Waiting for Training': 2, Approved: 3, 'Rejected by Training': 4 }
+const STATUS_RANK: Record<string, number> = { 'Waiting for you': 1, 'Waiting for Training': 2, 'Waiting for Finance': 3, Approved: 4, 'Rejected by Manager': 5, 'Rejected by Training': 6, 'Rejected by Finance': 7 }
 const STATUSES = ['Waiting for you', 'Waiting for Training', 'Approved', 'Rejected by Training']
 const FILTERS: readonly TableFilter<ApprovalRow>[] = [
   { id: 'status', value: (row) => row.status },
@@ -119,15 +120,17 @@ function ApprovalsTable({ rows, manager, onOpen }: { rows: ApprovalRow[]; manage
   )
   const table = useTableState(rows, { columns, searchKeys: ['person', 'subject', 'id'], filters: FILTERS, sortKey: 'sent' })
   const costs = [...new Set(rows.map((row) => row.cost.amount))].sort((a, b) => a - b)
+  const otherStatuses = [...new Set(rows.map((row) => row.status))].filter((status) => !STATUSES.includes(status)).sort((a, b) => (STATUS_RANK[a] ?? 9) - (STATUS_RANK[b] ?? 9))
   return (
     <DataTable
       table={table}
       columns={columns}
+      rowTarget={(row) => ({ href: paths.manager.approval(row.id) })}
       minWidth={980}
       caption={t('Requests from the direct reports of {0}', manager)}
       searchPlaceholder={t('Search people, courses or requests')}
       filters={[
-        { id: 'status', label: t('Status'), allLabel: t('All statuses'), minWidth: 200, options: STATUSES.map((status) => ({ value: status, label: t(status) })) },
+        { id: 'status', label: t('Status'), allLabel: t('All statuses'), minWidth: 200, options: [...STATUSES, ...otherStatuses].map((status) => ({ value: status, label: t(status) })) },
         { id: 'type', label: t('Type'), allLabel: t('All types'), options: ['Course', 'Certification'].map((type) => ({ value: type, label: t(type) })) },
         { id: 'cost', label: t('Cost'), allLabel: t('Any cost'), options: costs.map((cost) => ({ value: String(cost), label: fmt.money(cost, 'EUR') })) },
       ]}
@@ -140,6 +143,7 @@ function ApprovalsContent({ data }: { data: ApprovalsData }) {
   const [tab, setTab] = useState<Tab>('wait')
   const [document, setDocument] = useState<EvidenceDocument | null>(null)
   const { download, notice } = useDocumentDownload()
+  const manager = useReviewer(data.manager)
   const rows = data.rows.filter((row) => tab === 'all' || row.bucket === tab)
   const requester = data.rows.find((row) => row.document?.kind === 'certificate' && row.document === document)
   const intro =
@@ -159,7 +163,7 @@ function ApprovalsContent({ data }: { data: ApprovalsData }) {
       />
       <section aria-label={t('Requests')} className={styles.section}>
         <TabBar data={data} tab={tab} onSelect={setTab} />
-        <ApprovalsTable key={tab} rows={rows} manager={data.manager} onOpen={setDocument} />
+        <ApprovalsTable key={tab} rows={rows} manager={manager} onOpen={setDocument} />
       </section>
       <EvidenceModal document={document} intro={intro} onDownload={download} onClose={() => setDocument(null)} />
       {notice}

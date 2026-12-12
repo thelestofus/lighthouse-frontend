@@ -4,7 +4,7 @@ import { paths } from '../../../app/paths'
 import { Cover } from '../../../components/Cover/Cover'
 import { useI18n } from '../../../i18n/useI18n'
 import { cx } from '../../../lib/cx'
-import { PROVIDER_LABELS } from '../../../services/types/employee-records'
+import { providerLabel } from '../../../services/types/employee-records'
 import type { CatalogueCourse } from '../../../services/types/employee-records'
 import styles from './CourseCard.module.css'
 
@@ -14,7 +14,7 @@ export function CourseMeta({ course }: { course: CatalogueCourse }) {
   const cost = course.costEur === 0 ? t('Free') : `${fmt.integer(course.costEur)} EUR`
   return (
     <div className={styles.meta}>
-      <span>{PROVIDER_LABELS[course.provider]}</span>
+      <span>{providerLabel(course.provider)}</span>
       <span aria-hidden="true">·</span>
       <span>{duration}</span>
       <span aria-hidden="true">·</span>

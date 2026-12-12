@@ -24,13 +24,14 @@ function ChangeList({ lines }: ChangeListProps) {
 
 interface SaveDialogProps {
   open: boolean
+  busy: boolean
   lines: ChangeLine[]
   impact: string | null
   onClose: () => void
   onConfirm: () => void
 }
 
-export function SaveDialog({ open, lines, impact, onClose, onConfirm }: SaveDialogProps) {
+export function SaveDialog({ open, busy, lines, impact, onClose, onConfirm }: SaveDialogProps) {
   const { t } = useI18n()
   const hasChanges = lines.length > 0
   const footer = (
@@ -38,7 +39,9 @@ export function SaveDialog({ open, lines, impact, onClose, onConfirm }: SaveDial
       <Button kind="out" onClick={onClose}>
         {t('Cancel')}
       </Button>
-      {hasChanges && <Button onClick={onConfirm}>{t('Save changes')}</Button>}
+      {hasChanges && <Button busy={busy} onClick={onConfirm}>
+          {t('Save changes')}
+        </Button>}
     </>
   )
   return (
@@ -63,19 +66,22 @@ export function SaveDialog({ open, lines, impact, onClose, onConfirm }: SaveDial
 
 interface RestoreDialogProps {
   open: boolean
+  busy: boolean
   lines: ChangeLine[]
   onClose: () => void
   onConfirm: () => void
 }
 
-export function RestoreDialog({ open, lines, onClose, onConfirm }: RestoreDialogProps) {
+export function RestoreDialog({ open, busy, lines, onClose, onConfirm }: RestoreDialogProps) {
   const { t } = useI18n()
   const footer = (
     <>
       <Button kind="out" onClick={onClose}>
         {t('Cancel')}
       </Button>
-      <Button onClick={onConfirm}>{t('Restore defaults')}</Button>
+      <Button busy={busy} onClick={onConfirm}>
+        {t('Restore defaults')}
+      </Button>
     </>
   )
   return (

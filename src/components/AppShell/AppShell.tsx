@@ -1,8 +1,9 @@
 import { Link, NavLink } from 'react-router'
 import type { ReactNode } from 'react'
-import { paths } from '../../app/paths'
+import { ASSISTANT, NOTIFICATIONS } from '../../app/paths'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
+import { dataSource } from '../../services/client'
 import type { Role } from '../../services/session'
 import { Icon } from '../Icon/Icon'
 import { LanguageMenu } from './LanguageMenu'
@@ -45,16 +46,14 @@ export function AppShell({ role, person, children }: AppShellProps) {
       </nav>
       <main className={styles.main}>
         <div className={styles.topBar}>
-          {role === 'Employee' && (
-            <>
-              <Link to={paths.employee.assistant} className={cx(styles.ask, 'quiet')}>
-                <Icon name="spark" size={18} strokeWidth={1.5} />
-                {t('Ask')}
-              </Link>
-              <Link to={paths.employee.notifications} aria-label={t('Notifications')} className={cx(styles.bell, 'quiet')}>
-                <Icon name="bell" size={20} strokeWidth={1.5} />
-              </Link>
-            </>
+          <Link to={ASSISTANT[role]} className={cx(styles.ask, 'quiet')}>
+            <Icon name="spark" size={18} strokeWidth={1.5} />
+            {t('Ask')}
+          </Link>
+          {(role === 'Employee' || dataSource() === 'api') && (
+            <Link to={NOTIFICATIONS[role]} aria-label={t('Notifications')} className={cx(styles.bell, 'quiet')}>
+              <Icon name="bell" size={20} strokeWidth={1.5} />
+            </Link>
           )}
           <LanguageMenu />
           <UserMenu role={role} person={person} />

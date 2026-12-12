@@ -8,7 +8,7 @@ describe('getApprovalDetail', () => {
     expect(view?.requester).toMatchObject({ name: 'Vasco Henriques', state: 'Non-Compliant', overdueCount: 7, jobTitle: 'Application Support Engineer' })
     expect(view?.reachesFinance).toBe(true)
     expect(view?.detail?.rejectReasons).toHaveLength(3)
-    expect(view?.detail?.brief.freeAlternatives.map((item) => item.id)).toEqual(['C00073', 'C00119'])
+    expect(view?.detail?.brief?.freeAlternatives.map((item) => item.id)).toEqual(['C00073', 'C00119'])
   })
 
   it('builds other requests from the list row without a detail record', async () => {

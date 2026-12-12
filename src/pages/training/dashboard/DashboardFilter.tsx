@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button/Button'
+import { Select } from '../../../components/Form/Select'
 import { Icon } from '../../../components/Icon/Icon'
 import { useI18n } from '../../../i18n/useI18n'
 import type { DashboardData, DashboardScope } from '../../../services/types/training-ops'
@@ -10,19 +11,6 @@ interface DashboardFilterProps {
   data: DashboardData
   scope: DashboardScope
   onScope: (scope: DashboardScope) => void
-}
-
-function Chip({ label, onRemove, removeLabel }: { label: string; onRemove?: () => void; removeLabel?: string }) {
-  return (
-    <span className={styles.chip}>
-      {label}
-      {onRemove && (
-        <button type="button" className={styles.chipRemove} aria-label={removeLabel} onClick={onRemove}>
-          <Icon name="clear" size={14} strokeWidth={1.6} />
-        </button>
-      )}
-    </span>
-  )
 }
 
 export function DashboardFilter({ data, scope, onScope }: DashboardFilterProps) {
@@ -42,44 +30,56 @@ export function DashboardFilter({ data, scope, onScope }: DashboardFilterProps) 
     setMissed(false)
     onScope('all')
   }
-  const interval = t('Interval: {0} – {1}', fmt.date(data.interval.from), fmt.date(data.interval.to))
+  const scopeUnit = data.businessUnits.find((row) => row.name.toLowerCase() === 'cacib')
+  const unitOptions = [{ value: 'all', label: t('All business units') }, ...(scopeUnit ? [{ value: 'cacib', label: t(scopeUnit.name) }] : [])]
   return (
     <div className={styles.filterBar}>
-      <div className={styles.nlRow}>
-        <Icon name="spark" size={18} strokeWidth={1.5} />
-        <label htmlFor="nl" className={styles.hidden}>
-          {t('Filter in your own words')}
-        </label>
-        <input
-          id="nl"
-          type="text"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={t('Filter in your own words, for example CACIB people this year')}
-          className={styles.nlInput}
-        />
-        <Button kind="out" onClick={() => apply(text)}>
-          {t('Apply')}
-        </Button>
-      </div>
-      <div className={styles.chips}>
-        {scope === 'all' ? (
-          <>
-            <Chip label={t('Business unit: All')} />
-            <Chip label={t('People: Internal and external')} />
-            <Button kind="pill" onClick={() => apply(data.filterExample)}>
-              {t('Try: CACIB people this year')}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Chip label={t('Business unit: CACIB')} onRemove={reset} removeLabel={t('Remove Business unit: CACIB')} />
-            <Chip label={t('People: Internal and external')} />
-          </>
+      <div className={styles.filterRow}>
+        <form
+          className={styles.nlBox}
+          onSubmit={(event) => {
+            event.preventDefault()
+            apply(text)
+          }}
+        >
+          <Icon name="spark" size={16} strokeWidth={1.5} />
+          <label htmlFor="nl" className={styles.hidden}>
+            {t('Filter in your own words')}
+          </label>
+          <input
+            id="nl"
+            type="text"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t('Filter in your own words, for example CACIB people this year')}
+            className={styles.nlInput}
+          />
+          <Button kind="out" size="sm" type="submit">
+            {t('Apply')}
+          </Button>
+        </form>
+        <Select label={t('Business unit')} options={unitOptions} value={scope} onChange={(value) => (value === 'cacib' ? onScope('cacib') : reset())} minWidth={210} />
+        {scope !== 'all' && (
+          <Button kind="ghost" size="sm" onClick={reset}>
+            {t('Clear')}
+          </Button>
         )}
-        <Chip label={interval} />
       </div>
-      {missed && <div role="status" className={styles.status}>{t('I could not turn that into a filter. Try a business unit, internal or external, or a period.')}</div>}
+      <div className={styles.filterMeta}>
+        <span>{t('People: Internal and external')}</span>
+        <span aria-hidden="true">·</span>
+        <span>{t('Interval: {0} – {1}', fmt.date(data.interval.from), fmt.date(data.interval.to))}</span>
+        {scope === 'all' && (
+          <Button kind="pill" onClick={() => apply(data.filterExample)}>
+            {t('Try: CACIB people this year')}
+          </Button>
+        )}
+      </div>
+      {missed && (
+        <div role="status" className={styles.status}>
+          {t('I could not turn that into a filter. Try a business unit, internal or external, or a period.')}
+        </div>
+      )}
     </div>
   )
 }

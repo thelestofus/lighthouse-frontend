@@ -59,5 +59,5 @@ export function CertificationsTable({ certificates, onViewFile }: { certificates
     [t, fmt, onViewFile],
   )
   const table = useTableState(certificates, { columns })
-  return <DataTable table={table} columns={columns} minWidth={820} caption={t('Your certificates')} />
+  return <DataTable table={table} columns={columns} minWidth={820} caption={t('Your certificates')} rowTarget={(row) => ({ href: paths.employee.certification(row.id) })} />
 }

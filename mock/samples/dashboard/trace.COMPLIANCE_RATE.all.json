@@ -1,0 +1,127 @@
+{
+  "kpi": "COMPLIANCE_RATE",
+  "scopeType": "COMPANY",
+  "scopeKey": "ALL",
+  "runId": "491b280e-ff42-48b1-92da-b2a8ea572c81",
+  "value": 9.76,
+  "numerator": 855,
+  "denominator": 8756,
+  "records": {
+    "items": [
+      {
+        "type": "OBLIGATION",
+        "id": "086461fb-a8c2-41f3-9921-f5c7a977b7b4",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00010",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.666667,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "1cb72cde-e248-4c38-97c8-250900009fe6",
+        "personId": "a0422895-0c10-4fba-b770-ed131376e1ef",
+        "courseId": "C00013",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.75,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "235f3aa8-3dc0-4b0d-9409-a55a8407e5b8",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00008",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 1.083333,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "4af9e85b-3e87-499c-8415-a67bd7c7a908",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00009",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.95,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "516cddfa-5a60-4ec9-bb39-228c956891df",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00003",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.5,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "6e74ff77-9484-4950-b1b4-db28d98b0bee",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00011",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.5,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "84f1b9aa-2699-4a6a-b4ae-caeb60eb0b3b",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00001",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.416667,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "9640aa9a-26ee-4f63-b515-596ddd95b455",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00004",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.5,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "9903e578-03e3-4a60-bce9-1311ca3e7182",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00013",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 0.75,
+        "date": "2020-01-31",
+        "sources": []
+      },
+      {
+        "type": "OBLIGATION",
+        "id": "a04234bd-3e40-4348-a982-8fb721391d79",
+        "personId": "7157362d-90da-4950-b361-863a9f1baed6",
+        "courseId": "C00006",
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": 1.133333,
+        "date": "2020-01-31",
+        "sources": []
+      }
+    ],
+    "page": 0,
+    "size": 10,
+    "totalItems": 8756,
+    "totalPages": 876
+  }
+}

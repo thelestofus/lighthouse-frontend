@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
-import { Button, ButtonLink } from '../../components/Button/Button'
+import { Button } from '../../components/Button/Button'
 import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../components/DataTable'
 import type { Column, FilterControl } from '../../components/DataTable'
 import { PageHeader } from '../../components/Layout/PageHeader'
@@ -39,7 +39,7 @@ function useColumns(): Column<TrainingApprovalRow>[] {
       ),
       sortValue: (row) => row.person.toLowerCase(),
     },
-    { id: 'course', label: t('Course'), width: 20, render: (row) => <span className={styles.course}>{row.course}</span>, sortValue: (row) => row.course.toLowerCase() },
+    { id: 'course', label: t('Course'), width: 29, render: (row) => <span className={styles.course}>{row.course}</span>, sortValue: (row) => row.course.toLowerCase() },
     { id: 'cost', label: t('Cost'), width: 7, align: 'right', numeric: true, render: (row) => fmt.money(row.costEur, 'EUR'), sortValue: (row) => row.costEur },
     { id: 'sent', label: t('Sent'), width: 9, numeric: true, render: (row) => <CellMuted>{fmt.date(row.sent)}</CellMuted>, sortValue: (row) => dateKey(row.sent) },
     {
@@ -55,18 +55,6 @@ function useColumns(): Column<TrainingApprovalRow>[] {
       sortValue: (row) => (row.waitingSince ? dateKey(row.waitingSince) : null),
     },
     { id: 'status', label: t('Status'), width: 20, render: (row) => <StatusCell row={row} />, sortValue: (row) => statusRank(row.status) },
-    {
-      id: 'act',
-      label: '',
-      width: 9,
-      align: 'right',
-      sortable: false,
-      render: (row) => (
-        <ButtonLink to={paths.training.approval(row.id)} kind={row.decidable ? 'out' : 'ghost'} size="sm" ariaLabel={t(row.decidable ? 'Review {0}' : 'View {0}', row.id)}>
-          {t(row.decidable ? 'Review' : 'View')}
-        </ButtonLink>
-      ),
-    },
   ]
 }
 
@@ -122,7 +110,7 @@ function RequestsTable({ data, rows, units, includeStatus, sortKey, caption }: R
     sortKey,
     pageSize: data.initial.pageSize,
   })
-  return <DataTable table={table} columns={columns} minWidth={1000} fixedLayout caption={caption} searchPlaceholder={t('Search people, courses or request ids')} filters={filters} />
+  return <DataTable table={table} columns={columns} minWidth={1000} fixedLayout caption={caption} searchPlaceholder={t('Search people, courses or request ids')} filters={filters} rowTarget={(row) => ({ href: paths.training.approval(row.id) })} />
 }
 
 function Tabs({ tab, data, onSelect }: { tab: Tab; data: TrainingApprovals; onSelect: (tab: Tab) => void }) {

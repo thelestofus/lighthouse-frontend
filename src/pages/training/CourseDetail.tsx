@@ -59,7 +59,7 @@ function DetailsCard({ detail, active, open }: { detail: CourseAdminDetail; acti
   )
 }
 
-function LinkCard({ url }: { url: string }) {
+function LinkCard({ url, fixture }: { url: string; fixture: boolean }) {
   const { t } = useI18n()
   return (
     <SideCard title={t('Link')}>
@@ -69,7 +69,7 @@ function LinkCard({ url }: { url: string }) {
         </span>
         {url}
       </a>
-      <p className={styles.note}>{t('Navigation fixture from the catalogue file. It opens no live content.')}</p>
+      {fixture && <p className={styles.note}>{t('Navigation fixture from the catalogue file. It opens no live content.')}</p>}
     </SideCard>
   )
 }
@@ -115,7 +115,7 @@ function CourseDetailContent({ detail }: { detail: CourseAdminDetail }) {
   const side = (
     <>
       <DetailsCard detail={detail} active={state.active} open={setPanel} />
-      {detail.url && <LinkCard url={detail.url} />}
+      {detail.url && <LinkCard url={detail.url} fixture={detail.course.line !== null} />}
     </>
   )
   return (

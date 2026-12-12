@@ -1,0 +1,274 @@
+{
+ "summary": {
+  "id": "7a1f0c52-3e0b-4f55-9d0a-5d1b2f6c9e10",
+  "scenarioId": "00000000-0000-0000-0000-000000000001",
+  "referenceDate": "2026-12-10",
+  "status": "COMPLETED",
+  "kept": 1118,
+  "added": 128,
+  "removed": 24,
+  "exceptions": 15,
+  "fieldChanges": 1980,
+  "quarantined": 1,
+  "modifiedRecords": 1100,
+  "changesByField": {
+   "PositionTitle": 1100,
+   "ManagerExternalId#": 604,
+   "Code": 4,
+   "Category": 5
+  },
+  "causes": {
+   "HR_REFRESH": 1980,
+   "MOV-0001": 9,
+   "NEW_JOINER": 128,
+   "DEPARTURE": 24
+  },
+  "normalization": {
+   "HEADER_RENAMED": 8
+  },
+  "downloads": {
+   "directory": "/api/compliance/ifcam/syncs/7a1f0c52-3e0b-4f55-9d0a-5d1b2f6c9e10/directory.csv",
+   "changeReport": "/api/compliance/ifcam/syncs/7a1f0c52-3e0b-4f55-9d0a-5d1b2f6c9e10/change-report.csv"
+  },
+  "createdBy": "pedro.almeida.training",
+  "createdAt": "2026-12-12T00:00:00Z"
+ },
+ "changes": [
+  {
+   "externalId": "I9000001",
+   "type": "Modified",
+   "field": "PositionTitle",
+   "before": "Consultant",
+   "after": "Developer Backend",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000002",
+   "type": "Modified",
+   "field": "PositionTitle",
+   "before": "Consultant",
+   "after": "QA tester",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000003",
+   "type": "Modified",
+   "field": "PositionTitle",
+   "before": "Consultant",
+   "after": "Systems Admin",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000004",
+   "type": "Modified",
+   "field": "PositionTitle",
+   "before": "Consultant",
+   "after": "Developer Backend",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000002",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000011",
+   "after": "I9000027",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000003",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000011",
+   "after": "I9000502",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000010",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000068",
+   "after": "I9000075",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000013",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000138",
+   "after": "I9000280",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000001",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000138",
+   "after": "I9000035",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000026",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000011",
+   "after": "I9000035",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000049",
+   "type": "Modified",
+   "field": "ManagerExternalId#",
+   "before": "I9000008",
+   "after": "I9000035",
+   "cause": "HR_REFRESH"
+  },
+  {
+   "externalId": "I9000028",
+   "type": "Modified",
+   "field": "PositionTitle",
+   "before": "Consultant",
+   "after": "Senior Synthetic Specialist",
+   "cause": "MOV-0001"
+  },
+  {
+   "externalId": "I9000021",
+   "type": "Modified",
+   "field": "Structures.Structure.ExternalId",
+   "before": "KLx_LCL",
+   "after": "KLx_CACIB",
+   "cause": "MOV-0001"
+  },
+  {
+   "externalId": "I9000278",
+   "type": "Modified",
+   "field": "Code",
+   "before": "X000045",
+   "after": "K000045",
+   "cause": "MOV-0001"
+  },
+  {
+   "externalId": "I9000278",
+   "type": "Modified",
+   "field": "Category",
+   "before": "KLx_Ext",
+   "after": "KLx_Int",
+   "cause": "MOV-0001"
+  },
+  {
+   "externalId": "NEW-K999999",
+   "type": "Added",
+   "field": "*",
+   "before": "",
+   "after": "{\"ExternalId\": \"NEW-K999999\", \"Login\": \"new.joiner\", \"ImportName\": \"Generic\"}",
+   "cause": "MOV-0001"
+  },
+  {
+   "externalId": "I9000146",
+   "type": "Removed",
+   "field": "*",
+   "before": "{\"ExternalId\": \"I9000146\", \"Login\": \"former.employee\", \"ImportName\": \"Generic\"}",
+   "after": "",
+   "cause": "MOV-0001"
+  },
+  {
+   "externalId": "I9000424",
+   "type": "Modified",
+   "field": "Category",
+   "before": "KLx_Ext",
+   "after": "KLx_Int",
+   "cause": "HR_REFRESH"
+  }
+ ],
+ "exceptionList": [
+  {
+   "externalId": "I9000600",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000601",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000602",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000603",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000604",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000605",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000606",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000607",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000608",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000609",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000610",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000611",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "I9000612",
+   "code": "ABSENT_FROM_HR",
+   "field": "",
+   "detail": "No HR record and no departure evidence."
+  },
+  {
+   "externalId": "NEW-K999998",
+   "code": "UNKNOWN_BU_QUARANTINED",
+   "field": "",
+   "detail": "The primary business unit is not in the structure referential."
+  },
+  {
+   "externalId": "I9000077",
+   "code": "MANAGER_EMPTY",
+   "field": "ManagerExternalId#",
+   "detail": "No active manager and the fallback manager cannot be used."
+  }
+ ]
+}

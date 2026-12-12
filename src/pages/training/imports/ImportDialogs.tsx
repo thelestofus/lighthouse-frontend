@@ -1,11 +1,17 @@
+import { useRef } from 'react'
+import type { RefObject } from 'react'
 import { Button } from '../../../components/Button/Button'
+import { Icon } from '../../../components/Icon/Icon'
+import { Progress } from '../../../components/Progress/Progress'
 import { Facts } from '../../../components/Layout/Blocks'
 import { Modal } from '../../../components/Modal/Modal'
 import { Tag } from '../../../components/Tag/Tag'
 import { OkMessage } from '../../../components/Toast/OkMessage'
 import { useI18n } from '../../../i18n/useI18n'
 import { createFormatter } from '../../../lib/format'
-import type { ImportDiagnostic, ImportFile } from '../../../services/types/training-ops'
+import type { ImportUpload } from '../../../hooks/useImportUpload'
+import { ApiError } from '../../../services/api'
+import type { ImportDiagnostic, ImportFile, ImportProgress } from '../../../services/types/training-ops'
 import styles from './Imports.module.css'
 
 const ENGLISH = createFormatter('en')
@@ -78,48 +84,96 @@ export function DiagnosticDialog({ item, open, onClose }: { item: ImportDiagnost
   )
 }
 
+function uploadErrorText(error: unknown, t: (key: string, ...values: (string | number)[]) => string): string {
+  if (!(error instanceof ApiError)) return t('The import failed. Nothing was imported.')
+  if (error.kind === 'invalid') return error.fieldErrors[0]?.message || t('Choose at least one file that is not empty.')
+  if (error.kind === 'tooLarge') return t('A file is above the 20 MB limit.')
+  if (error.kind === 'tooManyRequests') return t('Too many imports in a short time. Try again in {0} seconds.', error.retryAfterSeconds ?? 0)
+  return t('The import could not start. Nothing was imported.')
+}
+
 interface UploadDialogProps {
   open: boolean
   hints: readonly string[]
-  finished: boolean
-  onStart: () => void
+  upload: ImportUpload
   onClose: () => void
 }
 
-export function UploadDialog({ open, hints, finished, onStart, onClose }: UploadDialogProps) {
+function UploadForm({ hints, inputRef }: { hints: readonly string[]; inputRef: RefObject<HTMLInputElement | null> }) {
   const { t } = useI18n()
-  const footer = finished ? (
-    <Button onClick={onClose}>{t('Close')}</Button>
-  ) : (
+  return (
     <>
-      <Button kind="out" onClick={onClose}>
-        {t('Cancel')}
-      </Button>
-      <Button onClick={onStart}>{t('Start import')}</Button>
+      <div>
+        <label htmlFor="impfiles" className={styles.fileLabel}>
+          {t('Files to import')}
+        </label>
+        <input ref={inputRef} id="impfiles" type="file" multiple accept=".csv,.xlsx" className={styles.fileInput} />
+        <div className={styles.detailLabel}>{t('CSV or XLSX. Each file is recognised by its columns.')}</div>
+      </div>
+      <ul className={styles.hints}>
+        {hints.map((hint) => (
+          <li key={hint}>{t(hint)}</li>
+        ))}
+      </ul>
     </>
   )
+}
+
+function UploadProgress({ progress }: { progress: ImportProgress | null }) {
+  const { t } = useI18n()
+  const total = progress?.filesTotal ?? 0
+  const done = progress?.filesProcessed ?? 0
   return (
-    <Modal open={open} onClose={onClose} title={t('Import files')} footer={footer}>
-      {finished ? (
+    <div role="status" className={styles.result}>
+      <Progress percent={total > 0 ? (done / total) * 100 : 0} width={320} label={t('Importing files, {0} of {1} done', done, total)} />
+    </div>
+  )
+}
+
+export function UploadDialog({ open, hints, upload, onClose }: UploadDialogProps) {
+  const { t } = useI18n()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { phase } = upload
+  const close = <Button onClick={onClose}>{t('Close')}</Button>
+  const footers = {
+    idle: (
+      <>
+        <Button kind="out" onClick={onClose}>
+          {t('Cancel')}
+        </Button>
+        <Button onClick={() => upload.start(Array.from(inputRef.current?.files ?? []))}>{t('Start import')}</Button>
+      </>
+    ),
+    running: (
+      <Button kind="out" onClick={onClose}>
+        {t('Close')}
+      </Button>
+    ),
+    finished: close,
+    failed: (
+      <>
+        <Button kind="out" onClick={onClose}>
+          {t('Cancel')}
+        </Button>
+        <Button onClick={upload.reset}>{t('Try again')}</Button>
+      </>
+    ),
+  }
+  return (
+    <Modal open={open} onClose={onClose} title={t('Import files')} footer={footers[phase]}>
+      {phase === 'idle' && <UploadForm hints={hints} inputRef={inputRef} />}
+      {phase === 'running' && <UploadProgress progress={upload.progress} />}
+      {phase === 'finished' && (
         <div className={styles.result}>
           <OkMessage>{t('Import finished')}</OkMessage>
           <p className={styles.mutedParagraph}>{t('Nothing new was added: every row was already imported. See Diagnostics for rows that need a look.')}</p>
         </div>
-      ) : (
-        <>
-          <div>
-            <label htmlFor="impfiles" className={styles.fileLabel}>
-              {t('Files to import')}
-            </label>
-            <input id="impfiles" type="file" multiple accept=".csv,.xlsx" className={styles.fileInput} />
-            <div className={styles.detailLabel}>{t('CSV or XLSX. Each file is recognised by its columns.')}</div>
-          </div>
-          <ul className={styles.hints}>
-            {hints.map((hint) => (
-              <li key={hint}>{t(hint)}</li>
-            ))}
-          </ul>
-        </>
+      )}
+      {phase === 'failed' && (
+        <div role="alert" className={styles.failure}>
+          <Icon name="bang" />
+          {uploadErrorText(upload.error, t)}
+        </div>
       )}
     </Modal>
   )

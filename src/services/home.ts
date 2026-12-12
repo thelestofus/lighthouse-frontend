@@ -1,11 +1,15 @@
 import type { StateKey } from '../components/StateBadge/StateBadge'
-import { fromFixture } from './client'
+import { apiJson } from './api'
+import { dataSource, loadData } from './client'
 
 export interface StartCourse {
   courseId: string
   title: string
   durationHours: number
   catalogueRow: number
+  due?: string
+  overdue?: boolean
+  state?: StateKey
 }
 
 export interface NextCourse {
@@ -16,6 +20,7 @@ export interface NextCourse {
   due: string
   overdue: boolean
   state: StateKey
+  durationHours?: number | null
 }
 
 export interface DeadlineEvidence {
@@ -36,10 +41,54 @@ export interface EmployeeHome {
   catalogueFile: string
 }
 
-export function getEmployeeHome(): Promise<EmployeeHome> {
-  return fromFixture<EmployeeHome>(() => import('./fixtures/employee/home.json') as Promise<{ default: EmployeeHome }>)
+interface ApiNextCourse extends Omit<NextCourse, 'progress'> {
+  progress?: number
+}
+
+interface ApiEmployeeHome extends Omit<EmployeeHome, 'next'> {
+  next: ApiNextCourse[]
+}
+
+export function mapEmployeeHome(home: ApiEmployeeHome): EmployeeHome {
+  return { ...home, next: home.next.map((course) => ({ ...course, progress: course.progress ?? 0 })) }
+}
+
+export async function getEmployeeHome(): Promise<EmployeeHome> {
+  if (dataSource() !== 'api') return loadData<EmployeeHome>('employee/home')
+  return mapEmployeeHome(await apiJson<ApiEmployeeHome>('/api/compliance/me/home'))
 }
 
 export function startHours(home: EmployeeHome): number {
   return home.start.reduce((sum, course) => sum + course.durationHours, 0)
+}
+
+export interface HomeCard {
+  courseId: string
+  title: string
+  durationHours: number | null
+  due?: string
+  overdue: boolean
+  state?: StateKey
+  progress: number
+}
+
+const SEVERITY: Partial<Record<StateKey, number>> = { 'Non-Compliant': 0, 'At Risk': 1, Compliant: 2 }
+
+function byNeed(a: HomeCard, b: HomeCard): number {
+  if (a.overdue !== b.overdue) return a.overdue ? -1 : 1
+  const severity = (SEVERITY[a.state ?? 'Compliant'] ?? 3) - (SEVERITY[b.state ?? 'Compliant'] ?? 3)
+  if (severity !== 0) return severity
+  return (a.due ?? '9999').localeCompare(b.due ?? '9999')
+}
+
+export function startCards(home: EmployeeHome): HomeCard[] {
+  return home.start
+    .map((course) => ({ courseId: course.courseId, title: course.title, durationHours: course.durationHours, due: course.due, overdue: course.overdue ?? false, state: course.state, progress: 0 }))
+    .sort(byNeed)
+}
+
+export function nextCards(home: EmployeeHome): HomeCard[] {
+  return home.next
+    .map((course) => ({ courseId: course.courseId, title: course.title, durationHours: course.durationHours ?? null, due: course.due, overdue: course.overdue, state: course.state, progress: course.progress }))
+    .sort(byNeed)
 }

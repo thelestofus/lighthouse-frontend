@@ -31,7 +31,7 @@ function AddedResult({ form, state }: ResultProps) {
   const cost = parsed.costValid ? t('{0} EUR', Number.isInteger(parsed.cost) ? fmt.integer(parsed.cost) : fmt.number(parsed.cost, 2)) : values.cost.trim()
   return (
     <div className={styles.done}>
-      <DoneHead>{t('Added to the catalogue as {0}', form.nextCourseId)}</DoneHead>
+      <DoneHead>{t('Added to the catalogue as {0}', state.newCourseId)}</DoneHead>
       <Facts
         items={[
           { label: t('Title'), value: parsed.title },

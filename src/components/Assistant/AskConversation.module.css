@@ -1,0 +1,55 @@
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-28);
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  animation: turn-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: var(--space-12) var(--space-18);
+  border-radius: var(--radius-18);
+  background: var(--color-hover);
+  font-size: var(--font-17);
+}
+
+.tryLabel {
+  margin-bottom: var(--space-8);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+button.chipOn {
+  border-color: var(--color-teal);
+  background: var(--color-hover);
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-red);
+}

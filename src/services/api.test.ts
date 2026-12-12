@@ -112,6 +112,22 @@ describe('apiFetch', () => {
     expect(error).toMatchObject({ kind: 'tooManyRequests', retryAfterSeconds: 12 })
   })
 
+  it('keeps problem extension members out of the standard fields and reads them typed', async () => {
+    const differences = [{ personId: 'p1', courseId: 'C1', expectedDeadline: '2026-12-01', currentDeadline: null }]
+    fetchMock.mockResolvedValue(problem(409, { title: 'Conflict', detail: 'changed', correlationId: 'c', errors: [], differences }))
+    const error = await failure(apiFetch('/api/learning/x'))
+    expect(error.extensions).toEqual({ differences })
+    expect(error.extension('differences', Array.isArray)).toEqual(differences)
+    expect(error.extension('differences', (value): value is string => typeof value === 'string')).toBeNull()
+    expect(error.extension('missing', Array.isArray)).toBeNull()
+  })
+
+  it('has no extensions when the body is not problem+json', async () => {
+    fetchMock.mockResolvedValue(new Response('boom', { status: 502 }))
+    const error = await failure(apiFetch('/api/learning/x'))
+    expect(error.extensions).toEqual({})
+  })
+
   it('falls back to the sent correlation id when the body has none', async () => {
     fetchMock.mockResolvedValue(new Response('boom', { status: 502 }))
     const error = await failure(apiFetch('/api/learning/x', { correlationId: 'mine' }))
@@ -142,4 +158,29 @@ describe('apiFetch', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(gateway.login).toHaveBeenCalledTimes(1)
   })
+
+  it('fails with a 504 server error when the service does not answer in time', async () => {
+    fetchMock.mockImplementation(hangUntilAborted)
+    const error = await failure(apiFetch('/api/learning/approvals', { correlationId: 'c-1', timeoutMs: 5 }))
+    expect(error.status).toBe(504)
+    expect(error.kind).toBe('server')
+    expect(error.instance).toBe('/api/learning/approvals')
+    expect(error.correlationId).toBe('c-1')
+  })
+
+  it('keeps the caller abort as an abort, not a timeout', async () => {
+    fetchMock.mockImplementation(hangUntilAborted)
+    const controller = new AbortController()
+    const pending = apiFetch('/api/learning/approvals', { signal: controller.signal })
+    controller.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+  })
 })
+
+function hangUntilAborted(_input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  return new Promise((_resolve, reject) => {
+    const abort = () => reject(new DOMException('aborted', 'AbortError'))
+    if (init?.signal?.aborted) abort()
+    init?.signal?.addEventListener('abort', abort)
+  })
+}

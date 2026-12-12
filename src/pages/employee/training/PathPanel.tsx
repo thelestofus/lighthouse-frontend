@@ -1,57 +1,121 @@
+import { Link } from 'react-router'
 import { paths } from '../../../app/paths'
-import { CellLink, CellMuted, CellSub, StaticTable } from '../../../components/DataTable'
+import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../../components/DataTable'
+import type { Column, FilterControl } from '../../../components/DataTable'
 import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import { useI18n } from '../../../i18n/useI18n'
 import { cx } from '../../../lib/cx'
+import { distinctValues, toOptions } from '../../../lib/options'
+import { textSortValue } from '../../../lib/sort'
 import widths from '../../../styles/widths.module.css'
-import type { LearningPath } from '../../../services/types/employee-learning'
+import type { LearningPath, PathModule } from '../../../services/types/employee-learning'
 import styles from './MyTraining.module.css'
 
-export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvidence: (evidenceId: string) => void }) {
+const SEARCH_KEYS = ['title', 'code', 'provider'] as const
+
+function useCourseColumns(): Column<PathModule>[] {
   const { t, fmt } = useI18n()
-  const rows = path.modules.map((module) => [
-    <>
-      <CellLink to={paths.employee.course(module.courseId)}>{module.title}</CellLink>
-      <CellSub>{t('Module {0} · {1} · Mandatory', module.number, module.code)}</CellSub>
-    </>,
-    module.provider,
-    <StateBadge state={module.state} />,
-    module.completedOn ? fmt.date(module.completedOn) : <CellMuted>{t('Not yet')}</CellMuted>,
-    module.evidence ? t(module.evidence) : <CellMuted>{t('None')}</CellMuted>,
-  ])
+  return [
+    {
+      id: 'course',
+      label: t('Course'),
+      width: 38,
+      render: (module) => (
+        <>
+          <CellLink to={paths.employee.course(module.courseId)}>{module.title}</CellLink>
+          <CellSub>{module.code}</CellSub>
+        </>
+      ),
+      sortValue: (module) => module.number,
+    },
+    { id: 'provider', label: t('Provider'), width: 16, render: (module) => module.provider, sortValue: (module) => textSortValue(module.provider) },
+    { id: 'status', label: t('Status'), width: 14, render: (module) => <StateBadge state={module.state} />, sortValue: (module) => textSortValue(module.state) },
+    {
+      id: 'completedOn',
+      label: t('Completed on'),
+      width: 13,
+      render: (module) => (module.completedOn ? fmt.date(module.completedOn) : <CellMuted>{t('Not yet')}</CellMuted>),
+      sortValue: (module) => module.completedOn,
+    },
+    {
+      id: 'evidence',
+      label: t('Evidence'),
+      width: 19,
+      render: (module) => (module.evidence ? t(module.evidence) : <CellMuted>{t('None')}</CellMuted>),
+      sortValue: (module) => textSortValue(module.evidence ?? ''),
+    },
+  ]
+}
+
+function PathCourses({ path }: { path: LearningPath }) {
+  const { t } = useI18n()
+  const columns = useCourseColumns()
+  const filters: FilterControl[] = [
+    { id: 'status', label: t('Status'), allLabel: t('All statuses'), options: toOptions(distinctValues(path.modules, (module) => module.state), t), minWidth: 170 },
+    { id: 'provider', label: t('Provider'), allLabel: t('All providers'), options: toOptions(distinctValues(path.modules, (module) => module.provider)), minWidth: 180 },
+  ]
+  const table = useTableState(path.modules.map((module) => ({ ...module, id: module.code })), {
+    columns,
+    searchKeys: SEARCH_KEYS,
+    filters: [
+      { id: 'status', value: (module) => module.state },
+      { id: 'provider', value: (module) => module.provider },
+    ],
+    sortKey: 'course',
+    pageSize: path.modules.length,
+  })
+  return (
+    <DataTable
+      table={table}
+      columns={columns}
+      caption={t('Courses in this path')}
+      searchPlaceholder={t('Search courses')}
+      filters={filters}
+      rowTarget={(module) => ({ href: paths.employee.course(module.courseId) })}
+      hidePager
+    />
+  )
+}
+
+export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvidence: (evidenceId: string) => void }) {
+  const { t, tr, fmt } = useI18n()
+  const next = path.modules.find((module) => module.completedOn === null)
   return (
     <>
       <div className={styles.pathCard}>
         <div className={styles.pathHead}>
-          <div>
-            <div className={styles.pathTitle}>{path.title}</div>
-            <CellSub>{t('{0} · {1} mandatory modules · assigned {2} · due {3}', path.id, path.mandatoryModules, fmt.date(path.assignedOn), fmt.date(path.dueOn))}</CellSub>
+          <div className={styles.pathSummary}>
+            <h2 className={styles.pathTitle}>{path.title}</h2>
+            <p className={styles.pathMeta}>
+              {tr(
+                '{0} of {1} courses completed · {2} · Due on {3}',
+                fmt.integer(path.completedModules),
+                fmt.integer(path.mandatoryModules),
+                <NumButton onClick={() => openEvidence(path.evidenceId)}>{fmt.percent(path.percent, 0)}</NumButton>,
+                fmt.date(path.dueOn),
+              )}
+            </p>
+            {next && (
+              <p className={styles.pathNext}>
+                {tr(
+                  'Next course: {0}',
+                  <Link to={paths.employee.course(next.courseId)} className={styles.pathNextLink}>
+                    {next.title}
+                  </Link>,
+                )}
+              </p>
+            )}
           </div>
           <StateBadge state={path.state} />
         </div>
-        <div className={styles.pathProgress}>
-          <div aria-hidden="true" className={styles.pathTrack}>
-            <div className={cx(styles.pathBar, widths[`w${path.percent}`])} />
-          </div>
-          <span>
-            <NumButton onClick={() => openEvidence(path.evidenceId)}>{fmt.percent(path.percent, 0)}</NumButton>
-            {` ${t('· {0} of {1} mandatory modules completed', path.completedModules, path.mandatoryModules)}`}
-          </span>
+        <div aria-hidden="true" className={styles.pathTrack}>
+          <div className={cx(styles.pathBar, widths[`w${path.percent}`])} />
         </div>
-        <StaticTable
-          variant="plain"
-          columns={[
-            { label: t('Module'), width: 38 },
-            { label: t('Provider'), width: 16 },
-            { label: t('Status'), width: 14 },
-            { label: t('Completed on'), width: 13 },
-            { label: t('Evidence'), width: 19 },
-          ]}
-          rows={rows}
-        />
+        <h3 className={styles.pathListTitle}>{t('Courses in this path')}</h3>
+        <PathCourses path={path} />
       </div>
-      <p className={styles.footnote}>{t('The path is complete only when all {0} mandatory modules are complete. Each module counts once, even with several activities.', path.mandatoryModules)}</p>
+      <p className={styles.footnote}>{t('The path is complete only when all {0} mandatory courses are complete. Each course counts once, even with several activities.', path.mandatoryModules)}</p>
     </>
   )
 }

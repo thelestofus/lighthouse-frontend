@@ -1,11 +1,15 @@
 import type { StateKey } from '../../components/StateBadge/StateBadge'
 
-export type ProviderKey = 'IFCAM' | 'LinkedIn' | 'Pluralsight'
+export type ProviderKey = string
 
-export const PROVIDER_LABELS: Record<ProviderKey, string> = {
+const PROVIDER_LABELS: Readonly<Record<string, string>> = {
   IFCAM: 'IFCAM',
   LinkedIn: 'LinkedIn Learning',
   Pluralsight: 'Pluralsight',
+}
+
+export function providerLabel(provider: ProviderKey): string {
+  return PROVIDER_LABELS[provider] ?? provider
 }
 
 export type FactValue = string | number | { date: string } | { percent: number }
@@ -118,6 +122,7 @@ export interface CourseDetail {
   course: CourseFacts
   record: CoursePersonalRecord | null
   similar: CatalogueCourse[]
+  requestable: boolean
 }
 
 export type StepRole = 'Manager' | 'Training' | 'Finance'
@@ -136,28 +141,42 @@ export interface EmployeeRequest {
   course: string
   costEur: number
   sentOn: string
-  currentStep: StepRole
+  currentStep: StepRole | null
   afterApprover: string | null
   state: StateKey
   statusLabel: string
   manager: string
-  managerDecidedOn: string
-  costCentre: string | null
+  managerDecidedOn: string | null
+  costCentre?: string | null
   steps: RequestStep[]
+}
+
+export interface NewRequestCourse {
+  id: string
+  title: string
+  costEur: number
+}
+
+export interface NewRequestOptions {
+  courses: NewRequestCourse[]
+  askCostDetails: boolean
+}
+
+export interface NewRequestInput {
+  courseId: string
+  justification: string
 }
 
 export interface RequestsData {
   requests: EmployeeRequest[]
-  newRequest: {
-    catalogueTitles: string[]
-    cataloguePriceEur: number
-  }
+  newRequest: NewRequestOptions
 }
 
 export interface HistoryEvent {
   date: string | null
   actor: string
   what: string
+  whatValue?: string
   state: StateKey
 }
 
@@ -167,19 +186,23 @@ export interface AttachmentPreset {
   addedOn: string
 }
 
+export interface RequestCancellation {
+  history: HistoryEvent[]
+  label: string
+  state: StateKey
+}
+
 export interface RequestDetail {
   request: EmployeeRequest
   employee: string
-  trainingOwner: string
+  trainingOwner: string | null
   referenceDate: string
   catalogueCostEur: number
   justification: string
   attachments: AttachmentPreset[]
-  attachmentPreset: AttachmentPreset
+  attachmentPreset: AttachmentPreset | null
   history: HistoryEvent[]
-  cancelledHistory: HistoryEvent[]
-  cancelledLabel: string
-  cancelledState: StateKey
+  cancellation: RequestCancellation | null
 }
 
 export interface Certificate {
@@ -194,6 +217,7 @@ export interface Certificate {
   evidenceRef: string
   roleRelevant: boolean
   costEur: number
+  hasEvidenceFile?: boolean
 }
 
 export interface RenewalPreset {

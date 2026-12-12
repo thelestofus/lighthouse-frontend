@@ -31,7 +31,11 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: '/manager/team/:personId', role: 'Manager', page: lazy(() => import('../pages/manager/PersonDetail')) },
   { path: '/manager/approvals', role: 'Manager', page: lazy(() => import('../pages/manager/Approvals')) },
   { path: '/manager/approvals/:requestId', role: 'Manager', page: lazy(() => import('../pages/manager/ApprovalDetail')) },
+  { path: '/manager/notifications', role: 'Manager', page: lazy(() => import('../pages/employee/Notifications')) },
+  { path: '/manager/assistant', role: 'Manager', page: lazy(() => import('../pages/manager/Assistant')) },
   { path: '/training', role: 'Training', page: lazy(() => import('../pages/training/Dashboard')) },
+  { path: '/training/business-units', role: 'Training', page: lazy(() => import('../pages/training/BusinessUnits')) },
+  { path: '/training/business-units/:unitId', role: 'Training', page: lazy(() => import('../pages/training/BusinessUnitDetail')) },
   { path: '/training/sync', role: 'Training', page: lazy(() => import('../pages/training/Sync')) },
   { path: '/training/approvals', role: 'Training', page: lazy(() => import('../pages/training/Approvals')) },
   { path: '/training/approvals/:requestId', role: 'Training', page: lazy(() => import('../pages/training/RequestDetail')) },
@@ -47,8 +51,12 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: '/training/quality', role: 'Training', page: lazy(() => import('../pages/training/Quality')) },
   { path: '/training/acceptance', role: 'Training', page: lazy(() => import('../pages/training/Acceptance')) },
   { path: '/training/acceptance/:caseId', role: 'Training', page: lazy(() => import('../pages/training/AcceptanceDetail')) },
+  { path: '/training/notifications', role: 'Training', page: lazy(() => import('../pages/employee/Notifications')) },
+  { path: '/training/assistant', role: 'Training', page: lazy(() => import('../pages/training/Assistant')) },
   { path: '/finance/approvals', role: 'Finance', page: lazy(() => import('../pages/finance/Approvals')) },
   { path: '/finance/approvals/:requestId', role: 'Finance', page: lazy(() => import('../pages/finance/RequestDetail')) },
+  { path: '/finance/notifications', role: 'Finance', page: lazy(() => import('../pages/employee/Notifications')) },
+  { path: '/finance/assistant', role: 'Finance', page: lazy(() => import('../pages/finance/Assistant')) },
 ]
 
 function RoutePage({ page: Screen }: { page: Page }) {

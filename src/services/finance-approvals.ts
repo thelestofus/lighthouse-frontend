@@ -1,8 +1,10 @@
-import { fromFixture } from './client'
+import { dataSource, loadData } from './client'
+import { financeApprovalsFromApi } from './finance-api'
 import type { FinanceApprovals, FinanceApprovalsData } from './types/finance'
 
 export function getFinanceApprovalsData(): Promise<FinanceApprovalsData> {
-  return fromFixture<FinanceApprovalsData>(() => import('./fixtures/finance/finance-approvals.json') as Promise<{ default: FinanceApprovalsData }>)
+  if (dataSource() === 'api') return financeApprovalsFromApi()
+  return loadData<FinanceApprovalsData>('finance/finance-approvals')
 }
 
 export async function getFinanceApprovals(): Promise<FinanceApprovals> {
@@ -11,8 +13,9 @@ export async function getFinanceApprovals(): Promise<FinanceApprovals> {
   const currency = approved[0]?.cost.currency ?? 'EUR'
   return {
     ...data,
+    pending: data.pending ?? [],
     decidedApproved: approved.length,
     decidedTotal: { amount: approved.reduce((sum, row) => sum + row.cost.amount, 0), currency },
-    decidedDates: [...new Set(approved.map((row) => row.decided))].sort(),
+    decidedDates: [...new Set(approved.flatMap((row) => (row.decided ? [row.decided] : [])))].sort(),
   }
 }

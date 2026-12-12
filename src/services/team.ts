@@ -1,10 +1,13 @@
-import { fromFixture } from './client'
-import type { Team, TeamData, TeamStateCount } from './types/manager'
+import { apiJson } from './api'
+import { dataSource, loadData } from './client'
+import { teamFromApi } from './team-api'
+import type { ApiTeamResponse, Team, TeamData, TeamStateCount } from './types/manager'
 
 const STATE_ORDER = ['Non-Compliant', 'At Risk', 'Compliant', 'Unresolved'] as const
 
-export function getTeamData(): Promise<TeamData> {
-  return fromFixture<TeamData>(() => import('./fixtures/manager/team.json') as Promise<{ default: TeamData }>)
+export async function getTeamData(): Promise<TeamData> {
+  if (dataSource() === 'api') return teamFromApi(await apiJson<ApiTeamResponse>('/api/compliance/team'))
+  return loadData<TeamData>('manager/team')
 }
 
 export async function getTeam(): Promise<Team> {

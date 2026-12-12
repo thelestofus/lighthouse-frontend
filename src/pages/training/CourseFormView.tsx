@@ -8,22 +8,27 @@ import type { FieldProblem } from '../../lib/courseForm'
 import type { CourseForm } from '../../services/types/training-admin'
 import { FieldNote } from './CourseFormFields'
 import { CourseFormResult } from './CourseFormResult'
+import { CourseProblemText } from './CourseProblemText'
 import { AvailabilitySection, CourseSection, DescriptionSection, DurationSection } from './CourseFormSections'
+import { CourseImageSection } from './CourseImageSection'
 import { useCourseFormState } from './useCourseFormState'
 import type { CourseFormState } from './useCourseFormState'
 import styles from './CourseForm.module.css'
 
 const MESSAGES: Record<FieldProblem, string> = {
   title: 'Enter a title.',
+  titleLong: 'Use at most 300 characters.',
   prov: 'Choose a provider. An active course needs one.',
   url: 'Enter the URL. An active course needs one.',
   urlFmt: 'Enter a full URL that starts with https://.',
+  urlLong: 'Use at most 2000 characters.',
+  contentIdLong: 'Use at most 200 characters.',
   durNum: 'Use whole hours and minutes, minutes below 60.',
   durZero: 'Leave the duration empty if it is unknown. It is never 0.',
   cost: 'Enter the cost in EUR, 0 if it is free.',
 }
 
-const MESSAGE_ORDER: FieldProblem[] = ['title', 'prov', 'durNum', 'durZero', 'cost', 'url', 'urlFmt']
+const MESSAGE_ORDER: FieldProblem[] = ['title', 'titleLong', 'prov', 'contentIdLong', 'durNum', 'durZero', 'cost', 'url', 'urlFmt', 'urlLong']
 
 function ProblemSummary({ state }: { state: CourseFormState }) {
   const { t } = useI18n()
@@ -52,6 +57,7 @@ function FormActions({ form, state }: { form: CourseForm; state: CourseFormState
   return (
     <div className={styles.actions}>
       <ProblemSummary state={state} />
+      {state.failure && <CourseProblemText problem={state.failure} adding={!edit} />}
       <div className={styles.buttons}>
         {state.unchanged && (
           <div role="status">
@@ -101,6 +107,7 @@ export function CourseFormView({ form }: { form: CourseForm }) {
           <CourseSection form={form} state={state} />
           <DurationSection state={state} />
           <DescriptionSection state={state} />
+          <CourseImageSection />
           <AvailabilitySection form={form} state={state} />
           <FormActions form={form} state={state} />
         </div>

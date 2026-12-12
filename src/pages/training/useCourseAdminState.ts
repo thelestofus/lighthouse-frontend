@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import type { HistoryItem } from '../../components/Flow/History'
+import { problemOf } from '../../hooks/useFinanceDecision'
+import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
+import { activateCourse, deactivateCourse } from '../../services/course-admin-actions'
+import type { CourseStatus } from '../../services/course-admin-actions'
 import type { CourseAdminDetail, CourseDescription } from '../../services/types/training-admin'
 
 export type CourseModal = 'deact' | 'act' | 'appr' | 'desc'
@@ -13,12 +17,14 @@ export interface CourseAdminState {
   reason: string
   draft: string
   draftSaved: boolean
+  busy: boolean
+  problem: DecisionProblem | null
   setReason: (value: string) => void
   setDraft: (value: string) => void
   open: (modal: CourseModal) => void
   close: () => void
-  deactivate: () => void
-  activate: () => void
+  deactivate: () => Promise<void>
+  activate: () => Promise<void>
   approveDescription: () => void
   saveDescription: () => void
 }
@@ -32,11 +38,30 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
   const [reason, setReason] = useState('')
   const [draft, setDraft] = useState('')
   const [draftSaved, setDraftSaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<DecisionProblem | null>(null)
+  const [version, setVersion] = useState(detail.version)
 
   const record = (what: string, state: HistoryItem['state']) =>
     setEvents((previous) => [{ when: fmt.date(detail.referenceDate), who: detail.reviewer, what, state }, ...previous])
 
+  const change = async (action: () => Promise<CourseStatus>, done: () => void) => {
+    setBusy(true)
+    setProblem(null)
+    try {
+      const status = await action()
+      setActive(status.active)
+      setVersion(status.version)
+      done()
+    } catch (error) {
+      setProblem(problemOf(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const open = (next: CourseModal) => {
+    setProblem(null)
     if (next === 'deact') setReason('')
     if (next === 'desc') {
       setDraft(description?.text ?? '')
@@ -47,14 +72,10 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
 
   const deactivate = () => {
     const text = reason.trim()
-    setActive(false)
-    record(text ? t('Deactivated: {0}', text) : t('Deactivated'), 'Inactive')
+    return change(() => deactivateCourse(detail), () => record(text ? t('Deactivated: {0}', text) : t('Deactivated'), 'Inactive'))
   }
 
-  const activate = () => {
-    setActive(true)
-    record(t('Activated again'), 'Active')
-  }
+  const activate = () => change(() => activateCourse(detail, version), () => record(t('Activated again'), 'Active'))
 
   const approveDescription = () => {
     if (!description) return
@@ -69,5 +90,5 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
     record(text ? t('Description edited and approved') : t('Description removed'), 'Modified')
   }
 
-  return { active, description, events, modal, reason, draft, draftSaved, setReason, setDraft, open, close: () => setModal(null), deactivate, activate, approveDescription, saveDescription }
+  return { active, description, events, modal, reason, draft, draftSaved, busy, problem, setReason, setDraft, open, close: () => setModal(null), deactivate, activate, approveDescription, saveDescription }
 }

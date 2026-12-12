@@ -3,7 +3,7 @@ import { Icon } from '../../../components/Icon/Icon'
 import { cx } from '../../../lib/cx'
 import { useI18n } from '../../../i18n/useI18n'
 import type { CatalogueBrowser } from '../../../hooks/useCatalogueBrowser'
-import { PROVIDER_LABELS } from '../../../services/types/employee-records'
+import { providerLabel } from '../../../services/types/employee-records'
 import styles from './CatalogueSearch.module.css'
 
 export function CatalogueSearch({ browser }: { browser: CatalogueBrowser }) {
@@ -56,7 +56,7 @@ export function CatalogueSearch({ browser }: { browser: CatalogueBrowser }) {
                   <b className={styles.match}>{suggestion.match}</b>
                   {suggestion.after}
                 </span>
-                <span className={styles.optionProvider}>{PROVIDER_LABELS[suggestion.entry.course.provider]}</span>
+                <span className={styles.optionProvider}>{providerLabel(suggestion.entry.course.provider)}</span>
               </button>
             </li>
           ))}

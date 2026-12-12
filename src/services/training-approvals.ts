@@ -1,4 +1,5 @@
-import { fromFixture } from './client'
+import { dataSource, loadData } from './client'
+import { fetchTrainingApprovalsData } from './training-request-api'
 import type {
   NextStep,
   RequestStateKey,
@@ -54,7 +55,7 @@ function sortedUnits(rows: TrainingApprovalRow[]): string[] {
 }
 
 export function getTrainingApprovalsData(): Promise<TrainingApprovalsData> {
-  return fromFixture<TrainingApprovalsData>(() => import('./fixtures/training/training-approvals.json') as Promise<{ default: TrainingApprovalsData }>)
+  return dataSource() === 'api' ? fetchTrainingApprovalsData() : loadData<TrainingApprovalsData>('training/training-approvals')
 }
 
 export async function getTrainingApprovals(): Promise<TrainingApprovals> {

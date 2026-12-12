@@ -10,9 +10,10 @@ import styles from './Audit.module.css'
 
 export function EntryDialog({ entry, open, onClose }: { entry: AuditEntry; open: boolean; onClose: () => void }) {
   const { t, fmt } = useI18n()
+  const eventText = t(entry.event, ...(entry.eventValues ?? []))
   const moment = entry.time ? `${fmt.date(entry.date)} ${entry.time}` : fmt.date(entry.date)
   return (
-    <Modal open={open} onClose={onClose} title={t(entry.event)} width={600} footer={<Button onClick={onClose}>{t('Close')}</Button>}>
+    <Modal open={open} onClose={onClose} title={eventText} width={600} footer={<Button onClick={onClose}>{t('Close')}</Button>}>
       <div className={styles.tags}>
         <Tag>{t(entry.eventType)}</Tag>
         <Tag>{t(entry.role)}</Tag>
@@ -33,7 +34,7 @@ export function EntryDialog({ entry, open, onClose }: { entry: AuditEntry; open:
         </div>
         <div className={styles.compareBox}>
           <div className={styles.compareLabel}>{t('After')}</div>
-          <div className={styles.compareAfter}>{t(entry.after)}</div>
+          <div className={styles.compareAfter}>{t(entry.after, ...(entry.afterValues ?? []))}</div>
         </div>
       </div>
       <p className={styles.note}>{t(entry.actorNote ?? 'Recorded with the person who acted.')}</p>

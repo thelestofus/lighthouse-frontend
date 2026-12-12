@@ -24,7 +24,7 @@ describe('Certifications', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add a certificate' })
     await user.click(within(dialog).getByRole('button', { name: 'Choose a file' }))
     expect(within(dialog).getByDisplayValue('Example Institute')).toBeInTheDocument()
-    expect(within(dialog).getByDisplayValue('05/12/2028')).toBeInTheDocument()
+    expect(within(dialog).getByDisplayValue('2028-12-05')).toHaveAttribute('type', 'date')
     await user.clear(within(dialog).getByLabelText(/^Name/))
     await user.click(within(dialog).getByRole('button', { name: 'Submit for validation' }))
     expect(within(dialog).getByText('Enter the certificate name.')).toBeInTheDocument()

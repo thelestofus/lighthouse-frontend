@@ -212,6 +212,7 @@ function QueueContent({ queue }: { queue: Queue }) {
         <DataTable
           table={table}
           columns={columns}
+          rowTarget={(row) => ({ href: paths.training.certification(row.id) })}
           caption={t('Certifications')}
           searchPlaceholder={t('Search people, certificate IDs or issuers')}
           filters={filters}

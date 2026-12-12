@@ -131,6 +131,7 @@ export interface TrainingRequestDetail {
   otherRequests: string[]
   brief: RequestBrief | null
   completion: RequestCompletionEvidence | null
+  target: { stage: string; version: number } | null
 }
 
 export interface CatalogueCourseRecord {
@@ -149,7 +150,7 @@ export interface CatalogueAdminData {
 }
 
 export interface CatalogueAdminCourse extends CatalogueCourseRecord {
-  line: number
+  line: number | null
 }
 
 export interface ProviderDurationCount {
@@ -270,6 +271,7 @@ export interface CourseAdminDetail {
   usage: CourseUsage | null
   activity: CourseProviderActivity | null
   history: CourseHistoryEntry[]
+  version: number | null
 }
 
 export type DescriptionOrigin = '' | 'generated'
@@ -325,9 +327,10 @@ export interface CourseForm {
   nextCourseId: string
   candidates: DuplicateCandidate[]
   pifor: CourseFormPifor | null
+  version: number | null
 }
 
-export type ValidationState = 'Validated' | 'Pending'
+export type ValidationState = 'Validated' | 'Pending' | 'Rejected'
 
 export interface CertificateRecord {
   id: string
@@ -452,5 +455,10 @@ export interface CertificationReview {
   impact: ComplianceImpact | null
   earlierCertificates: number | null
   rejectionReasons: string[]
+  hasRecord: boolean
+  version: number
+  registeredOn: string | null
+  decidedOn: string | null
+  decisionComment: string | null
   initial: { decision: ''; roleRelevant: boolean; reason: string }
 }

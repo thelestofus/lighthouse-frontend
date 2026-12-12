@@ -22,11 +22,15 @@ import { Page } from '../../components/Page/Page'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
+import { useCertificationDecision } from '../../hooks/useCertificationDecision'
+import type { DecisionProblem } from '../../hooks/useFinanceDecision'
+import { useReviewer } from '../../hooks/useReviewer'
 import { useCertificationReview } from '../../hooks/useCertificationReview'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
 import type { CertificationReview as Review, CompliancePhase } from '../../services/types/training-admin'
+import { DecisionProblemText } from './DecisionProblemText'
 import styles from './CertificationReview.module.css'
 
 type Decision = '' | 'val' | 'rej'
@@ -172,15 +176,28 @@ function useHistory(review: Review, events: DecisionEvent[]): HistoryItem[] {
   const { t, fmt } = useI18n()
   const { certificate, reviewer, referenceDate } = review
   const recorded: HistoryItem[] = events.map((event) => ({ when: fmt.date(referenceDate), who: reviewer, what: event.what, state: event.state }))
+  const decided: HistoryItem[] =
+    review.decidedOn === null
+      ? []
+      : [
+          certificate.validation === 'Rejected'
+            ? { when: fmt.date(review.decidedOn), who: t('Training'), what: t('Rejected: {0}', review.decisionComment ?? ''), state: 'Rejected' }
+            : { when: fmt.date(review.decidedOn), who: t('Training'), what: t('Validated'), state: 'Approved' },
+        ]
+  const registered: HistoryItem =
+    review.registeredOn === null
+      ? { when: '', who: t('{0} · Baseline import, Certifications.csv row {1}', certificate.person, certificate.row), what: t('Registered, waiting for validation'), state: 'Pending' }
+      : { when: fmt.date(review.registeredOn), who: certificate.person, what: certificate.validation === 'Pending' ? t('Registered, waiting for validation') : t('Registered'), state: 'Pending' }
   return [
     ...recorded,
-    { when: '', who: t('{0} · Baseline import, Certifications.csv row {1}', certificate.person, certificate.row), what: t('Registered, waiting for validation'), state: 'Pending' },
+    ...decided,
+    registered,
     { when: fmt.date(certificate.obtained), who: certificate.issuer, what: t('Certificate obtained'), state: 'Completed' },
   ]
 }
 
 function validationBadge(decision: Decision, review: Review, t: Translate): ReactNode {
-  if (decision === 'rej') return <StateBadge state="Rejected" />
+  if (decision === 'rej' || review.certificate.validation === 'Rejected') return <StateBadge state="Rejected" />
   if (decision === 'val' || review.certificate.validation === 'Validated') return <StateBadge state="Approved" label={t('Validated')} />
   return <StateBadge state="Pending" label={t('Pending validation')} />
 }
@@ -242,9 +259,11 @@ interface ModalsProps {
   validate: () => void
   reject: () => void
   download: () => void
+  busy: boolean
+  problem: DecisionProblem | null
 }
 
-function ValidateModal({ review, modal, close, decision, relOn, setRelOn, validate }: ModalsProps) {
+function ValidateModal({ review, modal, close, decision, relOn, setRelOn, validate, busy, problem }: ModalsProps) {
   const { t, fmt } = useI18n()
   const { certificate } = review
   const effect = <StateBadge state={certificate.effect} />
@@ -261,7 +280,7 @@ function ValidateModal({ review, modal, close, decision, relOn, setRelOn, valida
       <Button kind="out" onClick={close}>
         {t('Cancel')}
       </Button>
-      <Button onClick={validate}>{t('Validate')}</Button>
+      <Button busy={busy} onClick={validate}>{t('Validate')}</Button>
     </>
   )
   const done = decision === 'val'
@@ -293,21 +312,22 @@ function ValidateModal({ review, modal, close, decision, relOn, setRelOn, valida
                 {effect}
                 {t(', because it expired on {0}.', fmt.date(certificate.expires))}
               </li>
-              <li>{t('{0} stays Non-Compliant: {1} training obligations are already overdue.', certificate.person, review.impact?.overdueTrainings.length ?? 0)}</li>
-              <li>{t('The obligation rate stays {0}.', fmt.percent(review.impact?.obligationRatePercent ?? 0))}</li>
+              {review.impact && <li>{t('{0} stays Non-Compliant: {1} training obligations are already overdue.', certificate.person, review.impact.overdueTrainings.length)}</li>}
+              {review.impact && <li>{t('The obligation rate stays {0}.', fmt.percent(review.impact.obligationRatePercent))}</li>}
             </ul>
           ) : (
             <ul className={styles.list}>
               <li>{t('It is kept as validated but does not count in compliance.')}</li>
             </ul>
           )}
+          {problem && <DecisionProblemText problem={problem} subject="certificate" />}
         </div>
       )}
     </Modal>
   )
 }
 
-function RejectModal({ review, modal, close, decision, reason, setReason, rejErr, reject }: ModalsProps) {
+function RejectModal({ review, modal, close, decision, reason, setReason, rejErr, reject, busy, problem }: ModalsProps) {
   const { t } = useI18n()
   const { certificate } = review
   const done = decision === 'rej'
@@ -324,7 +344,7 @@ function RejectModal({ review, modal, close, decision, reason, setReason, rejErr
       <Button kind="out" onClick={close}>
         {t('Cancel')}
       </Button>
-      <Button kind="danger" onClick={reject}>
+      <Button kind="danger" busy={busy} onClick={reject}>
         {t('Reject certificate')}
       </Button>
     </>
@@ -360,6 +380,7 @@ function RejectModal({ review, modal, close, decision, reason, setReason, rejErr
             ))}
           </div>
           <div className={styles.sub}>{t('A rejected certificate never counts. {0} can register it again with new evidence.', certificate.person)}</div>
+          {problem && <DecisionProblemText problem={problem} subject="certificate" />}
         </div>
       )}
     </Modal>
@@ -401,8 +422,10 @@ function ViewModal({ review, modal, close, download }: ModalsProps) {
   )
 }
 
-function ReviewContent({ review }: { review: Review }) {
+function ReviewContent({ loaded, reload }: { loaded: Review; reload: () => void }) {
   const { t } = useI18n()
+  const reviewer = useReviewer(loaded.reviewer)
+  const review = { ...loaded, reviewer }
   const [decision, setDecision] = useState<Decision>('')
   const [modal, setModal] = useState<ModalKind>(null)
   const [relOn, setRelOn] = useState(review.initial.roleRelevant)
@@ -412,18 +435,22 @@ function ReviewContent({ review }: { review: Review }) {
   const history = useHistory(review, events)
   const { download, notice } = useDocumentDownload()
   const { certificate } = review
-  const detailed = review.checks !== null
+  const detailed = review.hasRecord
+  const { busy, problem, submit, reset } = useCertificationDecision({ certificationId: review.certificate.id, version: review.version, onChanged: reload })
+  const rejected = decision === 'rej' || review.certificate.validation === 'Rejected'
   const pending = detailed && certificate.validation === 'Pending' && decision === ''
 
-  const validate = () => {
+  const validate = async () => {
+    if (!(await submit('VALIDATE', ''))) return
     setDecision('val')
     setEvents([{ state: 'Approved', what: relOn ? t('Validated, counts as role relevant') : t('Validated, not role relevant') }, ...events])
   }
-  const reject = () => {
+  const reject = async () => {
     if (!reason.trim()) {
       setRejErr(true)
       return
     }
+    if (!(await submit('REJECT', reason.trim()))) return
     setDecision('rej')
     setEvents([{ state: 'Rejected', what: t('Rejected: {0}', reason.trim()) }, ...events])
   }
@@ -443,6 +470,8 @@ function ReviewContent({ review }: { review: Review }) {
     validate,
     reject,
     download: () => download(review.evidenceReference ?? ''),
+    busy,
+    problem,
   }
   const nowPhase = review.phases.find((phase) => phase.state === certificate.effect)
 
@@ -450,17 +479,17 @@ function ReviewContent({ review }: { review: Review }) {
     <>
       <BackLink to={paths.training.certifications}>{t('Certifications')}</BackLink>
       <PageHeader
-        status={decision === 'rej' ? 'Rejected' : decision === 'val' || certificate.validation === 'Validated' ? 'Approved' : 'Pending'}
-        statusLabel={decision === 'rej' ? t('Rejected') : decision === 'val' || certificate.validation === 'Validated' ? t('Validated') : t('Pending validation')}
+        status={rejected ? 'Rejected' : decision === 'val' || certificate.validation === 'Validated' ? 'Approved' : 'Pending'}
+        statusLabel={rejected ? t('Rejected') : decision === 'val' || certificate.validation === 'Validated' ? t('Validated') : t('Pending validation')}
         title={certificate.certificate}
         subtitle={t('{0} · {1} · {2}', certificate.id, certificate.person, certificate.issuer)}
         actions={
           pending ? (
             <>
-              <Button kind="out" onClick={() => { setRejErr(false); setModal('rej') }}>
+              <Button kind="out" onClick={() => { setRejErr(false); reset(); setModal('rej') }}>
                 {t('Reject')}
               </Button>
-              <Button onClick={() => setModal('val')}>{t('Validate')}</Button>
+              <Button onClick={() => { reset(); setModal('val') }}>{t('Validate')}</Button>
             </>
           ) : (
             <ButtonLink to={paths.training.certifications} kind="out">
@@ -526,7 +555,7 @@ export default function CertificationReview() {
         isEmpty={(data) => data === null}
         empty={<EmptyState title={t('Certificate not found')} text={t('No certificate has this ID.')} />}
       >
-        {(data) => (data ? <ReviewContent review={data} /> : null)}
+        {(data) => (data ? <ReviewContent loaded={data} reload={review.reload} /> : null)}
       </AsyncContent>
     </Page>
   )

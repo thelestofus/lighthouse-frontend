@@ -1,4 +1,5 @@
-import { fromFixture } from './client'
+import { fetchCertificationQueueData } from './certification-api'
+import { dataSource, loadData } from './client'
 import { daysBetween } from './training-approvals'
 import type {
   CertificateCompliance,
@@ -58,7 +59,7 @@ function countsOf(rows: CertificateRow[]): CertificationQueueCounts {
 }
 
 export function getCertificationQueueData(): Promise<CertificationQueueData> {
-  return fromFixture<CertificationQueueData>(() => import('./fixtures/training/certification-queue.json') as Promise<{ default: CertificationQueueData }>)
+  return dataSource() === 'api' ? fetchCertificationQueueData() : loadData<CertificationQueueData>('training/certification-queue')
 }
 
 export async function getCertificationQueue(): Promise<CertificationQueue> {

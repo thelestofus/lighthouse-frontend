@@ -22,17 +22,19 @@ export function EvidencePanel({ big, how, source, extra, lead }: EvidencePanelPr
         <div>{how}</div>
       </div>
       {extra}
-      <div>
-        <div className={styles.label}>{t('Source')}</div>
+      {source.length > 0 && (
         <div>
-          {source.map((line, index) => (
-            <Fragment key={index}>
-              {index > 0 && <br />}
-              {line}
-            </Fragment>
-          ))}
+          <div className={styles.label}>{t('Source')}</div>
+          <div>
+            {source.map((line, index) => (
+              <Fragment key={index}>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

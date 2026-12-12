@@ -53,5 +53,5 @@ export function FilesTable({ files, onOpen }: { files: readonly ImportFile[]; on
     { id: 'set', label: t('Dataset'), allLabel: t('All datasets'), options: DATASETS.map((value) => ({ value, label: t(value) })) },
     { id: 'status', label: t('Status'), allLabel: t('All statuses'), minWidth: 190, options: STATUSES.map((value) => ({ value, label: t(value) })) },
   ]
-  return <DataTable table={table} columns={columns} filters={filters} minWidth={760} searchPlaceholder={t('Search files')} />
+  return <DataTable table={table} columns={columns} filters={filters} minWidth={760} searchPlaceholder={t('Search files')} rowTarget={(file) => ({ onOpen: () => onOpen(file.id) })} />
 }

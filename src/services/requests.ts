@@ -1,6 +1,25 @@
-import { fromFixture } from './client'
-import type { RequestsData } from './types/employee-records'
+import { apiFetch } from './api'
+import { afterLatency, dataSource, loadData } from './client'
+import { fetchNewRequestOptions, fetchRequests, mapRequest } from './requests-api'
+import type { NewRequestInput, RequestsData } from './types/employee-records'
+
+async function getRequestsFromApi(): Promise<RequestsData> {
+  const [requests, newRequest] = await Promise.all([fetchRequests(), fetchNewRequestOptions()])
+  return { requests: requests.map(mapRequest), newRequest }
+}
 
 export function getRequests(): Promise<RequestsData> {
-  return fromFixture<RequestsData>(() => import('./fixtures/employee/requests.json') as Promise<{ default: RequestsData }>)
+  return dataSource() === 'api' ? getRequestsFromApi() : loadData<RequestsData>('employee/requests')
+}
+
+export async function sendRequest(input: NewRequestInput, idempotencyKey: string): Promise<void> {
+  if (dataSource() !== 'api') {
+    await afterLatency(undefined)
+    return
+  }
+  await apiFetch('/api/learning/requests', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify(input),
+  })
 }

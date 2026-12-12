@@ -6,12 +6,12 @@ import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Attachment } from '../../components/Files/Attachment'
 import { Steps } from '../../components/Flow/Steps'
 import type { FlowItem } from '../../components/Flow/flowStates'
-import { Facts, TwoLine } from '../../components/Layout/Blocks'
+import { Facts, Row, Rows, TwoLine } from '../../components/Layout/Blocks'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useI18n } from '../../i18n/useI18n'
 import { textSortValue } from '../../lib/sort'
-import type { Obligation, PersonDetailRecord, PersonRequest, PlatformAccess, RecoveryStep } from '../../services/types/manager'
+import type { Obligation, PersonCertification, PersonDetailRecord, PersonRequest, PlatformAccess, RecoveryStep } from '../../services/types/manager'
 import styles from './PersonDetail.module.css'
 
 const STATE_RANK: Record<string, number> = { 'Non-Compliant': 1, 'At Risk': 2, Compliant: 3, Completed: 5 }
@@ -20,8 +20,9 @@ const FILTERS: readonly TableFilter<Obligation>[] = [
   { id: 'kind', value: (row) => row.kind },
 ]
 
-export function RecoveryPlan({ steps, hours, onOpenHours }: { steps: RecoveryStep[]; hours: number; onOpenHours: () => void }) {
+export function RecoveryPlan({ steps, hours, ranked, onOpenHours }: { steps: RecoveryStep[]; hours: number; ranked: number; onOpenHours: () => void }) {
   const { t, tr, fmt } = useI18n()
+  const noFourth = steps.length === 4 && steps[3]?.durationHours === null
   return (
     <div className={styles.plan}>
       <ol className={styles.planList}>
@@ -42,10 +43,12 @@ export function RecoveryPlan({ steps, hours, onOpenHours }: { steps: RecoverySte
           </li>
         ))}
       </ol>
-      <div className={styles.planFoot}>
-        <span>{tr('The first three take {0} in total.', <NumButton onClick={onOpenHours}>{fmt.duration(hours)}</NumButton>)}</span>
-        <span className={styles.muted}>{t('The fourth has no duration in the catalogue.')}</span>
-      </div>
+      {(ranked >= 3 || noFourth) && (
+        <div className={styles.planFoot}>
+          {ranked >= 3 && <span>{tr('The first three take {0} in total.', <NumButton onClick={onOpenHours}>{fmt.duration(hours)}</NumButton>)}</span>}
+          {noFourth && <span className={styles.muted}>{t('The fourth has no duration in the catalogue.')}</span>}
+        </div>
+      )}
     </div>
   )
 }
@@ -103,23 +106,27 @@ export function ObligationsTable({ rows, name, onOpen }: { rows: Obligation[]; n
     [t, fmt, onOpen],
   )
   const table = useTableState(rows, { columns, filters: FILTERS, sortKey: 'st' })
+  const kinds = rows.some((row) => row.kind === 'Certification') ? ['PIFOR', 'Mandatory', 'Certification'] : ['PIFOR', 'Mandatory']
   return (
     <DataTable
       table={table}
       columns={columns}
       minWidth={600}
-      caption={t('Obligations of {0}', name)}
+      caption={t('Mandatory trainings of {0}', name)}
       filters={[
         { id: 'st', label: t('State'), allLabel: t('All states'), options: ['Non-Compliant', 'At Risk', 'Compliant', 'Completed'].map((state) => ({ value: state, label: t(state) })) },
-        { id: 'kind', label: t('Kind'), allLabel: t('PIFOR and mandatory'), minWidth: 200, options: ['PIFOR', 'Mandatory'].map((kind) => ({ value: kind, label: t(kind) })) },
+        { id: 'kind', label: t('Kind'), allLabel: t('PIFOR and mandatory'), minWidth: 200, options: kinds.map((kind) => ({ value: kind, label: t(kind) })) },
       ]}
     />
   )
 }
 
-export function Certifications({ record, onView, onDownload }: { record: PersonDetailRecord; onView: (index: number) => void; onDownload: (fileName: string) => void }) {
+export function Certifications({ record, name, referenceDate, onView, onDownload }: { record: PersonDetailRecord; name: string; referenceDate: string; onView: (index: number) => void; onDownload: (certification: PersonCertification) => void }) {
   const { t, fmt } = useI18n()
   const certs = record.certifications
+  const pending = certs.filter((cert) => cert.state === 'Pending')
+  const expired = pending.find((cert) => cert.expires < referenceDate)
+  if (certs.length === 0) return <EmptyState title={t('Certifications')} text={t('{0} has no certificates in the demo data.', name)} />
   return (
     <>
       <StaticTable
@@ -145,16 +152,31 @@ export function Certifications({ record, onView, onDownload }: { record: PersonD
           name={cert.document.fileName}
           meta={t('Evidence for {0} · {1}', cert.id, cert.document.evidenceRef)}
           onView={() => onView(index)}
-          onDownload={() => onDownload(cert.document.fileName)}
+          onDownload={cert.hasEvidenceFile === false ? undefined : () => onDownload(cert)}
         />
       ))}
-      <p className={styles.small}>{t('A pending certificate creates no obligation before Training validation. This one also passed its expiry date on 01/12/2026.')}</p>
+      {pending.length > 0 && (
+        <p className={styles.small}>
+          {expired
+            ? t('A pending certificate creates no obligation before Training validation. This one also passed its expiry date on {0}.', fmt.date(expired.expires))
+            : t('A pending certificate creates no obligation before Training validation.')}
+        </p>
+      )}
     </>
   )
 }
 
-export function Recommendations({ name, onRecommend }: { name: string; onRecommend: () => void }) {
+export function Recommendations({ name, items, onRecommend }: { name: string; items: string[]; onRecommend: () => void }) {
   const { t } = useI18n()
+  if (items.length > 0) {
+    return (
+      <Rows>
+        {items.map((title) => (
+          <Row key={title}>{title}</Row>
+        ))}
+      </Rows>
+    )
+  }
   return (
     <EmptyState
       title={t('No recommendations yet')}
@@ -173,7 +195,10 @@ export function RequestCard({ request }: { request: PersonRequest }) {
   const labels: Record<string, string> = { Manager: t('Manager'), Training: t('Training'), Finance: t('Finance') }
   const items: FlowItem[] = request.steps.map((step) => {
     const date = step.date ? fmt.date(step.date) : ''
-    const who = step.status === 'done' ? t('Approved {0}', date) : step.status === 'now' ? t('Waiting since {0}', date) : t('Not needed, the course is free')
+    const rejected = request.steps.some((other) => other.status === 'no')
+    const locked = step.role === 'Finance' ? t('After Training · paid request') : t('After the Manager')
+    const skipped = rejected ? t('Not needed after a rejection') : t('Not needed, the course is free')
+    const who = { done: t('Approved {0}', date), now: t('Waiting since {0}', date), no: t('Rejected {0}', date), locked, skip: skipped }[step.status]
     return { name: labels[step.role] ?? step.role, state: step.status, who }
   })
   return (
@@ -190,8 +215,9 @@ export function RequestCard({ request }: { request: PersonRequest }) {
   )
 }
 
-export function PlatformAccessFacts({ access, name }: { access: PlatformAccess[]; name: string }) {
+export function PlatformAccessFacts({ access, name, note }: { access: PlatformAccess[]; name: string; note: string | null | undefined }) {
   const { t, fmt } = useI18n()
+  const text = note === undefined ? t('Media update, Project Management Foundations: Budgets and SQL Essential Training are LinkedIn courses. No LinkedIn Learning licence record exists for {0}.', name) : note && t(note, name)
   return (
     <>
       <Facts
@@ -205,7 +231,7 @@ export function PlatformAccessFacts({ access, name }: { access: PlatformAccess[]
           ),
         }))}
       />
-      <p className={styles.small}>{t('Media update, Project Management Foundations: Budgets and SQL Essential Training are LinkedIn courses. No LinkedIn Learning licence record exists for {0}.', name)}</p>
+      {text && <p className={styles.small}>{text}</p>}
     </>
   )
 }

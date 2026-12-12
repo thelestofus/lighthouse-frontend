@@ -143,13 +143,13 @@ export function StateChips({ team, table }: { team: Team; table: TableState<Team
   )
 }
 
-export function BulkBar({ table, onRemind, onRecommend, onAssign }: { table: TableState<TeamRow>; onRemind: () => void; onRecommend: () => void; onAssign: () => void }) {
+export function BulkBar({ table, remindUnavailable = false, onRemind, onRecommend, onAssign }: { table: TableState<TeamRow>; remindUnavailable?: boolean; onRemind: () => void; onRecommend: () => void; onAssign: () => void }) {
   const { t } = useI18n()
   const count = table.selectedCount
   return (
     <div role="region" aria-label={t('Actions for the selected people')} className={styles.bulk}>
       <b className={styles.bulkCount}>{count === 1 ? t('1 person selected') : t('{0} people selected', count)}</b>
-      <Button kind="out" onClick={onRemind} aria-label={t('Remind selected people')}>{t('Remind')}</Button>
+      <Button kind="out" disabled={remindUnavailable} onClick={onRemind} aria-label={t('Remind selected people')}>{t('Remind')}</Button>
       <Button kind="out" onClick={onRecommend} aria-label={t('Recommend to selected people')}>{t('Recommend')}</Button>
       <Button kind="out" onClick={onAssign} aria-label={t('Assign mandatory to selected people')}>{t('Assign mandatory')}</Button>
       <Button kind="ghost" onClick={table.clearSelection} aria-label={t('Clear selection')}>{t('Clear')}</Button>
@@ -163,6 +163,7 @@ export function TeamTable({ team, table, columns }: { team: Team; table: TableSt
     <DataTable
       table={table}
       columns={columns}
+      rowTarget={(row) => ({ href: paths.manager.person(row.id) })}
       caption={t('Direct reports of {0}', team.manager)}
       selectable
       minWidth={780}

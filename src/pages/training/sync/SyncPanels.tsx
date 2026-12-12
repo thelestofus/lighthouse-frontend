@@ -6,9 +6,11 @@ import { Button } from '../../../components/Button/Button'
 import { Icon } from '../../../components/Icon/Icon'
 import { Tag } from '../../../components/Tag/Tag'
 import { cx } from '../../../lib/cx'
+import type { SyncProblem } from '../../../hooks/syncProblem'
 import { useI18n } from '../../../i18n/useI18n'
 import type { DownloadSpec, FieldChange, SyncData, SyncException } from '../../../services/types/training-ops'
 import styles from './Sync.module.css'
+import { SyncProblemText } from './SyncProblemText'
 
 export function ColumnGrid({ names, min }: { names: readonly string[]; min: 150 | 200 }) {
   return (
@@ -30,7 +32,7 @@ export function LinePanel({ change, data, open, onClose }: { change: FieldChange
       <div className={styles.panel}>
         <div>
           <div className={styles.panelId}>{change.externalId}</div>
-          <div className={styles.panelField}>{change.field}</div>
+          <div className={styles.panelField}>{t(change.field)}</div>
         </div>
         <div className={styles.tags}>
           <Tag>{t(change.cause)}</Tag>
@@ -38,11 +40,11 @@ export function LinePanel({ change, data, open, onClose }: { change: FieldChange
         </div>
         <ol className={styles.steps}>
           <li className={styles.step}>
-            <div className={styles.stepLabel}>{t('Previous directory, {0}', fmt.date(data.previousDirectoryDate))}</div>
+            <div className={styles.stepLabel}>{data.previousDirectoryDate ? t('Previous directory, {0}', fmt.date(data.previousDirectoryDate)) : t('Previous directory')}</div>
             <div className={styles.stepValue}>{t(change.before)}</div>
           </li>
           <li className={styles.step}>
-            <div className={styles.stepLabel}>{t('HR export, {0}', fmt.date(data.hrExportDate))}</div>
+            <div className={styles.stepLabel}>{data.hrExportDate ? t('HR export, {0}', fmt.date(data.hrExportDate)) : t('HR export')}</div>
             <div className={styles.stepValue}>{t(change.hr)}</div>
           </li>
           <li className={styles.step}>
@@ -54,7 +56,7 @@ export function LinePanel({ change, data, open, onClose }: { change: FieldChange
             <div className={cx(styles.stepValue, styles.stepFinal)}>{t(change.after)}</div>
           </li>
         </ol>
-        <p className={styles.panelNote}>{t('Change Report row · reference date {0}', fmt.date(data.referenceDate))}</p>
+        {data.referenceDate && <p className={styles.panelNote}>{t('Change Report row · reference date {0}', fmt.date(data.referenceDate))}</p>}
       </div>
     </Drawer>
   )
@@ -69,18 +71,20 @@ interface DownloadModalProps {
   width: 600 | 680
   done: boolean
   doneText: string
+  busy: boolean
+  problem: SyncProblem | null
   onClose: () => void
   onDownload: () => void
 }
 
-export function DownloadModal({ open, title, intro, spec, min, width, done, doneText, onClose, onDownload }: DownloadModalProps) {
+export function DownloadModal({ open, title, intro, spec, min, width, done, doneText, busy, problem, onClose, onDownload }: DownloadModalProps) {
   const { t, fmt } = useI18n()
   const footer = (
     <>
       <Button kind="out" onClick={onClose}>
         {t('Cancel')}
       </Button>
-      <Button onClick={onDownload}>
+      <Button busy={busy} onClick={onDownload}>
         <Icon name="download" size={16} strokeWidth={1.6} />
         {t('Download')}
       </Button>
@@ -91,6 +95,7 @@ export function DownloadModal({ open, title, intro, spec, min, width, done, done
       <p className={styles.paragraph}>{intro}</p>
       <ColumnGrid names={spec.columns} min={min} />
       <Facts items={spec.facts.map((f) => ({ label: t(f.label), value: typeof f.value === 'number' ? fmt.integer(f.value) : t(f.value) }))} />
+      {problem && <SyncProblemText problem={problem} subject="download" />}
       {done && <OkMessage>{doneText}</OkMessage>}
     </Modal>
   )
@@ -107,7 +112,7 @@ export function ExceptionModal({ exception, open, onClose }: { exception: SyncEx
     >
       <div className={styles.tags}>
         <Tag>{t('{0} people', fmt.integer(exception.people))}</Tag>
-        <Tag tone="warn">{t(exception.status)}</Tag>
+        {exception.status && <Tag tone="warn">{t(exception.status)}</Tag>}
       </div>
       <Stack gap={12}>
         <div>

@@ -1,12 +1,14 @@
 import { paths } from '../../../app/paths'
-import { ButtonLink } from '../../../components/Button/Button'
 import { CellLink, CellSub, DataTable, useTableState } from '../../../components/DataTable'
-import type { Column } from '../../../components/DataTable'
+import type { Column, FilterControl } from '../../../components/DataTable'
 import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import { useI18n } from '../../../i18n/useI18n'
+import { distinctValues, toOptions } from '../../../lib/options'
 import { textSortValue } from '../../../lib/sort'
 import type { CompletedTraining, TableSort } from '../../../services/types/employee-learning'
+
+const SEARCH_KEYS = ['title', 'provider'] as const
 
 export interface CompletedPanelProps {
   rows: readonly CompletedTraining[]
@@ -21,7 +23,7 @@ export function CompletedPanel({ rows, sort, pageSize, openEvidence }: Completed
     {
       id: 'title',
       label: t('Training'),
-      width: 42,
+      width: 48,
       render: (row) => (
         <>
           <CellLink to={paths.employee.course(row.id)}>{row.title}</CellLink>
@@ -46,19 +48,31 @@ export function CompletedPanel({ rows, sort, pageSize, openEvidence }: Completed
       sortValue: (row) => row.durationHours,
     },
     { id: 'state', label: t('State'), width: 12, render: (row) => <StateBadge state={row.state} />, sortValue: (row) => textSortValue(row.state) },
-    {
-      id: 'actions',
-      label: '',
-      width: 6,
-      align: 'right',
-      sortable: false,
-      render: (row) => (
-        <ButtonLink to={paths.employee.course(row.id)} kind="out" size="sm" ariaLabel={t('View {0}', row.title)}>
-          {t('View')}
-        </ButtonLink>
-      ),
-    },
   ]
-  const table = useTableState(rows, { columns, sortKey: sort.column, direction: sort.direction, pageSize })
-  return <DataTable table={table} columns={columns} caption={t('Completed mandatory trainings')} hidePager />
+  const filters: FilterControl[] = [
+    { id: 'provider', label: t('Provider'), allLabel: t('All providers'), options: toOptions(distinctValues(rows, (row) => row.provider)), minWidth: 180 },
+    { id: 'year', label: t('Completed on'), allLabel: t('All years'), options: toOptions(distinctValues(rows, (row) => row.completedOn.slice(0, 4)).reverse()), minWidth: 150 },
+  ]
+  const table = useTableState(rows, {
+    columns,
+    searchKeys: SEARCH_KEYS,
+    filters: [
+      { id: 'provider', value: (row) => row.provider },
+      { id: 'year', value: (row) => row.completedOn.slice(0, 4) },
+    ],
+    sortKey: sort.column,
+    direction: sort.direction,
+    pageSize,
+  })
+  return (
+    <DataTable
+      table={table}
+      columns={columns}
+      caption={t('Completed mandatory trainings')}
+      searchPlaceholder={t('Search trainings')}
+      filters={filters}
+      rowTarget={(row) => ({ href: paths.employee.course(row.id) })}
+      hidePager
+    />
+  )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
@@ -13,50 +13,37 @@ import { PageHeader } from '../../components/Layout/PageHeader'
 import { Subheading } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
-import { Progress } from '../../components/Progress/Progress'
 import { CardGridSkeleton, PageHeaderSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useEmployeeHome } from '../../hooks/useEmployeeHome'
 import { useI18n } from '../../i18n/useI18n'
-import { startHours } from '../../services/home'
-import type { EmployeeHome, NextCourse, StartCourse } from '../../services/home'
+import { nextCards, startCards, startHours } from '../../services/home'
+import type { EmployeeHome, HomeCard } from '../../services/home'
 import styles from './Home.module.css'
 
 type Panel = 'why' | 'hours' | 'date'
 
-function StartCard({ course, primary }: { course: StartCourse; primary: boolean }) {
+function CourseCard({ card, primary }: { card: HomeCard; primary: boolean }) {
   const { t, fmt } = useI18n()
+  const meta = [card.durationHours === null ? null : fmt.duration(card.durationHours), card.due ? t(card.overdue ? 'Was due {0}' : 'Due {0}', fmt.date(card.due)) : null]
+    .filter((part) => part !== null)
+    .join(' · ')
   return (
     <div className={styles.startCard}>
       <div>
-        <div className={styles.startTitle}>{course.title}</div>
-        <div className={styles.startMeta}>{fmt.duration(course.durationHours)}</div>
+        {card.state && (
+          <div className={styles.startState}>
+            <StateBadge state={card.state} />
+          </div>
+        )}
+        <div className={styles.startTitle}>{card.title}</div>
+        {meta && <div className={styles.startMeta}>{meta}</div>}
       </div>
-      <ButtonLink to={paths.employee.course(course.courseId)} kind={primary ? 'main' : 'out'} full ariaLabel={t('Start {0}', course.title)}>
-        {t('Start')}
+      <ButtonLink to={paths.employee.course(card.courseId)} kind={primary ? 'main' : 'out'} full ariaLabel={t(card.progress > 0 ? 'Continue {0}' : 'Start {0}', card.title)}>
+        {t(card.progress > 0 ? 'Continue' : 'Start')}
       </ButtonLink>
     </div>
-  )
-}
-
-function NextRow({ course }: { course: NextCourse }) {
-  const { t, fmt } = useI18n()
-  return (
-    <li className={styles.nextRow}>
-      <div className={styles.nextMain}>
-        <Link to={paths.employee.course(course.courseId)} className={styles.nextLink}>
-          {course.title}
-        </Link>
-        <div className={styles.nextProgress}>
-          <Progress percent={course.progress} label={`${fmt.percent(course.progress, 0)} · ${t(course.trainingStatus)}`} />
-        </div>
-      </div>
-      <span className={styles.nextDue}>{course.overdue ? t('Was due {0}', fmt.date(course.due)) : t('Due {0}', fmt.date(course.due))}</span>
-      <span className={styles.nextState}>
-        <StateBadge state={course.state} />
-      </span>
-    </li>
   )
 }
 
@@ -81,19 +68,19 @@ function HomeContent({ home, open }: { home: EmployeeHome; open: (panel: Panel) 
           title={t('You have {0} overdue trainings', home.overdueCount)}
           subtitle={tr('Start with these three. They take {0} in total.', <NumButton onClick={() => open('hours')}>{fmt.duration(startHours(home))}</NumButton>)}
         />
-        <Grid>
-          {home.start.map((course, index) => (
-            <StartCard key={course.courseId} course={course} primary={index === 0} />
+        <Grid min={260}>
+          {startCards(home).map((card, index) => (
+            <CourseCard key={card.courseId} card={card} primary={index === 0} />
           ))}
         </Grid>
       </Stack>
       <section>
         <Subheading title={t('Then')} />
-        <ul className={styles.nextList}>
-          {home.next.map((course) => (
-            <NextRow key={course.courseId} course={course} />
+        <Grid min={260}>
+          {nextCards(home).map((card) => (
+            <CourseCard key={card.courseId} card={card} primary={false} />
           ))}
-        </ul>
+        </Grid>
       </section>
     </>
   )
@@ -162,7 +149,7 @@ export default function Home() {
       <Composer
         placeholder={t('Ask anything about your training')}
         chips={[{ label: t('Why is one deadline from 2024?'), onSelect: () => setPanel('why') }]}
-        onSubmit={() => navigate(paths.employee.assistant)}
+        onSubmit={(question) => navigate(paths.employee.assistant, { state: { question } })}
       />
       {home.data && <HomePanels home={home.data} panel={panel} open={setPanel} close={() => setPanel(null)} />}
     </Page>

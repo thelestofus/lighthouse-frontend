@@ -25,16 +25,25 @@ import { Tag } from '../../components/Tag/Tag'
 import { Toast } from '../../components/Toast/Toast'
 import { useApprovalDetail } from '../../hooks/useApprovalDetail'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
+import { useFinanceDecision } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
-import type { ApprovalDetailRecord, ApprovalDetailView } from '../../services/types/manager'
+import type { ApprovalDetailRecord, ApprovalDetailView, RequestStep } from '../../services/types/manager'
 import { ApprovalDecisionModals } from './ApprovalDecisionModals'
 import { EvidenceModal } from './EvidenceModal'
-import { timeToFinish } from './managerText'
+import { decisionText, timeToFinish } from './managerText'
 import styles from './ApprovalDetail.module.css'
 
 type Decision = '' | 'ok' | 'no'
 type Panel = 'price' | 'assign' | 'act'
 type Modal = 'approve' | 'reject' | 'quote' | null
+
+function stepItems(steps: RequestStep[], t: ReturnType<typeof useI18n>['t'], fmt: ReturnType<typeof useI18n>['fmt']): FlowItem[] {
+  return steps.map((step) => {
+    const date = step.date ? fmt.date(step.date) : ''
+    const who = step.status === 'done' && date ? t('Approved {0}', date) : step.status === 'now' && date ? t('Waiting since {0}', date) : date
+    return { name: t(step.role), state: step.status, who }
+  })
+}
 
 function useSteps(view: ApprovalDetailView, record: ApprovalDetailRecord, decision: Decision): FlowItem[] {
   const { t, fmt } = useI18n()
@@ -57,6 +66,7 @@ function useSteps(view: ApprovalDetailView, record: ApprovalDetailRecord, decisi
       { name: finance, state: 'skip', who: t('Not needed after a rejection') },
     ]
   }
+  if (!view.target && view.steps) return stepItems(view.steps, t, fmt)
   return [
     { name: manager, state: 'now', who: t('You · waiting since {0}', fmt.date(record.waitingSince)) },
     { name: training, state: 'locked', who: t('After you approve') },
@@ -67,7 +77,8 @@ function useSteps(view: ApprovalDetailView, record: ApprovalDetailRecord, decisi
 function Brief({ view, record, open }: { view: ApprovalDetailView; record: ApprovalDetailRecord; open: (panel: Panel) => void }) {
   const { t, fmt } = useI18n()
   const { request } = view
-  const { brief } = record
+  const { brief, catalogueCost } = record
+  if (!brief || !catalogueCost) return null
   return (
     <section aria-labelledby="brief_h" className={styles.brief}>
       <div className={styles.briefHead}>
@@ -79,7 +90,7 @@ function Brief({ view, record, open }: { view: ApprovalDetailView; record: Appro
       <Lines
         items={[
           { label: t('Requested cost'), value: fmt.money(request.cost.amount, request.cost.currency) },
-          { label: t('Catalogue price'), value: <NumButton onClick={() => open('price')}>{fmt.money(record.catalogueCost.amount, record.catalogueCost.currency)}</NumButton> },
+          { label: t('Catalogue price'), value: <NumButton onClick={() => open('price')}>{fmt.money(catalogueCost.amount, catalogueCost.currency)}</NumButton> },
           { label: t('Already assigned'), value: <NumButton onClick={() => open('assign')}>{t('Mandatory, due {0}', fmt.date(brief.assignment.dueDate))}</NumButton> },
           { label: t('Activity on this course'), value: <NumButton onClick={() => open('act')}>{t('None recorded')}</NumButton> },
         ]}
@@ -103,7 +114,11 @@ function useHistory(view: ApprovalDetailView, record: ApprovalDetailRecord, deci
   const mine = { when: fmt.date(record.decisionDate), who: record.approver }
   if (decision === 'ok') return [{ ...mine, what: t('Approved by the Manager'), state: 'Approved' }, sent]
   if (decision === 'no') return [{ ...mine, what: t('Rejected by the Manager: {0}', reason), state: 'Rejected' }, sent]
-  return [sent]
+  const decided: HistoryItem[] = view.decisions
+    .slice()
+    .reverse()
+    .map((item) => ({ when: fmt.date(item.date), who: t(item.by), what: decisionText(item.by, item.outcome, t), state: item.outcome === 'approved' ? 'Approved' : 'Rejected' }))
+  return [...decided, sent]
 }
 
 function SideCards({ view, record }: { view: ApprovalDetailView; record: ApprovalDetailRecord }) {
@@ -120,7 +135,7 @@ function SideCards({ view, record }: { view: ApprovalDetailView; record: Approva
             { label: t('Course'), value: `${record.courseId} · ${request.provider}` },
             { label: t('Duration'), value: request.durationHours === null ? missing : fmt.duration(request.durationHours) },
             { label: t('Requested cost'), value: fmt.money(request.cost.amount, request.cost.currency) },
-            { label: t('Catalogue price'), value: fmt.money(record.catalogueCost.amount, record.catalogueCost.currency) },
+            { label: t('Catalogue price'), value: record.catalogueCost ? fmt.money(record.catalogueCost.amount, record.catalogueCost.currency) : missing },
             { label: t('Cost centre'), value: record.costCentre ?? missing },
             { label: t('Sent'), value: fmt.date(request.sent) },
           ]}
@@ -148,8 +163,10 @@ const PANEL_NOTE = { price: 'price', assign: 'assignment', act: 'activity' } as 
 
 function Panels({ record, panel, close }: { record: ApprovalDetailRecord; panel: Panel | null; close: () => void }) {
   const { t, fmt } = useI18n()
-  const note = panel ? record.evidence[PANEL_NOTE[panel]] : null
-  const big = panel === 'price' ? fmt.money(record.catalogueCost.amount, record.catalogueCost.currency) : panel === 'assign' ? fmt.date(record.brief.assignment.dueDate) : t('None recorded')
+  const { evidence, brief, catalogueCost } = record
+  if (!evidence || !brief || !catalogueCost) return null
+  const note = panel ? evidence[PANEL_NOTE[panel]] : null
+  const big = panel === 'price' ? fmt.money(catalogueCost.amount, catalogueCost.currency) : panel === 'assign' ? fmt.date(brief.assignment.dueDate) : t('None recorded')
   return (
     <Drawer open={panel !== null} onClose={close} title={t('Where this comes from')}>
       {note && <EvidencePanel big={big} how={t(note.how)} source={note.sources.map((source) => t(source))} />}
@@ -174,7 +191,7 @@ function RequestOnly({ view }: { view: ApprovalDetailView }) {
   )
 }
 
-function FullDetail({ view, record }: { view: ApprovalDetailView; record: ApprovalDetailRecord }) {
+function FullDetail({ view, record, reload }: { view: ApprovalDetailView; record: ApprovalDetailRecord; reload: () => void }) {
   const { t, fmt } = useI18n()
   const { request } = view
   const [decision, setDecision] = useState<Decision>('')
@@ -185,10 +202,27 @@ function FullDetail({ view, record }: { view: ApprovalDetailView; record: Approv
   const { download, notice } = useDocumentDownload()
   const steps = useSteps(view, record, decision)
   const history = useHistory(view, record, decision, reason)
-  const pending = decision === ''
-  const status = pending ? t(request.status) : decision === 'ok' ? t('Waiting for Training') : t('Rejected by you')
+  const { busy, problem, submit, reset } = useFinanceDecision({ requestId: request.id, target: view.target, onChanged: reload })
+  const canDecide = view.target !== null && decision === ''
+  const status = decision === '' ? t(request.status) : decision === 'ok' ? t('Waiting for Training') : t('Rejected by you')
   const decidedOn = fmt.date(record.decisionDate)
   const quote = request.document?.kind === 'quote' ? request.document : null
+  const openModal = (kind: 'approve' | 'reject') => {
+    reset()
+    setModal(kind)
+  }
+  const approve = async (note: string) => {
+    if (!(await submit('APPROVE', note.trim()))) return
+    setDecision('ok')
+    setModal(null)
+    setToast(t('{0} approved. It moves to Training.', request.id))
+  }
+  const reject = async () => {
+    if (!(await submit('REJECT', reason.trim()))) return
+    setDecision('no')
+    setModal(null)
+    setToast(t('{0} rejected. {1} is notified.', request.id, request.person))
+  }
   return (
     <>
       <BackLink to={paths.manager.approvals}>{t('Approvals')}</BackLink>
@@ -198,16 +232,16 @@ function FullDetail({ view, record }: { view: ApprovalDetailView; record: Approv
         title={request.subject}
         subtitle={t('{0} · {1} · {2} · sent {3}', request.id, request.person, fmt.money(request.cost.amount, request.cost.currency), fmt.date(request.sent))}
         actions={
-          pending ? (
+          canDecide ? (
             <>
-              <Button kind="out" onClick={() => setModal('reject')}>
+              <Button kind="out" onClick={() => openModal('reject')}>
                 {t('Reject')}
               </Button>
-              <Button onClick={() => setModal('approve')}>{t('Approve')}</Button>
+              <Button onClick={() => openModal('approve')}>{t('Approve')}</Button>
             </>
-          ) : (
+          ) : decision !== '' ? (
             <span className={styles.decided}>{decision === 'ok' ? t('You approved on {0}', decidedOn) : t('You rejected on {0}', decidedOn)}</span>
-          )
+          ) : undefined
         }
       />
       <TwoColumns
@@ -246,16 +280,10 @@ function FullDetail({ view, record }: { view: ApprovalDetailView; record: Approv
         reason={reason}
         setReason={setReason}
         onClose={() => setModal(null)}
-        onApprove={() => {
-          setDecision('ok')
-          setModal(null)
-          setToast(t('{0} approved. It moves to Training.', request.id))
-        }}
-        onReject={() => {
-          setDecision('no')
-          setModal(null)
-          setToast(t('{0} rejected. {1} is notified.', request.id, request.person))
-        }}
+        busy={busy}
+        problem={problem}
+        onApprove={approve}
+        onReject={reject}
       />
       <EvidenceModal document={modal === 'quote' ? quote : null} onDownload={download} onClose={() => setModal(null)} />
       {notice}
@@ -288,7 +316,7 @@ export default function ApprovalDetail() {
         isEmpty={(data) => data === null}
         empty={<EmptyState title={t('Request')} text={t('No further details are available for this request.')} />}
       >
-        {(data) => (data?.detail ? <FullDetail view={data} record={data.detail} /> : data ? <RequestOnly view={data} /> : null)}
+        {(data) => (data?.detail ? <FullDetail view={data} record={data.detail} reload={approval.reload} /> : data ? <RequestOnly view={data} /> : null)}
       </AsyncContent>
     </Page>
   )

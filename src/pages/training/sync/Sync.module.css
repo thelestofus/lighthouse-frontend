@@ -13,11 +13,6 @@
   color: var(--color-muted);
 }
 
-.manual {
-  margin: 0;
-  color: var(--color-muted);
-}
-
 .running {
   display: flex;
   flex-direction: column;
@@ -200,4 +195,39 @@
 .paragraph {
   margin: 0;
   color: var(--color-ink);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.failure {
+  margin: 0;
+  color: var(--color-red);
+}
+
+.indeterminate {
+  width: 40%;
+  height: var(--size-6);
+  border-radius: var(--radius-3);
+  background: var(--color-teal);
+  animation: sync-slide var(--dur-skeleton-shine) var(--ease-in-out) infinite;
+}
+
+@keyframes sync-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indeterminate {
+    width: 100%;
+    animation: none;
+  }
 }

@@ -12,13 +12,23 @@ export const EMPTY_REQUEST: NewRequestValues = { course: '', cost: '', duration:
 
 const MIN_JUSTIFICATION = 10
 
-export function requestErrors(values: NewRequestValues): NewRequestErrors {
+export interface RequestRules {
+  askCostDetails: boolean
+  inCatalogue: boolean
+}
+
+export function justificationTooShort(justification: string): boolean {
+  return justification.trim().length < MIN_JUSTIFICATION
+}
+
+export function requestErrors(values: NewRequestValues, rules: RequestRules): NewRequestErrors {
+  const { askCostDetails, inCatalogue } = rules
   return {
-    course: values.course.trim() === '',
-    cost: values.cost === '' || !(Number(values.cost) >= 0),
-    duration: !(Number(values.duration) > 0),
-    justification: values.justification.trim().length < MIN_JUSTIFICATION,
-    costCentre: values.costCentre.trim() === '',
+    course: values.course.trim() === '' || (!askCostDetails && !inCatalogue),
+    cost: askCostDetails && (values.cost === '' || !(Number(values.cost) >= 0)),
+    duration: askCostDetails && !(Number(values.duration) > 0),
+    justification: justificationTooShort(values.justification),
+    costCentre: askCostDetails && values.costCentre.trim() === '',
   }
 }
 

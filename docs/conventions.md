@@ -54,7 +54,7 @@ Pixel identity comes from reproducing the same DOM boxes with the same computed 
 ## Data
 
 - View-model types and service functions per screen: `src/services/<screen>.ts` (kebab-case screen name, for example `team.ts`, `course-detail.ts`). Shared types of one area: `src/services/types/<area>.ts`.
-- Fixtures: `src/services/fixtures/<area>/<screen>.json`, loaded with `fromFixture(() => import('./fixtures/<area>/<screen>.json'))` from `src/services/client.ts`. Add a `satisfies`/type assertion through a typed function so the JSON shape is checked.
+- Fixtures: `src/services/fixtures/<area>/<screen>.json`, loaded with `loadData<T>('<area>/<screen>')` from `src/services/client.ts`. Each key also has an API path in `src/services/data-routes.json`: with `VITE_DATA_SOURCE=api` the same call goes through `apiJson` to that path, served today by the mock API (`docs/mock-api.md`).
 - Hooks: `src/hooks/use<Screen>.ts`, for example `export function useTeam() { return useResource(getTeam, 'team') }`. Detail hooks take the id from the route and pass it to the service; the key includes the id.
 - Values are raw and typed: numbers as numbers, dates as ISO `YYYY-MM-DD`, durations in hours, money as a number with a currency code, states as the English key of `STATES` in `src/components/StateBadge/StateBadge.tsx`, enumerations as the English label the design shows. Free text that comes from data (course titles, names, notes, reasons, file names, sources) stays in English as stored.
 - The snapshot comes from the English board's JS block (for example `const D = [...]` in tables) and markup, cross-checked with the matching `p_*.py`. Keep row order exactly as in the board data: sorting ties depend on it.

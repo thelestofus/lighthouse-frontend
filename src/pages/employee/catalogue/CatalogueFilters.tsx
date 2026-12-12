@@ -3,7 +3,7 @@ import { Select } from '../../../components/Form/Select'
 import { Icon } from '../../../components/Icon/Icon'
 import type { CatalogueBrowser } from '../../../hooks/useCatalogueBrowser'
 import { useI18n } from '../../../i18n/useI18n'
-import { PROVIDER_LABELS } from '../../../services/types/employee-records'
+import { providerLabel } from '../../../services/types/employee-records'
 import type { Catalogue } from '../../../services/types/employee-records'
 import styles from '../Catalogue.module.css'
 
@@ -37,7 +37,7 @@ export function CatalogueFilters({ browser, catalogue }: { browser: CatalogueBro
       <div className={styles.filterGroup}>
         <Select
           label={t('Provider')}
-          options={[{ value: '', label: t('All providers') }, ...catalogue.providers.map((provider) => ({ value: provider, label: PROVIDER_LABELS[provider] }))]}
+          options={[{ value: '', label: t('All providers') }, ...catalogue.providers.map((provider) => ({ value: provider, label: providerLabel(provider) }))]}
           value={filters.provider}
           onChange={(value) => browser.setFilter('provider', value)}
           minWidth={180}

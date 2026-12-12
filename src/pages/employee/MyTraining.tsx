@@ -5,6 +5,7 @@ import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { Button, ButtonLink } from '../../components/Button/Button'
+import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
@@ -12,8 +13,10 @@ import { Page } from '../../components/Page/Page'
 import { PageHeaderSkeleton, TableSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { Toast } from '../../components/Toast/Toast'
+import { useLearningAction } from '../../hooks/useLearningAction'
 import { useMyTraining } from '../../hooks/useMyTraining'
 import { useI18n } from '../../i18n/useI18n'
+import { acceptRecommendations } from '../../services/recommendations'
 import type { MyTrainingView } from '../../services/types/employee-learning'
 import { EvidenceBody } from './learning/EvidenceBody'
 import { AccessPanel } from './training/AccessPanel'
@@ -46,7 +49,14 @@ function useRecommendationFlow(view: MyTrainingView) {
   const [toast, setToast] = useState<string | null>(null)
   const pending = view.recommendations.filter((row) => !accepted.includes(row.id))
 
-  const accept = (ids: string[], message: string) => {
+  const action = useLearningAction(acceptRecommendations)
+
+  const closeModal = () => {
+    action.reset()
+    setModal(null)
+  }
+  const accept = async (ids: string[], message: string) => {
+    if (!(await action.submit(ids))) return
     setAccepted([...accepted, ...ids])
     setModal(null)
     setToast(message)
@@ -59,9 +69,10 @@ function useRecommendationFlow(view: MyTrainingView) {
     )
   const pick = (id: string) => {
     setPickId(id)
+    action.reset()
     setModal('one')
   }
-  return { accepted, modal, setModal, pickId, pending, toast, setToast, confirmOne, confirmAll, pick }
+  return { accepted, modal, setModal, closeModal, busy: action.busy, problem: action.problem, pickId, pending, toast, setToast, confirmOne, confirmAll, pick }
 }
 
 function Intro({ text, action }: { text: string; action?: ReactNode }) {
@@ -83,7 +94,7 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
   if (panelId && panelId !== shownId) setShownId(panelId)
   const evidence = view.evidence.find((item) => item.id === shownId)
   const { summary } = view
-  const labels = { todo: t('To do'), rec: t('Recommended'), path: t('Learning path'), done: t('Completed'), acc: t('Platform access') }
+  const labels = { todo: t('Mandatory'), rec: t('Recommended'), path: t('Learning path'), done: t('Completed'), acc: t('Platform access') }
 
   return (
     <>
@@ -117,13 +128,17 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
                     )
                   }
                 />
-                <RecommendedPanel rows={view.recommendations} accepted={flow.accepted} manager={view.context.manager} referenceDate={view.context.referenceDate} onAccept={flow.pick} />
+                {view.recommendations.length === 0 ? (
+                  <EmptyState title={t('No recommendations yet')} text={t('Your manager has not recommended any course.')} />
+                ) : (
+                  <RecommendedPanel rows={view.recommendations} accepted={flow.accepted} manager={view.context.manager} referenceDate={view.context.referenceDate} onAccept={flow.pick} />
+                )}
               </>
             )}
             {tab === 'path' && (
               <>
-                <Intro text={t('Progress counts completed mandatory modules only.')} />
-                <PathPanel path={view.path} openEvidence={setPanelId} />
+                <Intro text={t('Progress counts completed mandatory courses only.')} />
+                {view.path ? <PathPanel path={view.path} openEvidence={setPanelId} /> : <EmptyState title={t('No learning path')} text={t('No learning path is assigned to you.')} />}
               </>
             )}
             {tab === 'done' && (
@@ -148,10 +163,12 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
         pick={view.recommendations.find((row) => row.id === flow.pickId)}
         manager={view.context.manager}
         compulsory={view.todo.length}
-        onClose={() => flow.setModal(null)}
+        busy={flow.busy}
+        problem={flow.problem}
+        onClose={flow.closeModal}
         onConfirm={flow.confirmOne}
       />
-      <AcceptAllModal open={flow.modal === 'all'} pending={flow.pending} manager={view.context.manager} compulsory={view.todo.length} onClose={() => flow.setModal(null)} onConfirm={flow.confirmAll} />
+      <AcceptAllModal open={flow.modal === 'all'} pending={flow.pending} manager={view.context.manager} compulsory={view.todo.length} busy={flow.busy} problem={flow.problem} onClose={flow.closeModal} onConfirm={flow.confirmAll} />
       <Toast open={flow.toast !== null} dismissible onClose={() => flow.setToast(null)} autoHideMs={6000}>
         {flow.toast}
       </Toast>

@@ -54,17 +54,39 @@
   gap: var(--space-8) var(--space-16);
 }
 
+.pathSummary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
 .pathTitle {
-  font-size: var(--font-18);
+  margin: 0;
+  font-size: var(--font-22);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.pathMeta {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.pathNext {
+  margin: 0;
+}
+
+.pathNextLink {
   font-weight: var(--weight-semibold);
 }
 
-.pathProgress {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-16);
+.pathListTitle {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-16);
+  font-weight: var(--weight-semibold);
 }
+
 
 .pathTrack {
   flex: 0 1 var(--size-360);

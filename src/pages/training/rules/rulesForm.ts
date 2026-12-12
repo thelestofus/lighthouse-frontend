@@ -59,3 +59,7 @@ export function describeImpact(preview: RulePreview, { t, fmt }: Text): string |
   }
   return t('Compared with {0}: {1} obligations become Non-Compliant and {2} more become At Risk.', comparedWith, preview.becomeNonCompliant, preview.becomeAtRisk)
 }
+
+export function parameterValues(data: RulesData, draft: Draft): Record<string, number> {
+  return Object.fromEntries(data.parameters.map((parameter, index) => [parameter.id, Number(draft.params[index])]))
+}

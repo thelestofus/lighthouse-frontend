@@ -1,5 +1,8 @@
-import { fromFixture } from './client'
+import { fetchCourses, mapCourseRecord } from './catalogue-api'
+import { dataSource, loadData } from './client'
 import type { CatalogueAdmin, CatalogueAdminCourse, CatalogueAdminData, DuplicateTitleGroup } from './types/training-admin'
+
+const SEQUENTIAL_ID = /^C\d+$/
 
 function normalizedTitle(title: string): string {
   return title
@@ -24,19 +27,23 @@ function firstDuplicateGroup(courses: CatalogueAdminCourse[]): { group: Duplicat
 }
 
 export function nextCourseId(courses: { id: string }[]): string {
-  const highest = Math.max(...courses.map((course) => Number(course.id.slice(1))))
+  const highest = Math.max(0, ...courses.filter((course) => SEQUENTIAL_ID.test(course.id)).map((course) => Number(course.id.slice(1))))
   return `C${String(highest + 1).padStart(5, '0')}`
 }
 
+async function getCatalogueAdminDataFromApi(): Promise<CatalogueAdminData> {
+  return { courses: (await fetchCourses()).map(mapCourseRecord) }
+}
+
 export function getCatalogueAdminData(): Promise<CatalogueAdminData> {
-  return fromFixture<CatalogueAdminData>(() => import('./fixtures/training/catalogue-admin.json') as Promise<{ default: CatalogueAdminData }>)
+  return dataSource() === 'api' ? getCatalogueAdminDataFromApi() : loadData<CatalogueAdminData>('training/catalogue-admin')
 }
 
 export async function getCatalogueAdmin(): Promise<CatalogueAdmin> {
   const data = await getCatalogueAdminData()
-  const courses = data.courses.map((course, index) => ({ ...course, line: index + 2 }))
-  const providers = [...new Set(courses.map((course) => course.provider))].sort()
-  const categories = [...new Set(courses.map((course) => course.category))].sort()
+  const courses = data.courses.map((course, index) => ({ ...course, line: dataSource() === 'api' ? null : index + 2 }))
+  const providers = [...new Set(courses.map((course) => course.provider))].filter(Boolean).sort()
+  const categories = [...new Set(courses.map((course) => course.category))].filter(Boolean).sort()
   const duplicates = firstDuplicateGroup(courses)
   return {
     courses,

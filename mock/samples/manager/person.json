@@ -1,0 +1,241 @@
+{
+    "personId": "ab45c3cd-d775-4202-878d-f8f8b913b1e8",
+    "profile": {
+        "team": "FBI - BUS",
+        "entryDate": "2018-05-01",
+        "manager": "Adriana Ramos"
+    },
+    "headline": {
+        "overdue": 10,
+        "dueSoon": {
+            "count": 0,
+            "inDays": null
+        },
+        "shortestThree": 3,
+        "shortestThreeHours": 1.083333
+    },
+    "recoveryPlan": [
+        {
+            "rank": 1,
+            "courseId": "C00012",
+            "title": "L'Ethique & Vous – Ethics & You",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.25
+        },
+        {
+            "rank": 2,
+            "courseId": "C00007",
+            "title": "Tous acteurs de notre sécurité - Everyone is responsible for our security",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.333333
+        },
+        {
+            "rank": 3,
+            "courseId": "C00003",
+            "title": "Les bases de la cybersécurité (Surfclean)",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.5
+        },
+        {
+            "rank": null,
+            "courseId": "C00004",
+            "title": "Lutte contre la fraude / Fight against fraud",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.5
+        },
+        {
+            "rank": null,
+            "courseId": "C00002",
+            "title": "Règlement général de protection des données (RGPD)",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.583333
+        },
+        {
+            "rank": null,
+            "courseId": "C00010",
+            "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.666667
+        },
+        {
+            "rank": null,
+            "courseId": "C00005",
+            "title": "Sanctions internationales : formation générale",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.75
+        },
+        {
+            "rank": null,
+            "courseId": "C00013",
+            "title": "At the heart of the Societal Project",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 0.75
+        },
+        {
+            "rank": null,
+            "courseId": "C00008",
+            "title": "Fondamentaux de la Cybersécurité/Fundamentals of cyber security",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 1.083333
+        },
+        {
+            "rank": null,
+            "courseId": "C00006",
+            "title": "SI MOOC SECURITY - PASS",
+            "provider": "IFCAM",
+            "dueDate": "2021-03-17",
+            "durationHours": 1.133333
+        }
+    ],
+    "obligations": [
+        {
+            "id": "e2d1db84-9ba7-42fc-a004-ca7354e89153",
+            "courseId": "C00002",
+            "title": "Règlement général de protection des données (RGPD)",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.583333,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "a7b77ea4-649e-4976-a45b-3e412569898e",
+            "courseId": "C00003",
+            "title": "Les bases de la cybersécurité (Surfclean)",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.5,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "e8e2c626-fa3a-4b5f-845c-e08f8e1979f7",
+            "courseId": "C00004",
+            "title": "Lutte contre la fraude / Fight against fraud",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.5,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "488d6398-d168-4175-96a6-e1d158899697",
+            "courseId": "C00005",
+            "title": "Sanctions internationales : formation générale",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.75,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "521d94cf-8272-4cb8-9de4-7e89150bdedf",
+            "courseId": "C00006",
+            "title": "SI MOOC SECURITY - PASS",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 1.133333,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "c4710e9a-2c09-49db-8834-c20738ceaddd",
+            "courseId": "C00007",
+            "title": "Tous acteurs de notre sécurité - Everyone is responsible for our security",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.333333,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "4a9b0f4c-1eda-4192-858b-dfba2c73cccf",
+            "courseId": "C00008",
+            "title": "Fondamentaux de la Cybersécurité/Fundamentals of cyber security",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 1.083333,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "c1294af1-c192-4f91-b204-0d06774a6187",
+            "courseId": "C00010",
+            "title": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.666667,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "76f2116f-958c-45f6-b294-59b36da944ad",
+            "courseId": "C00012",
+            "title": "L'Ethique & Vous – Ethics & You",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.25,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        },
+        {
+            "id": "7eea63d3-9176-4008-8156-ecc24840c68d",
+            "courseId": "C00013",
+            "title": "At the heart of the Societal Project",
+            "kind": "PIFOR",
+            "provider": "IFCAM",
+            "durationHours": 0.75,
+            "dueDate": "2021-03-17",
+            "completedOn": null,
+            "daysUntilDue": null,
+            "deadlineOrigin": "ENTRY_PLUS_DAYS",
+            "windowDays": 15,
+            "state": "Non-Compliant"
+        }
+    ]
+}

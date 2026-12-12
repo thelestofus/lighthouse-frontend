@@ -20,19 +20,21 @@ const TILES: readonly { key: KpiKey; label: string }[] = [
 
 interface DashboardTilesProps {
   kpis: readonly DashboardKpi[]
-  status: TrainingStatusCounts
+  status: TrainingStatusCounts | null
   onOpen: (key: KpiKey) => void
 }
 
 export function DashboardTiles({ kpis, status, onOpen }: DashboardTilesProps) {
   const { t, fmt } = useI18n()
   const find = (key: KpiKey) => kpis.find((kpi) => kpi.key === key)
-  const statusRows: readonly [StateKey, number][] = [
-    ['Completed', status.completed],
-    ['Not Completed', status.notCompleted],
-    ['In Progress', status.inProgress],
-    ['Not Started', status.notStarted],
-  ]
+  const statusRows: readonly [StateKey, number | null][] = status
+    ? [
+        ['Completed', status.completed],
+        ['Not Completed', status.notCompleted],
+        ['In Progress', status.inProgress],
+        ['Not Started', status.notStarted],
+      ]
+    : []
   const statusKpi = find('status')
   return (
     <section className={styles.activity}>
@@ -56,15 +58,17 @@ export function DashboardTiles({ kpis, status, onOpen }: DashboardTilesProps) {
             {statusRows.map(([state, count]) => (
               <span key={state} className={styles.statusRow}>
                 <StateBadge state={state} />
-                <b className={styles.statusCount}>{fmt.integer(count)}</b>
+                <b className={styles.statusCount}>{count === null ? 'N/A' : fmt.integer(count)}</b>
               </span>
             ))}
           </div>
         </div>
       </Grid>
-      <p className={styles.coverage}>
-        {t('Coverage: IFCAM extract of 18/11/2026 · LinkedIn 30/09/2026 – 31/10/2026 · Pluralsight 10/2026. {0} records have missing hours.', fmt.integer(status.missingHours))}
-      </p>
+      {status && (
+        <p className={styles.coverage}>
+          {t('Coverage: IFCAM extract of 18/11/2026 · LinkedIn 30/09/2026 – 31/10/2026 · Pluralsight 10/2026. {0} records have missing hours.', fmt.integer(status.missingHours))}
+        </p>
+      )}
     </section>
   )
 }

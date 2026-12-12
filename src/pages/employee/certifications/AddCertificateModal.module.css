@@ -43,3 +43,14 @@
   font-size: var(--font-14);
   color: var(--color-muted);
 }
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.failure {
+  margin: var(--space-14) 0 0;
+  color: var(--color-red);
+}

@@ -63,7 +63,7 @@ function DuplicateTitlePanel({ group, onShow }: { group: DuplicateTitleGroup; on
           </div>
         </>
       }
-      source={[t('Training_Catalogue.csv, rows {0} and {1}', first?.line ?? '', second?.line ?? '')]}
+      source={first?.line == null || second?.line == null ? [] : [t('Training_Catalogue.csv, rows {0} and {1}', first.line, second.line)]}
     />
   )
 }

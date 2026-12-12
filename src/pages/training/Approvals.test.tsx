@@ -13,7 +13,7 @@ describe('Training Approvals', () => {
     expect(screen.getByRole('button', { name: /Waiting for Training/ })).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('button', { name: /All requests/ })).toHaveTextContent('100')
     expect(screen.getByText('Showing 1–10 of 20')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Review R010' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'R010' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /All requests/ }))
     expect(screen.getByText('Showing 1–10 of 100')).toBeInTheDocument()

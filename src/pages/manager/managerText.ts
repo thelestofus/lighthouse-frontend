@@ -1,5 +1,5 @@
 import type { Formatter } from '../../lib/format'
-import type { CourseOption, TeamRow } from '../../services/types/manager'
+import type { TeamRow } from '../../services/types/manager'
 
 type Translate = (key: string, ...values: (string | number)[]) => string
 
@@ -9,11 +9,16 @@ export function timeToFinish(row: TeamRow, t: Translate, fmt: Formatter): string
   return row.missingDurations > 0 ? t('{0} + 1 missing', time) : time
 }
 
-export function courseOptionLabel(course: CourseOption, t: Translate, fmt: Formatter): string {
-  const head = `${course.title} · ${course.provider}`
-  return course.durationHours === null ? t('{0} · duration missing', head) : `${head} · ${fmt.duration(course.durationHours)}`
-}
-
 export function sourceText(provider: string, durationHours: number | null, t: Translate, fmt: Formatter): string {
   return durationHours === null ? t('{0} · duration missing', provider) : `${provider} · ${fmt.duration(durationHours)}`
+}
+
+const DECISION_TEXT = {
+  Manager: { approved: 'Approved by the Manager', rejected: 'Rejected by the Manager' },
+  Training: { approved: 'Approved by Training', rejected: 'Rejected by Training' },
+  Finance: { approved: 'Approved by Finance', rejected: 'Rejected by Finance' },
+} as const
+
+export function decisionText(by: keyof typeof DECISION_TEXT, outcome: 'approved' | 'rejected', t: Translate): string {
+  return t(DECISION_TEXT[by][outcome])
 }

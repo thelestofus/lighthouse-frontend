@@ -11,7 +11,7 @@ import { StateBadge, STATES } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
-import { PROVIDER_LABELS } from '../../services/types/employee-records'
+import { providerLabel } from '../../services/types/employee-records'
 import type { CatalogueCourse, CourseFacts, CoursePersonalRecord } from '../../services/types/employee-records'
 import styles from './CourseDetail.module.css'
 
@@ -23,7 +23,7 @@ export function CourseMeta({ course }: { course: CatalogueCourse }) {
   const cost = course.costEur === 0 ? t('Free') : `${fmt.integer(course.costEur)} EUR`
   return (
     <div className={styles.meta}>
-      <span>{PROVIDER_LABELS[course.provider]}</span>
+      <span>{providerLabel(course.provider)}</span>
       <span aria-hidden="true">·</span>
       <span>{duration}</span>
       <span aria-hidden="true">·</span>
@@ -44,7 +44,7 @@ function Tile({ label, value, sub }: { label: string; value: ReactNode; sub: str
 
 export function AboutSection({ record, course }: { record: CoursePersonalRecord; course: CourseFacts }) {
   const { t } = useI18n()
-  const label = t('Skills in the {0} file', PROVIDER_LABELS[course.provider])
+  const label = t('Skills in the {0} file', providerLabel(course.provider))
   return (
     <Section title={t('About this course')}>
       <div className={styles.stackLeft}>
@@ -124,7 +124,7 @@ export function ObligationSection({ record, open }: { record: CoursePersonalReco
 export function ProgressSection({ record, course, open }: { record: CoursePersonalRecord; course: CourseFacts; open: (panel: CoursePanel) => void }) {
   const { t, fmt } = useI18n()
   const { progress } = record
-  const provider = PROVIDER_LABELS[course.provider]
+  const provider = providerLabel(course.provider)
   return (
     <Section title={t('Your progress')}>
       <div className={styles.progressBlock}>
@@ -152,7 +152,7 @@ export function FactsCard({ course }: { course: CourseFacts }) {
   const { t, fmt } = useI18n()
   const duration = course.durationHours === null ? <Muted size={16}>{t('missing')}</Muted> : fmt.duration(course.durationHours)
   const items = [
-    { label: t('Provider'), value: PROVIDER_LABELS[course.provider] },
+    { label: t('Provider'), value: providerLabel(course.provider) },
     { label: t('Category'), value: course.category },
     { label: t('Duration'), value: duration },
     { label: t('Cost'), value: `${fmt.integer(course.costEur)} EUR` },
@@ -169,7 +169,7 @@ export function FactsCard({ course }: { course: CourseFacts }) {
 
 export function AccessCard({ record, course }: { record: CoursePersonalRecord; course: CourseFacts }) {
   const { t, fmt } = useI18n()
-  const provider = PROVIDER_LABELS[course.provider]
+  const provider = providerLabel(course.provider)
   return (
     <SideCard title={t('Your access')}>
       <div className={styles.access}>

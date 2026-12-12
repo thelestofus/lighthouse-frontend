@@ -1,0 +1,49 @@
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+}
+
+.lead {
+  margin: 0 0 var(--space-14);
+}
+
+.people {
+  margin: 0 0 var(--space-14);
+  padding: 0;
+  list-style: none;
+  max-height: var(--size-260);
+  overflow-y: auto;
+  border-top: 1px solid var(--color-line);
+}
+
+.person {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-4) var(--space-8) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.courses {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--font-14);
+}
+
+.failure {
+  margin: var(--space-14) 0 0;
+  color: var(--color-red);
+}
+
+.sent {
+  margin: 0;
+  color: var(--color-teal);
+  font-weight: var(--weight-semibold);
+}

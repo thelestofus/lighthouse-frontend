@@ -1,0 +1,207 @@
+{
+  "kpi": "EMPLOYEE_RATE",
+  "scopeType": "COMPANY",
+  "scopeKey": "ALL",
+  "runId": "491b280e-ff42-48b1-92da-b2a8ea572c81",
+  "value": 4.18,
+  "numerator": 52,
+  "denominator": 1244,
+  "records": {
+    "items": [
+      {
+        "type": "PERSON",
+        "id": "0f52a46d-a8aa-40aa-a11e-cf909afb671c",
+        "personId": "0002aa2d-4d69-4a68-b5b0-3cc6fc6e9f05",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 2087,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "ad141339-5f69-43c4-867f-3bac1c2f5bb3",
+        "personId": "0067aa7f-f544-4a82-b54e-157378b9e8d0",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 2185,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "2ced15b5-5ae8-4b92-b4ef-7cf5fe2b5711",
+        "personId": "007499e0-9ac6-4dc4-8176-c0e42348121e",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 2115,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "c93e4a31-5cbb-4cfa-adf4-ad98750af137",
+        "personId": "00b12ec9-908f-4850-8762-235d4bc211c2",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 1974,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "f20e6ad2-497a-411f-b290-5afebe9b1865",
+        "personId": "00be6f52-239d-4c2f-933f-86ae33f50925",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 1077,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "dce07adf-4a4a-4552-8a00-4a12ebb28917",
+        "personId": "00cef4a5-27fe-4997-8f85-1fcab454eafd",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 1142,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "caa5ce99-77ff-492f-ac38-937128525591",
+        "personId": "016a3ba0-491d-43f5-a1f2-4c8787700693",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 2199,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "6eb6fd6b-ead7-4a50-9095-410d544241a9",
+        "personId": "016df787-a823-4bd8-ae10-1473bf5170be",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 1365,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "4339973a-b492-4b13-a948-5cd26ef5aff9",
+        "personId": "01763422-09eb-420f-9c00-0ed2f2d37d8c",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 255,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "PERSON",
+        "id": "53cb7191-4344-4fa1-baa0-9f62bfaa8ca7",
+        "personId": "01d4171a-f51f-4dae-a1e9-e6bb9f0d6ec7",
+        "courseId": null,
+        "status": "Non-Compliant",
+        "inNumerator": false,
+        "hours": null,
+        "date": null,
+        "sources": [
+          {
+            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
+            "fileId": "725dff19-6e35-47ce-8bd7-43bb77980f2c",
+            "fileName": "KLx360_Employee_ 18 Nov 2026 15_15.xlsx",
+            "rowNumber": 815,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      }
+    ],
+    "page": 0,
+    "size": 10,
+    "totalItems": 1244,
+    "totalPages": 125
+  }
+}

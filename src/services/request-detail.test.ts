@@ -7,7 +7,7 @@ describe('getRequestDetail', () => {
     expect(detail?.request.courseId).toBe('C00055')
     expect(detail?.attachments).toEqual([])
     expect(detail?.history).toHaveLength(4)
-    expect(detail?.cancelledHistory.map((event) => event.what)).toEqual(['Request cancelled', 'Approved by the Manager', 'Request sent to Adriana Ramos'])
+    expect(detail?.cancellation?.history.map((event) => event.what)).toEqual(['Request cancelled', 'Approved by the Manager', 'Request sent to Adriana Ramos'])
   })
 
   it('does not show R055 under another id', async () => {

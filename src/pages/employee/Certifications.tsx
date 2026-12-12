@@ -50,6 +50,8 @@ function CertificationsContent({ data }: { data: CertificationsData }) {
   const [viewing, setViewing] = useState<Certificate | null>(null)
   const [fileOpen, setFileOpen] = useState(false)
   const attention = data.certificates.find(isWaitingAfterExpiry)
+  const waiting = data.certificates.filter((certificate) => certificate.state === 'Pending').length
+  const summary = data.certificates.length === 1 && waiting === 1 ? t('1 certificate, waiting for Training to validate it.') : t('Certificates: {0} in total, {1} waiting for validation.', data.certificates.length, waiting)
   const shownFile = viewing ?? data.certificates[0]
 
   const viewFile = (certificate: Certificate) => {
@@ -61,7 +63,7 @@ function CertificationsContent({ data }: { data: CertificationsData }) {
     <>
       <PageHeader
         title={t('Certifications')}
-        subtitle={t('1 certificate, waiting for Training to validate it.')}
+        subtitle={summary}
         actions={<Button onClick={() => setAdding(true)}>{t('Add a certificate')}</Button>}
       />
       {attention && (

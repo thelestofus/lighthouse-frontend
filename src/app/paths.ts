@@ -24,9 +24,13 @@ export const paths = {
     person: (personId: string) => `/manager/team/${id(personId)}`,
     approvals: '/manager/approvals',
     approval: (requestId: string) => `/manager/approvals/${id(requestId)}`,
+    notifications: '/manager/notifications',
+    assistant: '/manager/assistant',
   },
   training: {
     dashboard: '/training',
+    businessUnits: '/training/business-units',
+    businessUnit: (unitId: string) => `/training/business-units/${id(unitId)}`,
     sync: '/training/sync',
     approvals: '/training/approvals',
     approval: (requestId: string) => `/training/approvals/${id(requestId)}`,
@@ -42,10 +46,14 @@ export const paths = {
     quality: '/training/quality',
     acceptance: '/training/acceptance',
     acceptanceCase: (caseId: string) => `/training/acceptance/${id(caseId)}`,
+    notifications: '/training/notifications',
+    assistant: '/training/assistant',
   },
   finance: {
     approvals: '/finance/approvals',
     approval: (requestId: string) => `/finance/approvals/${id(requestId)}`,
+    notifications: '/finance/notifications',
+    assistant: '/finance/assistant',
   },
 } as const
 
@@ -54,4 +62,18 @@ export const HOME: Record<Role, string> = {
   Manager: paths.manager.team,
   Training: paths.training.dashboard,
   Finance: paths.finance.approvals,
+}
+
+export const ASSISTANT: Record<Role, string> = {
+  Employee: paths.employee.assistant,
+  Manager: paths.manager.assistant,
+  Training: paths.training.assistant,
+  Finance: paths.finance.assistant,
+}
+
+export const NOTIFICATIONS: Record<Role, string> = {
+  Employee: paths.employee.notifications,
+  Manager: paths.manager.notifications,
+  Training: paths.training.notifications,
+  Finance: paths.finance.notifications,
 }

@@ -1,4 +1,6 @@
-import { fromFixture } from './client'
+import { WARNING_WINDOW_DAYS, certificateFromApi, fetchCertification } from './certification-api'
+import { dayOf, todayIso } from './api-pages'
+import { dataSource, loadData } from './client'
 import { getCertificationQueueData, toCertificateRow } from './certification-queue'
 import type {
   CertificateRow,
@@ -13,7 +15,7 @@ import type {
 const MS_PER_DAY = 86_400_000
 
 function getReviewData(): Promise<CertificationReviewData> {
-  return fromFixture<CertificationReviewData>(() => import('./fixtures/training/certification-review.json') as Promise<{ default: CertificationReviewData }>)
+  return loadData<CertificationReviewData>('training/certification-review')
 }
 
 export function shiftDate(iso: string, days: number): string {
@@ -52,7 +54,36 @@ function impactOf(data: CertificationReviewData, extras: CertificationReviewExtr
   }
 }
 
+const REJECTION_REASONS = ['The evidence is not readable.', 'The document is for another person.', 'The dates do not match the document.']
+
+async function getCertificationReviewFromApi(certificateId: string): Promise<CertificationReview | null> {
+  const wire = await fetchCertification(certificateId)
+  if (!wire) return null
+  const referenceDate = todayIso()
+  const certificate = toCertificateRow(certificateFromApi(wire), -2, referenceDate, WARNING_WINDOW_DAYS)
+  return {
+    referenceDate,
+    reviewer: '',
+    certificate,
+    cost: wire.costEur,
+    windowDays: WARNING_WINDOW_DAYS,
+    evidenceReference: wire.evidenceReference,
+    checks: null,
+    phases: phasesOf(certificate, WARNING_WINDOW_DAYS),
+    impact: null,
+    earlierCertificates: null,
+    rejectionReasons: REJECTION_REASONS,
+    hasRecord: true,
+    version: wire.version,
+    registeredOn: dayOf(wire.createdAt),
+    decidedOn: dayOf(wire.decidedAt),
+    decisionComment: wire.decisionComment,
+    initial: { decision: '', roleRelevant: wire.roleRelevant, reason: '' },
+  }
+}
+
 export async function getCertificationReview(certificateId: string): Promise<CertificationReview | null> {
+  if (dataSource() === 'api') return getCertificationReviewFromApi(certificateId)
   const [queue, data] = await Promise.all([getCertificationQueueData(), getReviewData()])
   const index = queue.certificates.findIndex((item) => item.id === certificateId)
   const record = queue.certificates[index]
@@ -71,6 +102,11 @@ export async function getCertificationReview(certificateId: string): Promise<Cer
     impact: extras ? impactOf(data, extras) : null,
     earlierCertificates: extras?.earlierCertificates ?? null,
     rejectionReasons: data.rejectionReasons,
+    hasRecord: extras !== undefined,
+    version: 0,
+    registeredOn: null,
+    decidedOn: null,
+    decisionComment: null,
     initial: { decision: '', roleRelevant: certificate.roleRelevant, reason: '' },
   }
 }
