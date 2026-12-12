@@ -127,3 +127,96 @@ describe('dashboard in api mode', () => {
     expect(trace.denominator).toBe(183)
   })
 })
+
+describe('dashboard scenario selection', () => {
+  const KEY = 'lighthouse.training.scenarioId'
+
+  afterEach(() => window.localStorage.clear())
+
+  it('asks for the baseline when no test copy is selected', async () => {
+    const spy = stubFetch(sample('dashboard.all.json'))
+    const { getDashboard } = await loadDashboard()
+    await getDashboard(COMPANY_SCOPE)
+    expect(calledPath(spy)).toBe('/api/compliance/dashboard')
+  })
+
+  it('asks for the selected test copy on the dashboard', async () => {
+    window.localStorage.setItem(KEY, 'copy-2')
+    const spy = stubFetch(sample('dashboard.all.json'))
+    const { getDashboard } = await loadDashboard()
+    await getDashboard(COMPANY_SCOPE)
+    expect(calledPath(spy)).toBe('/api/compliance/dashboard?scenarioId=copy-2')
+  })
+
+  it('asks for the selected test copy on a KPI trace', async () => {
+    window.localStorage.setItem(KEY, 'copy-2')
+    const spy = stubFetch(sample('trace.TOTAL_TRAINING_HOURS.all.json'))
+    const { getKpiTrace } = await loadDashboard()
+    await getKpiTrace('TOTAL_TRAINING_HOURS', null)
+    expect(calledPath(spy)).toBe('/api/compliance/kpis/TOTAL_TRAINING_HOURS/trace?page=0&size=10&scenarioId=copy-2')
+  })
+
+  it('clears a deleted test copy and loads the baseline instead of failing', async () => {
+    window.localStorage.setItem(KEY, 'gone')
+    const body = sample('dashboard.all.json')
+    const spy = vi.fn(async (path: string) =>
+      path.includes('scenarioId=gone')
+        ? new Response(JSON.stringify({ title: 'Not found', status: 404 }), { status: 404, headers: { 'Content-Type': 'application/problem+json' } })
+        : new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    )
+    vi.stubGlobal('fetch', spy)
+    const { getDashboard } = await loadDashboard()
+    const data = await getDashboard(COMPANY_SCOPE)
+    expect(spy.mock.calls.map(([path]) => path)).toEqual(['/api/compliance/dashboard?scenarioId=gone', '/api/compliance/dashboard'])
+    expect(data.scope.headline.people).toBe(52)
+    expect(window.localStorage.getItem(KEY)).toBeNull()
+  })
+
+  it('does not hide a 404 when no test copy was requested', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ title: 'Not found', status: 404 }), { status: 404, headers: { 'Content-Type': 'application/problem+json' } })))
+    const { getDashboard } = await loadDashboard()
+    await expect(getDashboard(COMPANY_SCOPE)).rejects.toMatchObject({ status: 404 })
+  })
+})
+
+
+describe('dashboard for one person in api mode', () => {
+  const PERSON = '5d2a1f3e-0000-4000-8000-000000000001'
+  const KEY = 'lighthouse.training.scenarioId'
+
+  function personBody(): string {
+    const raw = JSON.parse(sample('dashboard.all.json'))
+    return JSON.stringify({ ...raw, scopes: { [`person-${PERSON}`]: raw.scopes.all } })
+  }
+
+  afterEach(() => window.localStorage.clear())
+
+  it('sends the person and reads the person scope', async () => {
+    const spy = stubFetch(personBody())
+    const { getDashboard } = await loadDashboard()
+    const data = await getDashboard({ businessUnit: null, category: null, period: null, personId: PERSON })
+    expect(calledPath(spy)).toBe(`/api/compliance/dashboard?personId=${PERSON}`)
+    expect(data.scope.headline.people).toBe(52)
+  })
+
+  it('sends the person together with the period and the selected test copy', async () => {
+    window.localStorage.setItem(KEY, 'copy-2')
+    const spy = stubFetch(personBody())
+    const { getDashboard } = await loadDashboard()
+    await getDashboard({ businessUnit: null, category: null, period: { from: '2025-01-01', to: '2025-12-31' }, personId: PERSON })
+    expect(calledPath(spy)).toBe(`/api/compliance/dashboard?scenarioId=copy-2&personId=${PERSON}&from=2025-01-01&to=2025-12-31`)
+  })
+
+  it('fails when the response has no scope for the person', async () => {
+    stubFetch(sample('dashboard.all.json'))
+    const { getDashboard } = await loadDashboard()
+    await expect(getDashboard({ businessUnit: null, category: null, period: null, personId: PERSON })).rejects.toThrow(`person-${PERSON}`)
+  })
+
+  it('sends the person on a trace instead of a scope type', async () => {
+    const spy = stubFetch(sample('trace.EMPLOYEE_RATE.CACIB.json'))
+    const { getKpiTrace } = await loadDashboard()
+    await getKpiTrace('EMPLOYEE_RATE', { type: 'PERSON', key: PERSON })
+    expect(calledPath(spy)).toBe(`/api/compliance/kpis/EMPLOYEE_RATE/trace?page=0&size=10&personId=${PERSON}`)
+  })
+})

@@ -19,7 +19,7 @@ describe('getTeam', () => {
     const team = await getTeam()
     const total = team.rows.reduce((sum, row) => sum + row.overdueHours, 0)
     expect(total).toBeCloseTo(team.summary.totalOverdueHours, 4)
-    expect(fmt.hours(team.summary.totalOverdueHours)).toBe('218.2000 h')
+    expect(fmt.duration(team.summary.totalOverdueHours)).toBe('218 h')
     expect(team.summary.hoursGroups.reduce((sum, group) => sum + group.people, 0)).toBe(53)
   })
 

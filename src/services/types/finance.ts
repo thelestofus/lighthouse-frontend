@@ -1,4 +1,4 @@
-import type { ApprovalRole, Money, StepStatus } from './manager'
+import type { ApprovalRole, CertificationRef, Money, StepStatus } from './manager'
 
 export type FinanceDecision = 'Approved' | 'Rejected' | 'Pending'
 
@@ -7,6 +7,7 @@ export interface FinanceRow {
   person: string
   businessUnit: string
   course: string
+  certification?: CertificationRef | null
   cost: Money
   reachedFinance: string | null
   decided: string | null

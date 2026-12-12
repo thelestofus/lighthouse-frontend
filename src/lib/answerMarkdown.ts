@@ -12,14 +12,30 @@ export type InlinePart =
   | { kind: 'term'; value: string }
   | { kind: 'request'; value: string }
   | { kind: 'course'; value: string }
+  | { kind: 'certification'; value: string }
 
 const TABLE_RULE = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/
 const LIST_ITEM = /^([-*•]|\d+[.)])\s+/
 const HEADING = /^#{1,6}\s+/
-const REQUEST_ID = /^R\d{3,}$/
+const REQUEST_ID = /^(?:R\d{3,}|REQ-[A-Z0-9]{6,12})$/
 const COURSE_ID = /^C\d{5}$/
-const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\b\d{4}-\d{2}-\d{2}\b|\bR\d{3,}\b|\bC\d{5}\b|\b[A-Z]{2,}(?:_[A-Z]+)*\b)/
-const REQUEST_IN_TEXT = /\bR\d{3,}\b/
+const CERTIFICATION_ID = /^(?:CERT\d{3,}|CRT-[A-Z2-7]{8})$/
+const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\b\d{4}-\d{2}-\d{2}\b|\b(?:R\d{3,}|REQ-[A-Z0-9]{6,12})\b|\bC\d{5}\b|\b(?:CERT\d{3,}|CRT-[A-Z2-7]{8})\b|\b[A-Z]{2,}(?:_[A-Z]+)*\b)/
+const REQUEST_IN_TEXT = /\b(?:R\d{3,}|REQ-[A-Z0-9]{6,12})\b/
+const CERTIFICATION_IN_TEXT = /\b(?:CERT\d{3,}|CRT-[A-Z2-7]{8})\b/
+const COURSE_IN_TEXT = /\bC\d{5}\b/
+const COLUMN_ID = /^(?=\S*\d)[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/
+const HEADER_SUFFIX = /\s*(?:id|#|code|codigo)$/
+
+export type EntityKind = 'request' | 'course' | 'certification'
+
+const ENTITY_ORDER: readonly EntityKind[] = ['request', 'certification', 'course']
+const IN_TEXT: Record<EntityKind, RegExp> = { request: REQUEST_IN_TEXT, course: COURSE_IN_TEXT, certification: CERTIFICATION_IN_TEXT }
+const ID_HEADERS: Record<EntityKind, readonly string[]> = {
+  request: ['request', 'pedido', 'solicitud', 'demande'],
+  course: ['course', 'curso', 'cours', 'formation'],
+  certification: ['certification', 'certificate', 'certificacao', 'certificado', 'certificat'],
+}
 
 function cells(line: string): string[] {
   return line
@@ -88,6 +104,7 @@ export function inlineParts(text: string, isTerm: (token: string) => boolean): I
       if (/^\d{4}-\d{2}-\d{2}$/.test(piece)) return { kind: 'date', value: piece }
       if (REQUEST_ID.test(piece)) return { kind: 'request', value: piece }
       if (COURSE_ID.test(piece)) return { kind: 'course', value: piece }
+      if (CERTIFICATION_ID.test(piece)) return { kind: 'certification', value: piece }
       if (isTerm(piece)) return { kind: 'term', value: piece }
       return { kind: 'text', value: piece }
     })
@@ -105,12 +122,49 @@ export function tableRequestIds(source: readonly string[]): Set<string> {
   return ids
 }
 
-export function requestIdOf(cells: readonly string[]): string | null {
+function firstIdOf(cells: readonly string[], pattern: RegExp): string | null {
   for (const cell of cells) {
-    const match = REQUEST_IN_TEXT.exec(cell)
+    const match = pattern.exec(cell)
     if (match) return match[0]
   }
   return null
+}
+
+export function requestIdOf(cells: readonly string[]): string | null {
+  return firstIdOf(cells, REQUEST_IN_TEXT)
+}
+
+export function certificationIdOf(cells: readonly string[]): string | null {
+  return firstIdOf(cells, CERTIFICATION_IN_TEXT)
+}
+
+function headerKind(header: string): EntityKind | null {
+  const folded = plainCell(header).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(HEADER_SUFFIX, '').trim()
+  return ENTITY_ORDER.find((kind) => ID_HEADERS[kind].includes(folded)) ?? null
+}
+
+export function idColumnsOf(head: readonly string[]): (EntityKind | null)[] {
+  return head.map(headerKind)
+}
+
+const ID_SHAPES: readonly [EntityKind, RegExp][] = [['request', REQUEST_ID], ['certification', CERTIFICATION_ID], ['course', COURSE_ID]]
+
+export function cellEntityOf(cell: string, column: EntityKind | null): { kind: EntityKind; id: string } | null {
+  const id = plainCell(cell)
+  const shaped = ID_SHAPES.find(([, shape]) => shape.test(id))
+  if (shaped) return { kind: shaped[0], id }
+  return column !== null && COLUMN_ID.test(id) ? { kind: column, id } : null
+}
+
+export function entityOrderOf(columns: readonly (EntityKind | null)[]): EntityKind[] {
+  const named = [...new Set(columns.filter((kind): kind is EntityKind => kind !== null))]
+  return [...named, ...ENTITY_ORDER.filter((kind) => !named.includes(kind))]
+}
+
+export function entityIdOf(row: readonly string[], columns: readonly (EntityKind | null)[], kind: EntityKind): string | null {
+  const index = columns.indexOf(kind)
+  const fromColumn = index >= 0 ? cellEntityOf(row[index] ?? '', kind) : null
+  return (fromColumn?.kind === kind ? fromColumn.id : null) ?? firstIdOf(row, IN_TEXT[kind])
 }
 
 export type TableView = 'stats' | 'bars' | 'rows'

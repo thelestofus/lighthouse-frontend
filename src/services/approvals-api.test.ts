@@ -107,6 +107,7 @@ describe('approvalRowFromApi', () => {
       type: 'Course',
       person: 'Adriana Esteves',
       subject: 'Smoke paid course',
+      certification: null,
       provider: 'Smoke',
       durationHours: 2,
       renews: null,

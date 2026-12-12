@@ -6,26 +6,21 @@ import { ErrorState } from '../../components/Async/ErrorState'
 import { AIAnswer } from '../../components/Assistant/AIAnswer'
 import { AskConversation } from '../../components/Assistant/AskConversation'
 import type { AskTopic } from '../../components/Assistant/AskConversation'
-import { Button } from '../../components/Button/Button'
 import { Lines } from '../../components/Layout/Blocks'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
-import { Toast } from '../../components/Toast/Toast'
-import { useManagerActions } from '../../hooks/useManagerActions'
 import { dataSource } from '../../services/client'
 import { useTeam } from '../../hooks/useTeam'
 import { useI18n } from '../../i18n/useI18n'
-import type { ManagerActions, Team } from '../../services/types/manager'
+import type { Team } from '../../services/types/manager'
 import { LiveAssistantPage } from '../assistant/LiveAssistantPage'
-import { ActionModals } from './ActionModals'
 import { ReminderProposal } from './ReminderProposal'
 import { timeToFinish } from './managerText'
 import { TeamPanels } from './TeamPanels'
 import type { TeamPanel } from './TeamPanels'
-import styles from './Team.module.css'
 
-function useTopics(team: Team, open: (panel: TeamPanel) => void, remind: () => void): AskTopic[] {
+function useTopics(team: Team, open: (panel: TeamPanel) => void): AskTopic[] {
   const { t, tr, fmt } = useI18n()
   const reference = fmt.date(team.referenceDate)
   const scope = t('Answering as Manager · {0} direct reports · reference date {1}', team.rows.length, reference)
@@ -51,12 +46,6 @@ function useTopics(team: Team, open: (panel: TeamPanel) => void, remind: () => v
       answer: (
         <AIAnswer
           paragraphs={week}
-          blocks={
-            <div className={styles.weekAction}>
-              <b>{t('Remind these {0} people', people)}</b>
-              <Button onClick={remind}>{t('Review and send')}</Button>
-            </div>
-          }
           trace={[...sources, t('Sorted by hours to clear')]}
           scope={scope}
         />
@@ -95,12 +84,10 @@ function useTopics(team: Team, open: (panel: TeamPanel) => void, remind: () => v
   ]
 }
 
-function Content({ team, actions }: { team: Team; actions: ManagerActions }) {
+function Content({ team }: { team: Team }) {
   const { t, fmt } = useI18n()
   const [panel, setPanel] = useState<TeamPanel | null>(null)
-  const [reminding, setReminding] = useState(false)
-  const [toast, setToast] = useState('')
-  const topics = useTopics(team, setPanel, () => setReminding(true))
+  const topics = useTopics(team, setPanel)
   const scope = t('Answering as Manager · {0} direct reports · reference date {1}', team.rows.length, fmt.date(team.referenceDate))
   return (
     <>
@@ -111,21 +98,6 @@ function Content({ team, actions }: { team: Team; actions: ManagerActions }) {
         fallback={<AIAnswer paragraphs={[t('I answer from the compliance data of your direct reports only. Try one of the suggested questions.')]} scope={scope} />}
       />
       <TeamPanels team={team} panel={panel} close={() => setPanel(null)} />
-      <ActionModals
-        kind={reminding ? 'remind' : null}
-        targets={team.fastest.map((row) => ({ id: row.id, name: row.name, time: timeToFinish(row, t, fmt) }))}
-        showTargets
-        actions={actions}
-        message={actions.teamReminderMessage}
-        onClose={() => setReminding(false)}
-        onDone={(text) => {
-          setReminding(false)
-          setToast(text)
-        }}
-      />
-      <Toast open={toast !== ''} dismissible onClose={() => setToast('')}>
-        {toast}
-      </Toast>
     </>
   )
 }
@@ -133,15 +105,10 @@ function Content({ team, actions }: { team: Team; actions: ManagerActions }) {
 function FixtureAssistant() {
   const { t } = useI18n()
   const team = useTeam()
-  const actions = useManagerActions()
   return (
     <Page title={t('Lighthouse · Assistant')}>
       <AsyncContent resource={team} skeleton={<TablePageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-        {(data) => (
-          <AsyncContent resource={actions} skeleton={<TablePageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-            {(loaded) => <Content team={data} actions={loaded} />}
-          </AsyncContent>
-        )}
+        {(data) => <Content team={data} />}
       </AsyncContent>
     </Page>
   )

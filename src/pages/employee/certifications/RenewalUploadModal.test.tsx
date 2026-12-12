@@ -78,6 +78,9 @@ describe('RenewalUploadModal', () => {
       expirationDate: '2028-12-10',
       roleRelevant: true,
       renewsCertificationId: 'CERT055',
+      paid: false,
+      costEur: null,
+      justification: null,
     })
     expect(file.name).toBe('renewal.pdf')
     finish()

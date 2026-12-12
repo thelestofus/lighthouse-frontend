@@ -57,7 +57,7 @@ function progressOf(event: Record<string, unknown>): AskProgress {
 }
 
 function askedOf(answer: ApiAskedAnswer): AskedReply {
-  return { reply: replyFromApi(answer), conversationId: answer.conversationId }
+  return { reply: replyFromApi(answer), conversationId: answer.conversationId, turnId: answer.turnId ?? null }
 }
 
 async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
@@ -93,12 +93,21 @@ async function readStream(response: Response, onProgress: (progress: AskProgress
   throw fail(503)
 }
 
-export async function askAssistant(question: string, conversationId: string | null, onProgress: (progress: AskProgress) => void = () => undefined): Promise<AskedReply> {
+function questionBody(question: string, conversationId: string | null, scenarioId: string | null): string {
+  return JSON.stringify({ question, ...(conversationId === null ? {} : { conversationId }), ...(scenarioId === null ? {} : { scenarioId }) })
+}
+
+export async function askAssistant(
+  question: string,
+  conversationId: string | null,
+  onProgress: (progress: AskProgress) => void = () => undefined,
+  scenarioId: string | null = null,
+): Promise<AskedReply> {
   const correlationId = crypto.randomUUID()
   const response = await apiFetch(QUESTIONS_PATH, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: `${NDJSON}, application/json` },
-    body: JSON.stringify(conversationId === null ? { question } : { question, conversationId }),
+    body: questionBody(question, conversationId, scenarioId),
     timeoutMs: ASSISTANT_TIMEOUT_MS,
     correlationId,
   })

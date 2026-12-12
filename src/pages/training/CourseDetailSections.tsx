@@ -8,6 +8,7 @@ import { Icon } from '../../components/Icon/Icon'
 import { Lines, Muted, Row, Rows } from '../../components/Layout/Blocks'
 import { Section } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
+import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import type { StateKey } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
@@ -66,10 +67,19 @@ export function DescriptionSection({ state, reviewer, referenceDate }: { state: 
             <StateBadge state="Approved" label={t('Approved by {0} · {1}', reviewer, fmt.date(referenceDate))} />
           </div>
         )}
-        {text ? <p className={styles.descriptionText}>{text}</p> : <p className={styles.note}>{t('No description. Employees see only the title and the facts.')}</p>}
+        {state.generating && (
+          <Skeleton>
+            <div className={styles.description}>
+              <SkeletonBar width={100} />
+              <SkeletonBar width={80} />
+            </div>
+          </Skeleton>
+        )}
+        {!state.generating && (text ? <p className={styles.descriptionText}>{text}</p> : <p className={styles.note}>{t('No description. Employees see only the title and the facts.')}</p>)}
         {description?.source === 'ai' && text && (
           <p className={styles.note}>{t('Based on the title, provider, duration, PIFOR mapping and IFCAM session names. The provider files have no description.')}</p>
         )}
+        {description?.source === 'model' && text && <p className={styles.note}>{t('Based on the title, provider, category, duration and PIFOR mapping. The catalogue has no description.')}</p>}
       </div>
     </Section>
   )

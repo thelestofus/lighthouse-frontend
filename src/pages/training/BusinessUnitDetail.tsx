@@ -23,6 +23,7 @@ import type { BusinessUnitRow, DashboardData } from '../../services/types/traini
 import { byHoursPerPerson, byRate, unitTotals } from '../../lib/businessUnits'
 import { DashboardPanels } from './dashboard/DashboardPanels'
 import type { DashboardPanel } from './dashboard/DashboardPanels'
+import { UnitPeopleSection } from './people/UnitPeopleSection'
 
 function Charts({ data, unit }: { data: DashboardData; unit: BusinessUnitRow }) {
   const { t, fmt } = useI18n()
@@ -83,6 +84,7 @@ function Content({ data, unit }: { data: DashboardData; unit: BusinessUnitRow })
             ]}
           />
         </ChartCard>
+        <UnitPeopleSection unit={unit} />
         <Charts data={data} unit={unit} />
       </Stack>
       <DashboardPanels panel={panel} scope={COMPANY_SCOPE} interval={data.interval} referenceDate={data.referenceDate} onClose={() => setPanel(null)} />

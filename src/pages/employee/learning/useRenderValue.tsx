@@ -17,7 +17,7 @@ export function useRenderValue(onEvidence?: OpenEvidence): RenderValue {
       case 'duration':
         return fmt.duration(value.hours)
       case 'hours':
-        return fmt.hours(value.hours, value.digits)
+        return fmt.duration(value.hours)
       case 'percent':
         return fmt.percent(value.value, 0)
       case 'integer':

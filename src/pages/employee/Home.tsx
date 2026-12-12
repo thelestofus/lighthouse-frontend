@@ -14,9 +14,10 @@ import { Subheading } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { CardGridSkeleton, PageHeaderSkeleton } from '../../components/Skeleton/Composed'
-import { Skeleton } from '../../components/Skeleton/Skeleton'
+import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useEmployeeHome } from '../../hooks/useEmployeeHome'
+import { useHomeExplanation } from '../../hooks/useHomeExplanation'
 import { useI18n } from '../../i18n/useI18n'
 import { nextCards, startCards, startHours } from '../../services/home'
 import type { EmployeeHome, HomeCard } from '../../services/home'
@@ -95,20 +96,32 @@ function HomePanels({ home, panel, open, close }: { home: EmployeeHome; panel: P
   const { deadline } = home
   const title = panel === 'why' ? t('Why is one deadline from 2024?') : t('Where this comes from')
   const rows = home.start.map((course) => course.catalogueRow)
+  const { explanation, active } = useHomeExplanation(home, panel === 'why')
+  const written = active && explanation.phase === 'ready' ? (explanation.data?.paragraphs ?? null) : null
+  const writing = active && (explanation.phase === 'waiting' || explanation.phase === 'skeleton')
+  const standard = [
+    tr(
+      'You joined on {0}. These courses were due {2} days later, on {1}.',
+      <NumButton onClick={() => open('date')}>{fmt.date(deadline.entryDate)}</NumButton>,
+      <NumButton onClick={() => open('date')}>{fmt.date(deadline.due)}</NumButton>,
+      deadline.initialDays,
+    ),
+    t('Finish the three short ones and only one overdue training is left.'),
+  ]
   return (
     <Drawer open={panel !== null} onClose={close} title={title}>
       {panel === 'why' && (
         <>
           <AIAnswer
-            paragraphs={[
-              tr(
-                'You joined on {0}. These courses were due {2} days later, on {1}.',
-                <NumButton onClick={() => open('date')}>{fmt.date(deadline.entryDate)}</NumButton>,
-                <NumButton onClick={() => open('date')}>{fmt.date(deadline.due)}</NumButton>,
-                deadline.initialDays,
-              ),
-              t('Finish the three short ones and only one overdue training is left.'),
-            ]}
+            paragraphs={writing ? [] : (written ?? standard)}
+            body={
+              writing ? (
+                <Skeleton>
+                  <SkeletonBar width={90} />
+                  <SkeletonBar width={70} />
+                </Skeleton>
+              ) : undefined
+            }
             trace={[t('HR file: your entry date'), t('PIFOR mapping: initial deadline in days'), t('Your obligations on the reference date')]}
             scope={t('Answering as Employee, with your data only. Reference date {0}.', reference)}
           />
@@ -121,9 +134,9 @@ function HomePanels({ home, panel, open, close }: { home: EmployeeHome; panel: P
       )}
       {panel === 'hours' && (
         <EvidencePanel
-          big={fmt.hours(startHours(home))}
+          big={fmt.duration(startHours(home))}
           how={t('Sum of the catalogue duration of the three courses.')}
-          extra={<Lines items={home.start.map((course) => ({ label: course.title, value: fmt.number(course.durationHours, 4) }))} />}
+          extra={<Lines items={home.start.map((course) => ({ label: course.title, value: fmt.duration(course.durationHours) }))} />}
           source={[t('{0}, rows {1}, {2} and {3}', home.catalogueFile, rows[0] ?? '', rows[1] ?? '', rows[2] ?? ''), t('Reference date {0}', reference)]}
         />
       )}

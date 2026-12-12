@@ -49,7 +49,7 @@ async function open(courseId: string) {
 }
 
 function posts() {
-  return fetchMock.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST')
+  return fetchMock.mock.calls.filter(([path, init]) => (init as RequestInit | undefined)?.method === 'POST' && !String(path).startsWith('/api/learning/insights/'))
 }
 
 describe('Voluntary enrolment on the course detail', () => {

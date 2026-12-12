@@ -1,3 +1,5 @@
+import { useId } from 'react'
+import type { ReactNode } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
 import { ROLES } from '../../services/session'
@@ -68,5 +70,18 @@ export function RoleChoice({ value, onChange }: { value: string; onChange: (role
       ))}
       <p className={styles.note}>{t('Each account has one role. Roles never combine.')}</p>
     </fieldset>
+  )
+}
+
+export function Card({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className={styles.card}>
+      <div>
+        <h3 id={id} className={styles.cardTitle}>{title}</h3>
+        <p className={styles.cardNote}>{note}</p>
+      </div>
+      {children}
+    </section>
   )
 }

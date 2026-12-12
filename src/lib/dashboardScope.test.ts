@@ -83,3 +83,13 @@ describe('traceScopeOf', () => {
     expect(traceScopeOf({ businessUnit: 'CACIB', category: 'KLx_Int', period: null })).toBeNull()
   })
 })
+
+describe('person scope', () => {
+  const person = { businessUnit: null, category: null, period: null, personId: 'p-1' }
+
+  it('has its own scope key, cache key and trace scope', () => {
+    expect(scopeKey(person)).toBe('person-p-1')
+    expect(cacheKey({ ...person, period: { from: '2025-01-01', to: '2025-12-31' } })).toBe('person-p-1@2025-01-01..2025-12-31')
+    expect(traceScopeOf(person)).toEqual({ type: 'PERSON', key: 'p-1' })
+  })
+})

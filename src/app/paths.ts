@@ -31,6 +31,7 @@ export const paths = {
     dashboard: '/training',
     businessUnits: '/training/business-units',
     businessUnit: (unitId: string) => `/training/business-units/${id(unitId)}`,
+    businessUnitPerson: (unitId: string, personId: string) => `/training/business-units/${id(unitId)}/people/${id(personId)}`,
     sync: '/training/sync',
     approvals: '/training/approvals',
     approval: (requestId: string) => `/training/approvals/${id(requestId)}`,
@@ -48,7 +49,7 @@ export const paths = {
     notifications: '/training/notifications',
     assistant: '/training/assistant',
   },
-  admin: { users: '/admin', policy: '/admin/ai', quality: '/admin/quality' },
+  admin: { users: '/admin', policy: '/admin/ai', prompt: '/admin/prompt', usage: '/admin/usage', quality: '/admin/quality' },
   finance: {
     approvals: '/finance/approvals',
     approval: (requestId: string) => `/finance/approvals/${id(requestId)}`,

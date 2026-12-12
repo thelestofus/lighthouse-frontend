@@ -4,15 +4,18 @@ import { Icon } from '../../../components/Icon/Icon'
 import { Grid, Stack } from '../../../components/Layout/Blocks'
 import { PageHeader } from '../../../components/Layout/PageHeader'
 import { Section } from '../../../components/Layout/Section'
+import { Skeleton, SkeletonBar } from '../../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import { TabPanel, Tabs } from '../../../components/Tabs/Tabs'
 import type { StateKey } from '../../../components/StateBadge/StateBadge'
 import { useSyncDownload } from '../../../hooks/useSyncDownload'
+import { useSyncSummary } from '../../../hooks/useSyncSummary'
 import { useI18n } from '../../../i18n/useI18n'
 import type { SyncFile } from '../../../services/sync'
 import type { SyncData } from '../../../services/types/training-ops'
 import { DownloadModal, ExceptionModal, LinePanel } from './SyncPanels'
 import { ChangesSections, ExceptionsTable } from './SyncTables'
+import { SyncTraceList } from './SyncTraceList'
 import styles from './Sync.module.css'
 
 type Modal = SyncFile | 'exception' | null
@@ -38,6 +41,9 @@ export function SyncDone({ data }: { data: SyncData }) {
   const [downloaded, setDownloaded] = useState<Downloaded>(null)
   const [tab, setTab] = useState<ResultTab>('changes')
   const files = useSyncDownload(data.syncId)
+  const { summary, active } = useSyncSummary(data)
+  const written = active && summary.phase === 'ready' ? summary.data : null
+  const writing = active && (summary.phase === 'waiting' || summary.phase === 'skeleton')
   const change = result.changes.find((c) => c.id === lineId) ?? result.changes[0]
   const exception = result.exceptionList.find((x) => x.id === exceptionId) ?? result.exceptionList[0]
   const openModal = (next: Modal) => {
@@ -54,7 +60,7 @@ export function SyncDone({ data }: { data: SyncData }) {
       <Stack gap={32}>
         <PageHeader
           title={t('{0} people kept, {1} added, {2} removed', fmt.integer(result.kept), fmt.integer(result.added), fmt.integer(result.removed))}
-          subtitle={result.insight === null ? undefined : t('Most of the {0} field changes come from one cause: real job titles.', fmt.integer(result.fieldChanges))}
+          subtitle={result.insight === null ? written?.subtitle : t('Most of the {0} field changes come from one cause: real job titles.', fmt.integer(result.fieldChanges))}
           actions={
             <>
               <Button onClick={() => openModal('directory')}>{t('Directory CSV (28 columns)')}</Button>
@@ -76,6 +82,18 @@ export function SyncDone({ data }: { data: SyncData }) {
             <span>{t(result.insight)}</span>
           </div>
         )}
+        {written && (
+          <div className={styles.insight}>
+            <Icon name="spark" size={16} strokeWidth={1.5} />
+            <span>{written.insight}</span>
+          </div>
+        )}
+        {writing && (
+          <Skeleton>
+            <SkeletonBar width={90} />
+            <SkeletonBar width={70} />
+          </Skeleton>
+        )}
         <div className={styles.results}>
           <Tabs
             items={[
@@ -86,7 +104,7 @@ export function SyncDone({ data }: { data: SyncData }) {
             onSelect={(key) => setTab(key === 'exceptions' ? 'exceptions' : 'changes')}
           />
           <TabPanel>
-            {tab === 'changes' && (
+            {tab === 'changes' && data.syncId === undefined && (
               <ChangesSections
                 changes={result.changes}
                 causes={result.causes}
@@ -97,6 +115,7 @@ export function SyncDone({ data }: { data: SyncData }) {
                 }}
               />
             )}
+            {tab === 'changes' && data.syncId !== undefined && <SyncTraceList syncId={data.syncId} />}
             {tab === 'exceptions' && (
               <Section title={t('Exceptions')} note={t('People and records that need a look. Select an exception for the rule applied.')}>
                 <ExceptionsTable

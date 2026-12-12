@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
+import { LiveBrief } from '../../components/Brief/LiveBrief'
 import { Button, ButtonLink } from '../../components/Button/Button'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
@@ -21,13 +22,18 @@ import { Section } from '../../components/Layout/Section'
 import { Modal } from '../../components/Modal/Modal'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
+import { RequestSubject } from '../../components/Request/RequestSubject'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
+import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { Tag } from '../../components/Tag/Tag'
+import { useApprovalBrief } from '../../hooks/useApprovalBrief'
 import { useFinanceDecision } from '../../hooks/useFinanceDecision'
 import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useReviewer } from '../../hooks/useReviewer'
 import { useTrainingRequestDetail } from '../../hooks/useTrainingRequestDetail'
 import { useI18n } from '../../i18n/useI18n'
+import { subjectText } from '../../lib/requestSubject'
+import type { BriefSubject } from '../../services/approval-brief'
 import type { ApprovalDecision, TrainingRequestDetail } from '../../services/types/training-admin'
 import { DecisionProblemText } from './DecisionProblemText'
 import styles from './RequestDetail.module.css'
@@ -121,10 +127,44 @@ function DecisionNotice({ detail, decision }: { detail: TrainingRequestDetail; d
   return null
 }
 
+function LiveRequestBrief({ detail }: { detail: TrainingRequestDetail }) {
+  const { t } = useI18n()
+  const { request, personId, justification } = detail
+  const subject = useMemo<BriefSubject | null>(
+    () =>
+      personId === null || request.courseId === '' || request.certification
+        ? null
+        : {
+            requestId: request.id,
+            personId,
+            person: request.person,
+            courseId: request.courseId,
+            course: request.course,
+            provider: null,
+            costEur: request.costEur,
+            sent: request.sent,
+            justification,
+          },
+    [request, personId, justification],
+  )
+  const { records, insight } = useApprovalBrief(subject, 'training')
+  if (subject === null) return <EmptyState title={t('No results')} text={t('There is no more detail for this record in the sample data.')} />
+  if (records.phase === 'error') return <p className={styles.small}>{t('The records for this brief are not available right now.')}</p>
+  if (records.phase !== 'ready' || !records.data)
+    return (
+      <Skeleton>
+        <SkeletonBar width={80} />
+        <SkeletonBar width={60} />
+        <SkeletonBar width={70} />
+      </Skeleton>
+    )
+  return <LiveBrief subject={subject} records={records.data} insight={insight} note={t('Written by AI from the records behind each value. The decision is yours.')} />
+}
+
 function Brief({ detail, open }: { detail: TrainingRequestDetail; open: (panel: Panel) => void }) {
   const { t, fmt } = useI18n()
   const { request, brief } = detail
-  if (!brief) return <EmptyState title={t('No results')} text={t('There is no more detail for this record in the sample data.')} />
+  if (!brief) return <LiveRequestBrief detail={detail} />
   const price = fmt.money(detail.catalogueCostEur ?? 0, 'EUR')
   return (
     <div className={styles.brief}>
@@ -174,6 +214,7 @@ function DetailsCard({ detail }: { detail: TrainingRequestDetail }) {
       <Facts
         items={[
           { label: t('Request'), value: request.id },
+          ...(request.certification ? [{ label: t('Certification'), value: <RequestSubject title={request.course} certification={request.certification} certificationPath={paths.training.certification} /> }] : []),
           { label: t('Sent'), value: fmt.date(request.sent) },
           { label: t('Cost'), value: fmt.money(request.costEur, 'EUR') },
           { label: t('Catalogue price'), value: detail.catalogueCostEur === null ? <Missing value={null} /> : fmt.money(detail.catalogueCostEur, 'EUR') },
@@ -198,12 +239,11 @@ function Panels({ detail, panel, close }: { detail: TrainingRequestDetail; panel
       <EvidencePanel
         big={fmt.date(brief.completedOn)}
         how={t(
-          'First completion date of {0}, {1}, for {2} in the IFCAM extract. Success is Yes. Time spent {3} ({4}).',
+          'First completion date of {0}, {1}, for {2} in the IFCAM extract. Success is Yes. Time spent {3}.',
           completion.code,
           request.course,
           request.person,
           fmt.duration(completion.spentHours),
-          fmt.hours(completion.spentHours),
         )}
         extra={
           <Lines
@@ -266,7 +306,9 @@ function Summary({ detail }: { detail: TrainingRequestDetail }) {
   const { request } = detail
   return (
     <div className={styles.summary}>
-      <div className={styles.summaryTitle}>{request.course}</div>
+      <div className={styles.summaryTitle}>
+        <RequestSubject title={request.course} certification={request.certification} certificationPath={paths.training.certification} />
+      </div>
       <div className={styles.small}>{t('{0} · {1} · {2} · sent {3}', request.id, request.person, fmt.money(request.costEur, 'EUR'), fmt.date(request.sent))}</div>
     </div>
   )
@@ -424,7 +466,7 @@ function DetailContent({ loaded, reload }: { loaded: TrainingRequestDetail; relo
       <PageHeader
         status={status.state}
         statusLabel={status.label}
-        title={request.course}
+        title={subjectText(request.course, request.certification, t)}
         subtitle={t('{0} · {1} · {2} · sent {3}', request.id, request.person, fmt.money(request.costEur, 'EUR'), fmt.date(request.sent))}
         actions={
           canDecide ? (

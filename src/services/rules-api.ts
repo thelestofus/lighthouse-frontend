@@ -1,11 +1,17 @@
-import { apiJson } from './api'
+import { fetchNotificationSettings, resetNotificationSettings, saveTransitionFrequency } from './notification-settings-api'
+import { createScenario, fetchScenarios, recalculateScenario, resetScenario, updateScenarioParameters } from './scenarios-api'
+import { selectScenario, selectedScenarioId } from './scenario-selection'
 import type { ScenarioParametersWire, ScenarioWire } from './types/compliance-api'
-import type { RuleParameter, RulesData } from './types/training-ops'
+import type { NotificationSettingsWire, TransitionFrequency } from './types/learning-api'
+import type { RuleParameter, RulesData, ScenarioSubmission } from './types/training-ops'
 
-const BASE = '/api/compliance/scenarios'
-const BASELINE = 'BASELINE'
 const COPY_NAME = 'Test copy'
-const NOTIFICATIONS = { label: 'Notifications', options: ['When a status changes', 'Once a day'], value: 'When a status changes' }
+const NOTIFICATIONS_LABEL = 'Notifications'
+
+const FREQUENCY_OPTIONS: Record<TransitionFrequency, string> = {
+  IMMEDIATE: 'When a status changes',
+  DAILY: 'Once a day',
+}
 
 interface ParameterSpec {
   id: string
@@ -21,13 +27,30 @@ const PARAMETER_SPECS: readonly ParameterSpec[] = [
   { id: 'pp3', label: 'Certification window', field: 'certificationWarningDays', unit: 'days' },
 ]
 
-export function mapScenario(scenario: ScenarioWire, employeeRate: number): RulesData {
+function frequencyOf(option: string): TransitionFrequency {
+  const found = (Object.keys(FREQUENCY_OPTIONS) as TransitionFrequency[]).find((frequency) => FREQUENCY_OPTIONS[frequency] === option)
+  if (!found) throw new Error(`Unknown notification option ${option}`)
+  return found
+}
+
+function parameterValues(parameters: ScenarioParametersWire): number[] {
+  return PARAMETER_SPECS.map((spec) => Number(parameters[spec.field]))
+}
+
+export function mapScenario(scenario: ScenarioWire, baseline: ScenarioWire, settings: NotificationSettingsWire, simulations: readonly ScenarioWire[]): RulesData {
   const { parameters } = scenario
+  const values = parameterValues(parameters)
   return {
     referenceDates: [parameters.referenceDate],
     initial: { dateIndex: 0, savedDateIndex: 0 },
-    parameters: PARAMETER_SPECS.map((spec) => ({ id: spec.id, label: spec.label, value: Number(parameters[spec.field]), unit: spec.unit })),
-    notification: NOTIFICATIONS,
+    parameters: PARAMETER_SPECS.map((spec, index) => ({ id: spec.id, label: spec.label, value: values[index], unit: spec.unit })),
+    notification: {
+      label: NOTIFICATIONS_LABEL,
+      options: Object.values(FREQUENCY_OPTIONS),
+      value: FREQUENCY_OPTIONS[settings.transitionFrequency],
+      changedBy: settings.changedBy,
+      changedAt: settings.changedAt,
+    },
     previews: [
       {
         date: parameters.referenceDate,
@@ -35,27 +58,34 @@ export function mapScenario(scenario: ScenarioWire, employeeRate: number): Rules
         becomeAtRisk: 0,
         becomeNonCompliant: 0,
         peopleToAtRisk: 0,
-        employeeRate,
+        employeeRate: scenario.currentRun?.rates.employee.value ?? 0,
         affected: [],
         moreAffected: 0,
         evidence: null,
       },
     ],
+    scenario: {
+      id: scenario.kind === 'BASELINE' ? null : scenario.id,
+      name: scenario.name,
+      editable: scenario.kind !== 'BASELINE',
+      changedBy: scenario.parametersChangedBy,
+      changedAt: scenario.parametersChangedAt,
+    },
+    scenarios: simulations.map((simulation) => ({ id: simulation.id, name: simulation.name })),
+    defaults: {
+      referenceDate: baseline.parameters.referenceDate,
+      values: parameterValues(baseline.parameters),
+      notification: FREQUENCY_OPTIONS[settings.defaultTransitionFrequency],
+    },
   }
 }
 
-interface ScenarioWithRun extends ScenarioWire {
-  currentRun: { rates: { employee: { value: number } } } | null
-}
-
-function workingScenario(scenarios: readonly ScenarioWithRun[]): ScenarioWithRun | undefined {
-  return scenarios.find((scenario) => scenario.kind !== BASELINE) ?? scenarios[0]
-}
-
 export async function fetchRules(): Promise<RulesData> {
-  const scenario = workingScenario(await apiJson<ScenarioWithRun[]>(BASE))
-  if (!scenario) throw new Error('No scenario available')
-  return mapScenario(scenario, scenario.currentRun?.rates.employee.value ?? 0)
+  const [scenarios, settings] = await Promise.all([fetchScenarios(), fetchNotificationSettings()])
+  const baseline = scenarios.find((scenario) => scenario.kind === 'BASELINE')
+  if (!baseline) throw new Error('No baseline scenario available')
+  const selected = scenarios.find((scenario) => scenario.id === selectedScenarioId()) ?? baseline
+  return mapScenario(selected, baseline, settings, scenarios.filter((scenario) => scenario.kind === 'SIMULATION'))
 }
 
 export function parametersFromValues(current: ScenarioParametersWire, values: Readonly<Record<string, number>>): ScenarioParametersWire {
@@ -67,31 +97,35 @@ export function parametersFromValues(current: ScenarioParametersWire, values: Re
   return next
 }
 
-async function simulationCopy(): Promise<ScenarioWithRun> {
-  const scenarios = await apiJson<ScenarioWithRun[]>(BASE)
-  const existing = scenarios.find((scenario) => scenario.kind !== BASELINE)
-  if (existing) return existing
-  return apiJson<ScenarioWithRun>(BASE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: COPY_NAME }) })
+async function currentParameters(scenarioId: string): Promise<ScenarioParametersWire> {
+  const found = (await fetchScenarios()).find((scenario) => scenario.id === scenarioId)
+  if (!found) throw new Error('The test copy no longer exists')
+  return found.parameters
 }
 
-function recalculate(scenarioId: string): Promise<unknown> {
-  return apiJson(`${BASE}/${scenarioId}/recalculate`, { method: 'POST' })
+export async function saveScenarioRules(submission: ScenarioSubmission): Promise<void> {
+  const { scenarioId } = submission
+  if (scenarioId === null) throw new Error('The baseline cannot be changed')
+  const current = await currentParameters(scenarioId)
+  const parameters = { ...parametersFromValues(current, submission.values), referenceDate: submission.referenceDate }
+  await updateScenarioParameters(scenarioId, parameters)
+  await recalculateScenario(scenarioId)
 }
 
-export async function saveScenarioParameters(values: Readonly<Record<string, number>>): Promise<void> {
-  const copy = await simulationCopy()
-  await apiJson(`${BASE}/${copy.id}/parameters`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(parametersFromValues(copy.parameters, values)),
-  })
-  await recalculate(copy.id)
+export function saveNotificationOption(option: string): Promise<void> {
+  return saveTransitionFrequency(frequencyOf(option))
 }
 
-export async function resetScenarioParameters(): Promise<void> {
-  const scenarios = await apiJson<ScenarioWithRun[]>(BASE)
-  const copy = scenarios.find((scenario) => scenario.kind !== BASELINE)
-  if (!copy) return
-  await apiJson(`${BASE}/${copy.id}/reset`, { method: 'POST' })
-  await recalculate(copy.id)
+export async function resetRules(scenarioId: string | null): Promise<void> {
+  if (scenarioId !== null) {
+    await resetScenario(scenarioId)
+    await recalculateScenario(scenarioId)
+  }
+  await resetNotificationSettings()
+}
+
+export async function createTestCopy(): Promise<void> {
+  const simulations = (await fetchScenarios()).filter((scenario) => scenario.kind === 'SIMULATION')
+  const created = await createScenario(`${COPY_NAME} ${simulations.length + 1}`)
+  selectScenario(created.id)
 }

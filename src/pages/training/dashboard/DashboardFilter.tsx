@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { Button } from '../../../components/Button/Button'
 import { Select } from '../../../components/Form/Select'
 import { Icon } from '../../../components/Icon/Icon'
+import { useDashboardFilterAi } from '../../../hooks/useDashboardFilterAi'
 import { useI18n } from '../../../i18n/useI18n'
 import { COMPANY_SCOPE, isCompany, isUnfiltered, readScope } from '../../../lib/dashboardScope'
+import type { ScopeReading } from '../../../lib/dashboardScope'
+import type { UnitPerson } from '../../../services/types/people'
 import type { DashboardData, DashboardScope, DateRange, PopulationCategory } from '../../../services/types/training-ops'
 import { PeriodFields } from './PeriodFields'
+import { PersonFilter } from './PersonFilter'
 import { peopleText } from './scopeText'
 import styles from './Dashboard.module.css'
 
@@ -43,8 +47,8 @@ export function DashboardFilter({ data, scope, onScope }: DashboardFilterProps) 
   const [text, setText] = useState('')
   const [missed, setMissed] = useState<Missed | null>(null)
   const { businessUnits, population, period } = data.filterable
-  const apply = (value: string) => {
-    const reading = readScope(value, businessUnits, data.referenceDate)
+  const ai = useDashboardFilterAi()
+  const use = (value: string, reading: ScopeReading) => {
     if (reading.kind !== 'scope') {
       setMissed(reading.kind === 'period' ? 'period' : 'unknown')
       return
@@ -55,10 +59,18 @@ export function DashboardFilter({ data, scope, onScope }: DashboardFilterProps) 
     setText(value)
     onScope(reading.scope)
   }
+  const apply = (value: string) => {
+    if (ai.pending) return
+    if (!ai.enabled) return use(value, readScope(value, businessUnits, data.referenceDate))
+    void ai.read(value, businessUnits, data.referenceDate).then((reading) => use(value, reading ?? readScope(value, businessUnits, data.referenceDate)))
+  }
   const change = (next: DashboardScope) => {
     setMissed(null)
     if (isUnfiltered(next)) setText('')
     onScope(next)
+  }
+  const choosePerson = (picked: UnitPerson) => {
+    change({ businessUnit: null, category: null, period: scope.period, personId: picked.id, personName: picked.name ?? picked.id })
   }
   const choosePeriod = (next: DateRange) => {
     const reporting = next.from === data.reportingInterval.from && next.to === data.reportingInterval.to
@@ -92,14 +104,15 @@ export function DashboardFilter({ data, scope, onScope }: DashboardFilterProps) 
             placeholder={t('Filter in your own words, for example CACIB people this year')}
             className={styles.nlInput}
           />
-          <Button kind="out" size="sm" type="submit">
+          <Button kind="out" size="sm" type="submit" busy={ai.pending}>
             {t('Apply')}
           </Button>
         </form>
-        <Select label={t('Business unit')} options={unitOptions} value={scope.businessUnit ?? ALL} onChange={(value) => change({ ...scope, businessUnit: value === ALL ? null : value })} minWidth={210} />
+        <Select label={t('Business unit')} options={unitOptions} value={scope.businessUnit ?? ALL} onChange={(value) => change({ ...scope, personId: undefined, personName: undefined, businessUnit: value === ALL ? null : value })} minWidth={210} />
         {population && (
-          <Select label={t('People')} options={populationOptions} value={scope.category ?? ALL} onChange={(value) => change({ ...scope, category: categoryFrom(value) })} minWidth={190} />
+          <Select label={t('People')} options={populationOptions} value={scope.category ?? ALL} onChange={(value) => change({ ...scope, personId: undefined, personName: undefined, category: categoryFrom(value) })} minWidth={190} />
         )}
+        {population && <PersonFilter onPick={choosePerson} />}
         {period && <PeriodFields key={`${data.interval.from}..${data.interval.to}`} applied={data.interval} referenceDate={data.referenceDate} onPeriod={choosePeriod} />}
         {!isUnfiltered(scope) && (
           <Button kind="ghost" size="sm" onClick={() => change(COMPANY_SCOPE)}>

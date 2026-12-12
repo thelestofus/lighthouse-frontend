@@ -7,6 +7,7 @@ import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
 import { Button } from '../../components/Button/Button'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
+import { CellLink } from '../../components/DataTable'
 import { Attachment } from '../../components/Files/Attachment'
 import { History } from '../../components/Flow/History'
 import { Card, Facts, SideCard, TwoColumns } from '../../components/Layout/Blocks'
@@ -20,7 +21,7 @@ import type { LearningProblem } from '../../hooks/learningProblem'
 import { useCertificationDetail } from '../../hooks/useCertificationDetail'
 import { useEvidenceDownload } from '../../hooks/useEvidenceDownload'
 import { useI18n } from '../../i18n/useI18n'
-import type { CertificationDetail as CertificationDetailData } from '../../services/types/employee-records'
+import type { Certificate, CertificationDetail as CertificationDetailData } from '../../services/types/employee-records'
 import { CertificateFileModal } from './certifications/CertificateFileModal'
 import { RenewalModal } from './certifications/RenewalModal'
 import type { RenewalStep } from './certifications/RenewalModal'
@@ -51,13 +52,44 @@ function ComplianceCard({ detail }: { detail: CertificationDetailData }) {
   )
 }
 
+function RequestCard({ request }: { request: NonNullable<Certificate['request']> }) {
+  const { t } = useI18n()
+  const items: FactItem[] = [
+    { label: t('Request'), value: <CellLink to={paths.employee.request(request.id)}>{request.id}</CellLink> },
+    { label: t('State'), value: <StateBadge state={request.state} label={t(request.stateLabel)} /> },
+    { label: t('Stage'), value: request.stage ? t(request.stage) : t('Closed') },
+  ]
+  return (
+    <Card>
+      <Facts items={items} />
+      <div className={styles.blockText}>{t('Budget approval goes through your manager, Training and Finance. It is separate from the validation of the certificate by Training.')}</div>
+    </Card>
+  )
+}
+
+function RenewalLinks({ detail }: { detail: CertificationDetailData }) {
+  const { t } = useI18n()
+  return (
+    <>
+      <div className={styles.blockTitle}>
+        {detail.renews ? <CellLink to={paths.employee.certification(detail.renews)}>{t('Renews {0}', detail.renews)}</CellLink> : t('No earlier certificate linked')}
+      </div>
+      {detail.renewedBy && (
+        <div className={styles.blockTitle}>
+          <CellLink to={paths.employee.certification(detail.renewedBy)}>{t('Renewed by {0}', detail.renewedBy)}</CellLink>
+        </div>
+      )}
+    </>
+  )
+}
+
 function ChainCard({ detail, sent, onUpload }: { detail: CertificationDetailData; sent: boolean; onUpload: () => void }) {
   const { t, fmt } = useI18n()
   return (
     <>
       <Card>
         <div className={styles.chain}>
-          <div className={styles.blockTitle}>{detail.renews ?? t('No earlier certificate linked')}</div>
+          <RenewalLinks detail={detail} />
           <div className={styles.blockText}>
             {t('This record does not replace another certificate. A renewal you upload is linked here, and this certificate keeps counting until Training validates the renewal.')}
           </div>
@@ -80,9 +112,15 @@ function ChainCard({ detail, sent, onUpload }: { detail: CertificationDetailData
   )
 }
 
+function validatedOnText(certificate: Certificate, t: (text: string) => string, date: (value: string) => string): string | null {
+  if (certificate.state !== 'Approved' || certificate.validatedOn === undefined) return null
+  return certificate.validatedOn === null ? t('Validated before the application record') : date(certificate.validatedOn)
+}
+
 function Details({ detail }: { detail: CertificationDetailData }) {
   const { t, fmt } = useI18n()
   const { certificate } = detail
+  const validatedOn = validatedOnText(certificate, t, fmt.date)
   const items: FactItem[] = [
     { label: t('Certificate'), value: certificate.id },
     { label: t('Issuer'), value: certificate.issuer },
@@ -92,6 +130,7 @@ function Details({ detail }: { detail: CertificationDetailData }) {
     { label: t('Role relevant'), value: certificate.roleRelevant ? t('Yes') : t('No') },
     { label: t('Cost'), value: `${fmt.integer(certificate.costEur)} EUR` },
     { label: t('Validation'), value: <StateBadge state={certificate.state} label={t(certificate.validationLabel)} /> },
+    ...(validatedOn ? [{ label: t('Validated on'), value: validatedOn }] : []),
   ]
   return (
     <SideCard title={t('Details')}>
@@ -122,6 +161,11 @@ function Content({ detail, sent, onRenew, onView, onDownload, downloadProblem }:
       <Section title={t('What it means for compliance')}>
         <ComplianceCard detail={detail} />
       </Section>
+      {certificate.request && (
+        <Section title={t('Budget request')}>
+          <RequestCard request={certificate.request} />
+        </Section>
+      )}
       <Section title={t('Renewal chain')}>
         <ChainCard detail={detail} sent={sent} onUpload={onRenew} />
       </Section>

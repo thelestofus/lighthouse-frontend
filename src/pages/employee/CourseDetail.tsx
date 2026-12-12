@@ -24,7 +24,7 @@ import { providerLabel } from '../../services/types/employee-records'
 import type { CourseDetail as CourseDetailData, CoursePersonalRecord, Evidence } from '../../services/types/employee-records'
 import { CourseEnrolModal } from './CourseEnrolModal'
 import { CourseRequestModal } from './CourseRequestModal'
-import { AboutSection, AccessCard, CourseMeta, FactsCard, ObligationSection, ProgressSection, SimilarCard } from './CourseDetailParts'
+import { AboutSection, AccessCard, CatalogueAboutSection, CourseMeta, FactsCard, ObligationSection, ProgressSection, SimilarCard } from './CourseDetailParts'
 import type { CoursePanel } from './CourseDetailParts'
 import { enrolmentFailureText } from './enrolmentText'
 import { formatFactValue } from './formatFact'
@@ -178,7 +178,15 @@ function Content({ detail, open, enrolled, enrol, enrolment, onRequest }: Conten
       <BackLink to={paths.employee.catalogue}>{t('Catalogue')}</BackLink>
       <Header detail={detail} enrolment={enrolment} onRequest={onRequest} />
       {failure && <p role="alert" className={styles.failure}>{failure}</p>}
-      <TwoColumns main={<Personal detail={detail} open={open} />} side={side} />
+      <TwoColumns
+        main={
+          <>
+            {!record && <CatalogueAboutSection course={course} catalogueDescription={detail.catalogueDescription} />}
+            <Personal detail={detail} open={open} />
+          </>
+        }
+        side={side}
+      />
       {similar.length > 0 && (
         <Section title={t('Similar courses')} note={t('Voluntary and free. Enrolling needs no approval and does not change your obligations.')}>
           <Grid min={240} gap={16}>

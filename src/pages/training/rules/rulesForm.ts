@@ -1,11 +1,10 @@
 import { isWholeNumberText } from '../../../services/rules'
-import type { RulePreview, RulesData, RuleUnit } from '../../../services/types/training-ops'
+import type { RulePreview, RulesData, RuleUnit, ScenarioSubmission } from '../../../services/types/training-ops'
 import type { I18n } from '../../../i18n/context'
 
 export interface Draft {
-  dateIndex: number
+  referenceDate: string
   params: string[]
-  notification: string
 }
 
 export interface ChangeLine {
@@ -15,16 +14,25 @@ export interface ChangeLine {
 
 type Text = Pick<I18n, 't' | 'fmt'>
 
+function draftAt(data: RulesData, dateIndex: number): Draft {
+  return { referenceDate: data.referenceDates[dateIndex], params: data.parameters.map((p) => String(p.value)) }
+}
+
 export function defaultDraft(data: RulesData): Draft {
-  return { dateIndex: 0, params: data.parameters.map((p) => String(p.value)), notification: data.notification.value }
+  const { defaults } = data
+  return { referenceDate: defaults.referenceDate, params: defaults.values.map(String) }
 }
 
 export function initialDraft(data: RulesData): Draft {
-  return { ...defaultDraft(data), dateIndex: data.initial.dateIndex }
+  return draftAt(data, data.initial.dateIndex)
 }
 
 export function savedDraft(data: RulesData): Draft {
-  return { ...defaultDraft(data), dateIndex: data.initial.savedDateIndex }
+  return draftAt(data, data.initial.savedDateIndex)
+}
+
+export function previewIndex(data: RulesData, referenceDate: string): number {
+  return data.referenceDates.indexOf(referenceDate)
 }
 
 export function hasInvalidParam(draft: Draft): boolean {
@@ -37,18 +45,19 @@ function withUnit(value: string, unit: RuleUnit): string {
 
 export function describeChanges(data: RulesData, from: Draft, to: Draft, { t, fmt }: Text): ChangeLine[] {
   const lines: ChangeLine[] = []
-  if (from.dateIndex !== to.dateIndex) {
-    lines.push({ label: t('Reference date'), value: `${fmt.date(data.referenceDates[from.dateIndex])} → ${fmt.date(data.referenceDates[to.dateIndex])}` })
+  if (from.referenceDate !== to.referenceDate) {
+    lines.push({ label: t('Reference date'), value: `${fmt.date(from.referenceDate)} → ${fmt.date(to.referenceDate)}` })
   }
   data.parameters.forEach((parameter, index) => {
     if (from.params[index] !== to.params[index]) {
       lines.push({ label: t(parameter.label), value: `${withUnit(from.params[index], parameter.unit)} → ${withUnit(to.params[index], parameter.unit)}` })
     }
   })
-  if (from.notification !== to.notification) {
-    lines.push({ label: t(data.notification.label), value: `${t(from.notification)} → ${t(to.notification)}` })
-  }
   return lines
+}
+
+export function describeFrequency(label: string, from: string, to: string, { t }: Text): ChangeLine[] {
+  return from === to ? [] : [{ label: t(label), value: `${t(from)} → ${t(to)}` }]
 }
 
 export function describeImpact(preview: RulePreview, { t, fmt }: Text): string | null {
@@ -62,4 +71,8 @@ export function describeImpact(preview: RulePreview, { t, fmt }: Text): string |
 
 export function parameterValues(data: RulesData, draft: Draft): Record<string, number> {
   return Object.fromEntries(data.parameters.map((parameter, index) => [parameter.id, Number(draft.params[index])]))
+}
+
+export function submissionOf(data: RulesData, draft: Draft): ScenarioSubmission {
+  return { scenarioId: data.scenario.id, referenceDate: draft.referenceDate, values: parameterValues(data, draft) }
 }

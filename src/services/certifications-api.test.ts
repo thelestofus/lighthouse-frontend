@@ -63,7 +63,7 @@ describe('certifications in api mode', () => {
     const fetchMock = vi.fn(() => Promise.resolve(json({ id: 'CRT-2' }, 201)))
     vi.stubGlobal('fetch', fetchMock)
     const file = new File(['abc'], 'evidence.txt', { type: 'text/plain' })
-    await registerCertification({ name: 'N', issuer: 'I', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: true, renewsCertificationId: null }, file, 'key-12345')
+    await registerCertification({ name: 'N', issuer: 'I', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: true, renewsCertificationId: null, paid: false, costEur: null, justification: null }, file, 'key-12345')
     const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
     const form = init.body as FormData
     expect(path).toBe('/api/learning/certifications')
@@ -73,10 +73,48 @@ describe('certifications in api mode', () => {
     expect((form.get('evidence') as File).name).toBe('evidence.txt')
   })
 
+  it('posts the paid fields and the renewed certificate', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json({ id: 'CRT-2' }, 201)))
+    vi.stubGlobal('fetch', fetchMock)
+    const file = new File(['abc'], 'evidence.txt', { type: 'text/plain' })
+    await registerCertification({ name: 'N', issuer: 'I', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: false, renewsCertificationId: 'CRT-0', paid: true, costEur: 120.5, justification: 'Needed' }, file, 'key-12345')
+    const form = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as FormData
+    expect(form.get('paid')).toBe('true')
+    expect(form.get('costEur')).toBe('120.5')
+    expect(form.get('justification')).toBe('Needed')
+    expect(form.get('renewsCertificationId')).toBe('CRT-0')
+  })
+
+  it('posts an unpaid certification without cost or justification', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json({ id: 'CRT-2' }, 201)))
+    vi.stubGlobal('fetch', fetchMock)
+    await registerCertification({ name: 'N', issuer: 'I', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: false, renewsCertificationId: null, paid: false, costEur: null, justification: null }, new File(['a'], 'e.txt'), 'key-12345')
+    const form = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as FormData
+    expect(form.get('paid')).toBe('false')
+    expect(form.has('costEur')).toBe(false)
+    expect(form.has('justification')).toBe(false)
+  })
+
+  it('maps the budget request, the validation date and both renewal links', async () => {
+    const paid = { ...certification, state: 'VALIDATED', decidedAt: '2026-12-03T10:00:00Z', validatedOn: '2026-12-03', paid: true, costEur: 300, requestId: 'REQ-7', requestState: 'PENDING', requestStage: 'FINANCE', renewedBy: 'CRT-9' }
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json(paid))))
+    const detail = await getCertificationDetail('CRT-1')
+    expect(detail?.certificate.request).toEqual({ id: 'REQ-7', state: 'Pending', stateLabel: 'Pending', stage: 'Finance' })
+    expect(detail?.certificate.validatedOn).toBe('2026-12-03')
+    expect([detail?.renews, detail?.renewedBy]).toEqual(['CRT-0', 'CRT-9'])
+  })
+
+  it('maps a certification without a budget request', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json({ ...certification, requestId: null, requestState: null, requestStage: null, validatedOn: null }))))
+    const detail = await getCertificationDetail('CRT-1')
+    expect(detail?.certificate.request).toBeNull()
+    expect(detail?.certificate.validatedOn).toBeNull()
+  })
+
   it('raises the 413 of a file above the limit', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json({ status: 413 }, 413))))
     const file = new File(['abc'], 'evidence.txt')
-    await expect(registerCertification({ name: 'N', issuer: 'I', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: true, renewsCertificationId: null }, file, 'key-12345')).rejects.toMatchObject({ kind: 'tooLarge' })
+    await expect(registerCertification({ name: 'N', issuer: 'I', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: true, renewsCertificationId: null, paid: false, costEur: null, justification: null }, file, 'key-12345')).rejects.toMatchObject({ kind: 'tooLarge' })
   })
 
   it('downloads the evidence as a blob', async () => {

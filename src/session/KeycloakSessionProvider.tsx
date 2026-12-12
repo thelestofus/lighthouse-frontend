@@ -4,6 +4,7 @@ import { HOME } from '../app/paths'
 import { identityFromClaims } from '../services/auth/identity'
 import { initKeycloak, keepTokenFresh, loginWithHint, logout, resumeSwitch, switchTo, tokenClaims } from '../services/auth/keycloak'
 import type { DemoSession, Role } from '../services/session'
+import { useSelectionOwner } from '../hooks/useSelectionOwner'
 import { SessionError } from './SessionError'
 import type { SessionErrorKind } from './SessionError'
 import { SessionContext } from './types'
@@ -33,6 +34,7 @@ function stateAfterInit(authenticated: boolean): AuthState {
 export function KeycloakSessionProvider({ children }: { children: ReactNode }) {
   const [auth, setAuth] = useState<AuthState>(LOADING)
   const { theme, setTheme } = useTheme()
+  useSelectionOwner(auth.current?.person ?? null)
 
   useEffect(() => {
     let active = true

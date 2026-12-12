@@ -7,7 +7,6 @@ export interface Formatter {
   integer: (value: number) => string
   plain: (value: number) => string
   percent: (value: number, digits?: number) => string
-  hours: (value: number, digits?: number) => string
   duration: (hours: number) => string
   date: (isoDate: string) => string
   money: (amount: number, currency: string) => string
@@ -55,7 +54,6 @@ export function createFormatter(lang: Lang): Formatter {
     integer,
     plain: (value) => render(value, 0, false),
     percent: (value, digits = 2) => `${render(value, digits, true)}${lang === 'fr' ? ' ' : ''}%`,
-    hours: (value, digits = 4) => `${render(value, digits, true)} h`,
     duration: (hours) => {
       const minutes = roundHalfEven(hours * 60)
       if (minutes < 60) return `${minutes} min`

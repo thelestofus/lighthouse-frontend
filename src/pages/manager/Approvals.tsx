@@ -8,6 +8,7 @@ import type { Column, TableFilter } from '../../components/DataTable'
 import { Icon } from '../../components/Icon/Icon'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
+import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useApprovals } from '../../hooks/useApprovals'
@@ -91,7 +92,7 @@ function ApprovalsTable({ rows, manager, onOpen }: { rows: ApprovalRow[]; manage
         sortValue: (row) => textSortValue(row.subject),
         render: (row) => (
           <>
-            {row.subject}
+            <RequestSubject title={row.subject} certification={row.certification} />
             <CellSub>{row.renews ? t('{0} · renews {1}', row.provider, row.renews) : sourceText(row.provider, row.durationHours, t, fmt)}</CellSub>
           </>
         ),

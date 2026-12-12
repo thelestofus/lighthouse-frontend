@@ -23,7 +23,7 @@ export function EvidenceUpload({ dropText, onFile, fileProblem }: EvidenceUpload
   const input = useRef<HTMLInputElement>(null)
   return (
     <>
-      <Dropzone text={dropText} onDropFile={onFile}>
+      <Dropzone text={dropText} onDropFiles={([file]) => file && onFile(file)}>
         <input
           ref={input}
           hidden

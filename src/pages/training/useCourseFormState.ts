@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useAiDuplicates, useDescriptionSuggestion } from '../../hooks/useCourseFormInsights'
 import { problemOf } from '../../hooks/useFinanceDecision'
 import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
 import { fieldProblems, findDuplicates, isLongCourse, parseCourseForm } from '../../lib/courseForm'
 import type { DuplicateMatch, FieldProblem, ParsedCourseForm } from '../../lib/courseForm'
 import { nextCourseId } from '../../services/catalogue-admin'
+import { dataSource } from '../../services/client'
 import { saveCourseForm, serverProblemsOf } from '../../services/course-form'
 import type { CourseForm, CourseFormValues } from '../../services/types/training-admin'
 
@@ -23,6 +25,7 @@ export interface CourseFormState {
   duplicates: DuplicateMatch[]
   descriptionTag: DescriptionTag
   titleNeeded: boolean
+  suggesting: boolean
   unchanged: boolean
   saved: boolean
   saving: boolean
@@ -63,7 +66,9 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
   const parsed = parseCourseForm(values)
   const clientProblems = fieldProblems(values)
   const problems = [...new Set([...clientProblems, ...serverProblems])]
-  const duplicates = parsed.title === dismissed ? [] : findDuplicates(parsed.title, form.candidates, form.courseId)
+  const aiDuplicates = useAiDuplicates(parsed.title, form.candidates, form.courseId)
+  const duplicates = parsed.title === dismissed ? [] : (aiDuplicates ?? findDuplicates(parsed.title, form.candidates, form.courseId))
+  const describer = useDescriptionSuggestion()
 
   const durationText = (source: ParsedCourseForm) => (source.durationKnown ? fmt.duration(source.minutes / 60) : t('missing'))
   const costText = (source: ParsedCourseForm, raw: string) => {
@@ -126,15 +131,33 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     return `${head} ${length}${pifor}`
   }
 
+  const apply = (description: string, from: DescriptionTag) => {
+    setValues((previous) => ({ ...previous, description }))
+    setOrigin(from)
+    setTitleNeeded(false)
+    setUnchanged(false)
+  }
+
   const suggest = () => {
     if (!parsed.title) {
       setTitleNeeded(true)
       return
     }
-    setValues((previous) => ({ ...previous, description: suggestion() }))
-    setOrigin('suggested')
-    setTitleNeeded(false)
-    setUnchanged(false)
+    if (dataSource() !== 'api') {
+      apply(suggestion(), 'suggested')
+      return
+    }
+    if (describer.pending) return
+    void describer
+      .suggest({
+        title: parsed.title,
+        provider: values.provider || null,
+        category: values.category || null,
+        duration: parsed.durationKnown ? fmt.duration(parsed.minutes / 60) : null,
+        pifor: edit && form.pifor ? t('PIFOR code {0}, required for all {1} training groups', form.pifor.code, form.pifor.groupCount) : null,
+        sessions: [],
+      })
+      .then((text) => (text === null ? apply(suggestion(), '') : apply(text, 'suggested')))
   }
 
   const save = () => {
@@ -173,6 +196,7 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     duplicates,
     descriptionTag: values.description.trim() ? origin : '',
     titleNeeded: titleNeeded && !parsed.title,
+    suggesting: describer.pending,
     unchanged: unchanged && problems.length === 0,
     saved,
     saving,

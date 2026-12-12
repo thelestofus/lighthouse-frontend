@@ -3,8 +3,10 @@ import { ApiError } from '../services/api'
 import { askAssistant } from '../services/ask'
 import { getConversationTurns } from '../services/assistant-conversations'
 import type { AskProgress, AskReply } from '../services/types/ask'
+import { useSession } from '../session/useSession'
 import { problemOf } from './useFinanceDecision'
 import type { DecisionProblem } from './useFinanceDecision'
+import { useSelectedScenario } from './useSelectedScenario'
 
 export type AskProblem = DecisionProblem | { kind: 'unavailable' } | { kind: 'timeout' }
 
@@ -15,7 +17,7 @@ export interface AskActivityLog {
 
 export type AskTurn = { id: number; question: string; activity: AskActivityLog } & (
   | { status: 'asking' }
-  | { status: 'answered'; reply: AskReply }
+  | { status: 'answered'; reply: AskReply; turnId?: string }
   | { status: 'failed'; problem: AskProblem }
 )
 
@@ -28,6 +30,9 @@ export function askProblemOf(error: unknown): AskProblem {
 }
 
 export function useAskAssistant(onAnswered: () => void) {
+  const { current } = useSession()
+  const { scenarioId } = useSelectedScenario()
+  const askedScenarioId = current?.role === 'Training' ? scenarioId : null
   const [turns, setTurns] = useState<AskTurn[]>([])
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [openFailed, setOpenFailed] = useState(false)
@@ -56,10 +61,10 @@ export function useAskAssistant(onAnswered: () => void) {
       update(id, (turn) => ({ ...turn, activity: { steps: [...steps], durationMs: null } }))
     }
     try {
-      const asked = await askAssistant(question, currentId.current, progress)
+      const asked = await askAssistant(question, currentId.current, progress, askedScenarioId)
       if (started !== generation.current) return
       remember(asked.conversationId)
-      settle({ id, question, activity: finished(), status: 'answered', reply: asked.reply })
+      settle({ id, question, activity: finished(), status: 'answered', reply: asked.reply, ...(asked.turnId ? { turnId: asked.turnId } : {}) })
       onAnswered()
     } catch (error) {
       if (started === generation.current) settle({ id, question, activity: finished(), status: 'failed', problem: askProblemOf(error) })

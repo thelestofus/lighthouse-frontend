@@ -21,6 +21,7 @@ beforeEach(() => {
   writes = []
   vi.stubEnv('VITE_DATA_SOURCE', 'api')
   vi.stubGlobal('fetch', vi.fn((path: string, init?: RequestInit) => {
+    if (path.startsWith('/api/learning/insights/')) return Promise.resolve(json({ status: 503 }, 503))
     if (init?.method === 'POST' || init?.method === 'PUT') {
       writes.push({ path, method: init.method, body: init.body ? JSON.parse(String(init.body)) : null })
       return writeReply(path, init)

@@ -31,6 +31,21 @@ afterEach(() => {
 })
 
 describe('askAssistant', () => {
+  it('sends the scenario id only when one is given', async () => {
+    fetchMock.mockImplementation(async () => json(base))
+    await askAssistant('How many?', null, () => undefined, 'copy-2')
+    await askAssistant('How many?', 'c1', () => undefined, null)
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'How many?', scenarioId: 'copy-2' })
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({ question: 'How many?', conversationId: 'c1' })
+  })
+
+  it('keeps the turn id of the answer so it can be rated, and null when the server sends none', async () => {
+    fetchMock.mockResolvedValueOnce(json({ ...base, turnId: 't9' }))
+    expect((await askAssistant('How many?', null)).turnId).toBe('t9')
+    fetchMock.mockResolvedValueOnce(json(base))
+    expect((await askAssistant('How many?', null)).turnId).toBeNull()
+  })
+
   it('posts the question and maps answer, evidence and data date', async () => {
     fetchMock.mockResolvedValue(json(base))
     const { reply, conversationId } = await askAssistant('How many?', null)

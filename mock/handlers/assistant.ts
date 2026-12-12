@@ -25,6 +25,7 @@ const ANSWERS: Record<string, string> = {
 interface AskCommand {
   question: string
   conversationId: string | null
+  scenarioId: string | null
 }
 
 interface MockTurn {
@@ -49,7 +50,8 @@ function commandOf(body: Buffer): AskCommand | null {
     const question = value.question.trim()
     if (question.length === 0 || question.length > MAX_QUESTION) return null
     const conversationId = 'conversationId' in value && typeof value.conversationId === 'string' ? value.conversationId : null
-    return { question, conversationId }
+    const scenarioId = 'scenarioId' in value && typeof value.scenarioId === 'string' ? value.scenarioId : null
+    return { question, conversationId, scenarioId }
   } catch {
     return null
   }
@@ -115,6 +117,7 @@ function routesOf(role: string): MockRoute[] {
   const ask = async (request: MockRequest): Promise<MockReply> => {
     const command = commandOf(request.body)
     if (!command) return { status: 400, body: 'The question is invalid.' }
+    if (command.scenarioId !== null && role !== 'training') return { status: 403, body: 'Only Training can ask about a test copy.' }
     if (command.conversationId !== null && !conversations.has(command.conversationId)) return { status: 404, body: 'Conversation not found.' }
     if (/\bbusy\b/i.test(command.question)) return { status: 429, body: 'The assistant is busy. Try again later.', headers: { 'Retry-After': String(BUSY_RETRY_SECONDS) } }
     if (/\bunavailable\b/i.test(command.question)) return { status: 503, body: 'The assistant is not available right now.' }

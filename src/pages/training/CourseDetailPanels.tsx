@@ -19,7 +19,7 @@ function DurationPanel({ detail }: { detail: CourseAdminDetail }) {
   const hours = detail.course.durationHours ?? 0
   return (
     <EvidencePanel
-      big={fmt.hours(hours)}
+      big={fmt.duration(hours)}
       how={t(
         'DurationHours from the catalogue file, shown as {0} on screens. At most 20 h, so it is a short course: its obligations become At Risk {1} days before their target date.',
         fmt.duration(hours),

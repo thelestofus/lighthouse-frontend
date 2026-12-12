@@ -1,5 +1,6 @@
 import type { StateKey } from '../../components/StateBadge/StateBadge'
-import type { ApprovalRole, RequestStep } from './manager'
+import type { CertificationRequestLink } from './employee-records'
+import type { ApprovalRole, CertificationRef, RequestStep } from './manager'
 
 export type RequestStatus =
   | 'Waiting for Manager'
@@ -27,6 +28,7 @@ export interface TrainingRequestRecord {
   businessUnit: string
   course: string
   courseId: string
+  certification?: CertificationRef | null
   costEur: number
   sent: string
   waitingSince: string | null
@@ -117,6 +119,7 @@ export interface TrainingRequestDetail {
   referenceDate: string
   reviewer: string
   request: TrainingApprovalRow
+  personId: string | null
   hasRecord: boolean
   justification: string | null
   catalogueCostEur: number | null
@@ -188,7 +191,7 @@ export interface CatalogueAdmin {
 
 export type DescriptionStatus = 'review' | 'approved' | 'none'
 
-export type DescriptionSource = 'ai' | 'human'
+export type DescriptionSource = 'ai' | 'model' | 'human'
 
 export interface CourseDescription {
   text: string
@@ -474,6 +477,7 @@ export interface CertificationReview {
   reviewer: string
   certificate: CertificateRow
   cost: number
+  request?: CertificationRequestLink | null
   windowDays: number
   evidenceReference: string | null
   checks: DocumentCheck[] | null

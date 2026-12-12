@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
+import { LiveBrief } from '../../components/Brief/LiveBrief'
 import { Button } from '../../components/Button/Button'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
@@ -19,14 +20,17 @@ import { Section } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { DetailSkeleton, PageHeaderSkeleton } from '../../components/Skeleton/Composed'
-import { Skeleton } from '../../components/Skeleton/Skeleton'
+import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
 import { Toast } from '../../components/Toast/Toast'
+import { useApprovalBrief } from '../../hooks/useApprovalBrief'
 import { useApprovalDetail } from '../../hooks/useApprovalDetail'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
 import { useFinanceDecision } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
+import { subjectText } from '../../lib/requestSubject'
+import type { BriefSubject } from '../../services/approval-brief'
 import type { ApprovalDetailRecord, ApprovalDetailView, RequestStep } from '../../services/types/manager'
 import { ApprovalDecisionModals } from './ApprovalDecisionModals'
 import { EvidenceModal } from './EvidenceModal'
@@ -108,6 +112,51 @@ function Brief({ view, record, open }: { view: ApprovalDetailView; record: Appro
   )
 }
 
+function LiveBriefSection({ view, record }: { view: ApprovalDetailView; record: ApprovalDetailRecord }) {
+  const { t } = useI18n()
+  const { request } = view
+  const subject = useMemo<BriefSubject | null>(
+    () =>
+      record.courseId === '' || request.certification
+        ? null
+        : {
+            requestId: request.id,
+            personId: record.personId,
+            person: request.person,
+            courseId: record.courseId,
+            course: request.subject,
+            provider: request.provider || null,
+            costEur: request.cost.amount,
+            sent: request.sent,
+            justification: record.justification.text || null,
+          },
+    [request, record],
+  )
+  const { records, insight } = useApprovalBrief(subject, 'manager')
+  if (subject === null) return null
+  return (
+    <section aria-labelledby="brief_h" className={styles.brief}>
+      <div className={styles.briefHead}>
+        <h2 id="brief_h" className={styles.briefTitle}>
+          {t('Approval brief')}
+        </h2>
+        {insight.phase === 'ready' && insight.data && <Tag tone="ai">{t('Written by AI from the data')}</Tag>}
+      </div>
+      {records.phase === 'ready' && records.data ? (
+        <LiveBrief subject={subject} records={records.data} insight={insight} note={t('The decision is yours. The brief only restates what the data says.')} />
+      ) : records.phase === 'error' ? (
+        <p className={styles.briefNote}>{t('The records for this brief are not available right now.')}</p>
+      ) : (
+        <Skeleton>
+          <SkeletonBar width={80} />
+          <SkeletonBar width={60} />
+          <SkeletonBar width={70} />
+        </Skeleton>
+      )}
+    </section>
+  )
+}
+
 function useHistory(view: ApprovalDetailView, record: ApprovalDetailRecord, decision: Decision, reason: string): HistoryItem[] {
   const { t, fmt } = useI18n()
   const sent: HistoryItem = { when: fmt.date(view.request.sent), who: view.request.person, what: t('Request sent'), state: 'Pending' }
@@ -132,7 +181,9 @@ function SideCards({ view, record }: { view: ApprovalDetailView; record: Approva
           items={[
             { label: t('Request'), value: request.id },
             { label: t('Type'), value: t(request.type) },
-            { label: t('Course'), value: `${record.courseId} · ${request.provider}` },
+            request.certification
+              ? { label: t('Certification'), value: `${request.certification.id} · ${request.certification.name}` }
+              : { label: t('Course'), value: `${record.courseId} · ${request.provider}` },
             { label: t('Duration'), value: request.durationHours === null ? missing : fmt.duration(request.durationHours) },
             { label: t('Requested cost'), value: fmt.money(request.cost.amount, request.cost.currency) },
             { label: t('Catalogue price'), value: record.catalogueCost ? fmt.money(record.catalogueCost.amount, record.catalogueCost.currency) : missing },
@@ -183,7 +234,7 @@ function RequestOnly({ view }: { view: ApprovalDetailView }) {
       <PageHeader
         status={request.state}
         statusLabel={t(request.status)}
-        title={request.subject}
+        title={subjectText(request.subject, request.certification, t)}
         subtitle={t('{0} · {1} · {2} · sent {3}', request.id, request.person, fmt.money(request.cost.amount, request.cost.currency), fmt.date(request.sent))}
       />
       <EmptyState title={t('Request')} text={request.bucket === 'wait' ? t('The decision is not available for this request: its approval brief is not in the demo data.') : t('No further details are available for this request.')} />
@@ -229,7 +280,7 @@ function FullDetail({ view, record, reload }: { view: ApprovalDetailView; record
       <PageHeader
         status={decision === 'no' ? 'Rejected' : request.state}
         statusLabel={status}
-        title={request.subject}
+        title={subjectText(request.subject, request.certification, t)}
         subtitle={t('{0} · {1} · {2} · sent {3}', request.id, request.person, fmt.money(request.cost.amount, request.cost.currency), fmt.date(request.sent))}
         actions={
           canDecide ? (
@@ -251,6 +302,7 @@ function FullDetail({ view, record, reload }: { view: ApprovalDetailView; record
               <Steps items={steps} />
             </Section>
             <Brief view={view} record={record} open={setPanel} />
+            {record.brief === null && <LiveBriefSection view={view} record={record} />}
             <Section title={t('Justification')}>
               <blockquote className={styles.quote}>{record.justification.text}</blockquote>
               <p className={styles.small}>{t('Written by {0} on {1}', request.person, fmt.date(record.justification.writtenOn))}</p>

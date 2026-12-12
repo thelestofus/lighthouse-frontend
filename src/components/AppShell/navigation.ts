@@ -26,6 +26,8 @@ export const NAV: Record<Role, readonly NavItem[]> = {
   Admin: [
     { label: 'Users', to: paths.admin.users, icon: 'users', end: true },
     { label: 'AI settings', to: paths.admin.policy, icon: 'sliders' },
+    { label: 'AI prompt', to: paths.admin.prompt, icon: 'book' },
+    { label: 'AI usage and cost', to: paths.admin.usage, icon: 'chart' },
     { label: 'AI quality', to: paths.admin.quality, icon: 'shield' },
   ],
   Training: [

@@ -11,6 +11,8 @@ export interface DashboardScope {
   businessUnit: string | null
   category: PopulationCategory | null
   period: DateRange | null
+  personId?: string
+  personName?: string
 }
 
 export type KpiKey = 'req' | 'impl' | 'rate' | 'hours' | 'avg' | 'dist' | 'part' | 'status' | 'comp'
@@ -177,6 +179,31 @@ export interface FieldChange {
   cause: string
 }
 
+export interface ChangeTrace {
+  id: string
+  externalId: string
+  type: ChangeType
+  field: string
+  before: string
+  after: string
+  cause: string
+  movementId: string | null
+  sourceFile: string | null
+  sourceRow: number | null
+}
+
+export interface ChangeTracePage {
+  items: ChangeTrace[]
+  page: number
+  totalPages: number
+  total: number
+}
+
+export interface ChangeTraceFilter {
+  externalId: string
+  field: string
+}
+
 export type ExceptionStatus = 'Needs a decision' | 'Open question' | 'Held back' | 'Reported'
 
 export interface SyncException {
@@ -279,6 +306,33 @@ export interface RuleNotification {
   label: string
   options: string[]
   value: string
+  changedBy: string | null
+  changedAt: string | null
+}
+
+export interface ScenarioChoice {
+  id: string
+  name: string
+}
+
+export interface RuleScenario {
+  id: string | null
+  name: string
+  editable: boolean
+  changedBy: string | null
+  changedAt: string | null
+}
+
+export interface RuleDefaults {
+  referenceDate: string
+  values: number[]
+  notification: string
+}
+
+export interface ScenarioSubmission {
+  scenarioId: string | null
+  referenceDate: string
+  values: Record<string, number>
 }
 
 export interface AffectedObligation {
@@ -312,6 +366,9 @@ export interface RulesData {
   parameters: RuleParameter[]
   notification: RuleNotification
   previews: RulePreview[]
+  scenario: RuleScenario
+  scenarios: ScenarioChoice[] | null
+  defaults: RuleDefaults
 }
 
 export type AuditRole = 'Employee' | 'Manager' | 'Training' | 'Finance' | 'System'

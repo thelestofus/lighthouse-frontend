@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { MockReply, MockRequest, MockRoute } from '../types.ts'
-import { readSample } from './training-ops-samples.ts'
+import { pageOf, readSample } from './training-ops-samples.ts'
 
 interface Summary {
   id: string
@@ -13,6 +13,11 @@ interface Change {
   field: string
   before: string
   after: string
+}
+
+interface ChangeTrace {
+  externalId: string
+  field: string
 }
 
 interface Detail {
@@ -56,6 +61,14 @@ function directoryCsv(detail: Detail): string {
   return `${BOM}${['ExternalId;Login;LastName;FirstName', ...ids.map((id) => `${id};;;`)].join('\r\n')}\r\n`
 }
 
+function changes(request: MockRequest): MockReply {
+  if (!find(request.params.syncId ?? '')) return { status: 404, body: 'Sync run not found.' }
+  const externalId = request.url.searchParams.get('externalId')
+  const field = request.url.searchParams.get('field')
+  const matching = readSample<ChangeTrace[]>('sync-changes.json').filter((change) => (!externalId || change.externalId === externalId) && (!field || change.field === field))
+  return { status: 200, body: pageOf(matching, request.url) }
+}
+
 function run(): MockReply {
   return { status: 200, body: createRun().summary }
 }
@@ -76,6 +89,7 @@ function file(name: string, content: (found: Detail) => string) {
 export const syncRoutes: MockRoute[] = [
   { method: 'POST', pattern: BASE, roles: ['training'], handle: run },
   { method: 'GET', pattern: `${BASE}/:syncId`, roles: ['training'], handle: detail },
+  { method: 'GET', pattern: `${BASE}/:syncId/changes`, roles: ['training'], handle: changes },
   { method: 'GET', pattern: `${BASE}/:syncId/directory.csv`, roles: ['training'], handle: file('directory.csv', directoryCsv) },
   { method: 'GET', pattern: `${BASE}/:syncId/change-report.csv`, roles: ['training'], handle: file('change-report.csv', changeReportCsv) },
 ]

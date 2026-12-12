@@ -1,7 +1,8 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useI18n } from '../../i18n/useI18n'
-import { answerBlocks, inlineParts, leadingNumber, plainCell, requestIdOf, tableView } from '../../lib/answerMarkdown'
+import { answerBlocks, cellEntityOf, entityIdOf, entityOrderOf, idColumnsOf, inlineParts, leadingNumber, plainCell, requestIdOf, tableView } from '../../lib/answerMarkdown'
+import type { EntityKind } from '../../lib/answerMarkdown'
 import { csvBlob, toCsv } from '../../lib/csv'
 import { Button, ButtonLink } from '../Button/Button'
 import { Icon } from '../Icon/Icon'
@@ -12,6 +13,7 @@ import type { DecisionRequest } from '../../services/types/ask'
 import { VisuallyHidden } from '../Layout/Blocks'
 import { StateBadge } from '../StateBadge/StateBadge'
 import type { StateKey } from '../StateBadge/StateBadge'
+import { useAnswerEntities } from '../../hooks/useAnswerEntities'
 import { answerLinksFor } from './answerLinks'
 import { DecisionActions } from './DecisionActions'
 import type { AnswerLinks } from './answerLinks'
@@ -37,6 +39,7 @@ const TERMS: Record<string, { label: string; state?: StateKey }> = {
   PENDING_VALIDATION: { label: 'Pending validation' },
   VALIDATED: { label: 'Validated' },
   EXPIRED: { label: 'Expired' },
+  NOT_COUNTED: { label: 'Not counted' },
   ACCEPTED: { label: 'Accepted' },
   OVERDUE: { label: 'Overdue' },
   DUE_SOON: { label: 'Due soon' },
@@ -54,18 +57,45 @@ function EntityLink({ id, to, label }: { id: string; to: string | null; label: s
   )
 }
 
+function EntityText({ text, links }: { text: string; links: AnswerLinks }) {
+  const { t } = useI18n()
+  return (
+    <>
+      {links.entities.split(text).map((segment, index) =>
+        segment.kind === 'text' ? (
+          segment.value
+        ) : (
+          <Link key={index} to={segment.entity.to} className={styles.entityLink} aria-label={t('Open {0}', segment.entity.name)}>
+            {segment.value}
+          </Link>
+        ),
+      )}
+    </>
+  )
+}
+
+const OPEN_LABEL: Record<EntityKind, string> = { request: 'Open request {0}', course: 'Open course {0}', certification: 'Open certification {0}' }
+
+function Cell({ text, column, links }: { text: string; column: EntityKind | null; links: AnswerLinks }) {
+  const { t } = useI18n()
+  const entity = cellEntityOf(text, column)
+  if (entity === null) return <Inline text={text} links={links} />
+  return <EntityLink id={entity.id} to={links[entity.kind]?.(entity.id) ?? null} label={t(OPEN_LABEL[entity.kind], entity.id)} />
+}
+
 function Part({ part, links }: { part: InlinePart; links: AnswerLinks }): ReactNode {
   const { t, fmt } = useI18n()
-  if (part.kind === 'strong') return <strong>{part.value}</strong>
+  if (part.kind === 'strong') return <strong><EntityText text={part.value} links={links} /></strong>
   if (part.kind === 'code') return <code className={styles.code}>{part.value}</code>
   if (part.kind === 'date') return fmt.date(part.value)
   if (part.kind === 'request') return <EntityLink id={part.value} to={links.request?.(part.value) ?? null} label={t('Open request {0}', part.value)} />
   if (part.kind === 'course') return <EntityLink id={part.value} to={links.course?.(part.value) ?? null} label={t('Open course {0}', part.value)} />
+  if (part.kind === 'certification') return <EntityLink id={part.value} to={links.certification?.(part.value) ?? null} label={t('Open certification {0}', part.value)} />
   if (part.kind === 'term') {
     const term = TERMS[part.value]
     return term.state ? <StateBadge state={term.state} /> : t(term.label)
   }
-  return part.value
+  return <EntityText text={part.value} links={links} />
 }
 
 function Inline({ text, links }: { text: string; links: AnswerLinks }) {
@@ -138,7 +168,22 @@ function Rows({ block, links, decisions }: { block: TableBlock; links: AnswerLin
   const { t } = useI18n()
   const navigate = useNavigate()
   const decidable = block.rows.some((row) => decisions.has(requestIdOf(row) ?? ''))
-  const linked = links.request !== null && block.rows.some((row) => requestIdOf(row) !== null)
+  const columns = idColumnsOf(block.head)
+  const order = entityOrderOf(columns)
+  const targetOf = (row: readonly string[]): string | null => {
+    for (const kind of order) {
+      const id = entityIdOf(row, columns, kind)
+      const link = links[kind]
+      if (id && link) return link(id)
+    }
+    for (const cell of row) {
+      const entity = links.entities.find(plainCell(cell))
+      if (entity) return entity.to
+    }
+    return null
+  }
+  const requestRows = links.request !== null && block.rows.some((row) => requestIdOf(row) !== null)
+  const linked = block.rows.some((row) => targetOf(row) !== null)
   const go = (event: MouseEvent<HTMLTableRowElement>, to: string) => {
     if (interactive(event.target)) return
     if ((window.getSelection()?.toString() ?? '') !== '') return
@@ -162,12 +207,12 @@ function Rows({ block, links, decisions }: { block: TableBlock; links: AnswerLin
           <tbody>
             {block.rows.map((row, rowIndex) => {
               const requestId = requestIdOf(row)
-              const to = requestId && links.request ? links.request(requestId) : null
+              const to = targetOf(row)
               const decision = requestId ? decisions.get(requestId) : undefined
               return (
                 <tr key={rowIndex} className={cx(to !== null && styles.rowLink)} onClick={to === null ? undefined : (event) => go(event, to)}>
                   {row.map((cell, index) => {
-                    const content = <Inline text={cell} links={links} />
+                    const content = <Cell text={cell} column={columns[index] ?? null} links={links} />
                     return index === 0 ? <th key={index} scope="row" className={styles.rowHead}>{content}</th> : <td key={index}>{content}</td>
                   })}
                   {decidable && <td className={styles.decisionCell}>{decision && <DecisionActions request={decision} />}</td>}
@@ -182,7 +227,7 @@ function Rows({ block, links, decisions }: { block: TableBlock; links: AnswerLin
           </tbody>
         </table>
       </div>
-      <TableActions block={block} links={links} requestRows={linked} />
+      <TableActions block={block} links={links} requestRows={requestRows} />
     </>
   )
 }
@@ -212,7 +257,8 @@ const NO_DECISIONS: readonly DecisionRequest[] = []
 
 export function AnswerContent({ lines, decisions = NO_DECISIONS }: { lines: readonly string[]; decisions?: readonly DecisionRequest[] }) {
   const { current } = useSession()
-  const links = answerLinksFor(current?.role)
+  const entities = useAnswerEntities(current?.role)
+  const links = answerLinksFor(current?.role, entities)
   const byId = new Map(decisions.map((request) => [request.requestId, request]))
   return (
     <>

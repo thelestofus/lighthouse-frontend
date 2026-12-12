@@ -1,0 +1,38 @@
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--font-17);
+}
+
+.label {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.alternatives {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-20);
+}
+
+.why {
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.muted {
+  color: var(--color-muted);
+}

@@ -95,4 +95,31 @@ describe('sync in api mode', () => {
     const { sync } = await load()
     await expect(sync.runSync()).rejects.toMatchObject({ status: 403 })
   })
+
+  it('asks for the changes of a run with the filters and the page, and maps the movement and the source', async () => {
+    const page = {
+      items: [
+        { changeOrder: 7, externalId: 'I9000002', action: 'Modified', field: 'ManagerExternalId#', before: 'I9000011', after: 'I9000027', cause: 'M003', movementId: 'M003', sourceFile: 'Employee_Movements.csv', sourceRow: 4 },
+        { changeOrder: 8, externalId: 'I9000002', action: 'Modified', field: 'PositionTitle', before: 'A', after: 'B', cause: 'HR_REFRESH', movementId: null, sourceFile: null, sourceRow: null },
+      ],
+      page: 1,
+      size: 10,
+      totalItems: 12,
+      totalPages: 2,
+    }
+    const spy = stubFetch({ [`GET /api/compliance/ifcam/syncs/${ID}/changes?externalId=I9000002&field=ManagerExternalId%23&page=1&size=10`]: () => json(page) })
+    const { api } = await load()
+    const result = await api.fetchSyncChanges(ID, { externalId: 'I9000002', field: 'ManagerExternalId#' }, 1)
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(result).toMatchObject({ page: 1, totalPages: 2, total: 12 })
+    expect(result.items[0]).toMatchObject({ id: 'c7', movementId: 'M003', sourceFile: 'Employee_Movements.csv', sourceRow: 4, cause: 'Movements applied' })
+    expect(result.items[1]).toMatchObject({ movementId: null, sourceFile: null, sourceRow: null, cause: 'HR refresh' })
+  })
+
+  it('leaves empty filters out of the changes request', async () => {
+    const spy = stubFetch({ [`GET /api/compliance/ifcam/syncs/${ID}/changes?page=0&size=10`]: () => json({ items: [], page: 0, size: 10, totalItems: 0, totalPages: 0 }) })
+    const { api } = await load()
+    await api.fetchSyncChanges(ID, { externalId: '', field: '' }, 0)
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
 })

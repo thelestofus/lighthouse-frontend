@@ -72,7 +72,7 @@ Pixel identity comes from reproducing the same DOM boxes with the same computed 
   - `node scripts/i18n.mjs compose "Start with these three. They take {0} in total."` joins existing fragment translations (the boards translated text around inline elements as separate fragments).
   - `node scripts/i18n.mjs add "<new English text>" --pt "..." --es "..." --fr "..."` for new texts, following `design/i18n/GLOSSARY.md` (pt-PT, es-ES, fr-FR, no gendered phrasing about people).
   - `node scripts/i18n.mjs check` lists keys used in code that miss a translation.
-- `fmt` is the only formatter: `fmt.integer(1989)` (`1,989` / `1.989` / `1 989`), `fmt.number(v, digits)`, `fmt.plain(v)` (no grouping), `fmt.percent(4.18)` (`4.18%`, `4,18 %` in French), `fmt.hours(1.6667)` (`1.6667 h`), `fmt.duration(1.6667)` (`1 h 40 min`), `fmt.date('2026-12-10')` (`10/12/2026`). Check each against the reference; the boards are the spec.
+- `fmt` is the only formatter: `fmt.integer(1989)` (`1,989` / `1.989` / `1 989`), `fmt.number(v, digits)`, `fmt.plain(v)` (no grouping), `fmt.percent(4.18)` (`4.18%`, `4,18 %` in French), `fmt.duration(1.6667)` (`1 h 40 min`, `0.25` is `15 min`; every hour value goes through it, never decimal hours), `fmt.date('2026-12-10')` (`10/12/2026`). Check each against the reference; the boards are the spec.
 - Language never appears in the route. It is stored in `localStorage` (`lighthouse.lang`).
 
 ## Routes and session

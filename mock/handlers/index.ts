@@ -7,8 +7,11 @@ import { dashboardRoutes } from './dashboard.ts'
 import { employeeRecordsRoutes } from './employee-records.ts'
 import { employeeRoutes } from './employee.ts'
 import { financeRoutes } from './finance.ts'
+import { insightRoutes } from './insights.ts'
 import { managerRoutes } from './manager.ts'
 import { notificationRoutes } from './notifications.ts'
+import { notificationSettingsRoutes } from './notification-settings.ts'
+import { peopleRoutes } from './people.ts'
 import { reminderRoutes } from './reminders.ts'
 import { trainingAdminRoutes } from './training-admin.ts'
 import { trainingOpsRoutes } from './training-ops.ts'
@@ -33,4 +36,4 @@ export function mergeByRole(routes: MockRoute[]): MockRoute[] {
   })
 }
 
-export const handlerRoutes: MockRoute[] = mergeByRole([...dashboardRoutes, ...employeeRoutes, ...employeeRecordsRoutes, ...financeRoutes, ...managerRoutes, ...trainingAdminRoutes, ...trainingOpsRoutes, ...notificationRoutes, ...assistantRoutes, ...reminderRoutes, ...catalogueRoutes, ...courseRecordRoutes, ...assignmentRoutes])
+export const handlerRoutes: MockRoute[] = mergeByRole([...dashboardRoutes, ...employeeRoutes, ...employeeRecordsRoutes, ...financeRoutes, ...managerRoutes, ...trainingAdminRoutes, ...trainingOpsRoutes, ...notificationRoutes, ...notificationSettingsRoutes, ...assistantRoutes, ...reminderRoutes, ...catalogueRoutes, ...courseRecordRoutes, ...assignmentRoutes, ...peopleRoutes, ...insightRoutes])

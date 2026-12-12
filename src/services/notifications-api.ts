@@ -1,4 +1,4 @@
-import { apiFetch } from './api'
+import { apiFetch, apiJson } from './api'
 import { dayOf, fetchAllPages } from './api-pages'
 import type { ApiNotification } from './types/learning-api'
 import type { NotificationBadge, NotificationItem, NotificationKind, NotificationsView, Value } from './types/employee-learning'
@@ -28,6 +28,7 @@ const CERTIFICATION_BADGES: Record<string, NotificationBadge> = {
 
 const label = (value: string): Value => ({ type: 'label', value })
 const date = (value: string): Value => ({ type: 'date', value })
+const count = (value: string | undefined): Value => ({ type: 'integer', value: Number(value ?? 0) })
 const template = (text: string, ...values: Value[]): Value => ({ type: 'template', template: text, values })
 
 function requestPresentation(title: string, params: Params): Presentation {
@@ -80,10 +81,21 @@ function reminderPresentation(params: Params): Presentation {
   return { kind: 'Reminder', title, target: { screen: 'MyTraining', id: null }, openLabel: label('Open My training'), badge: null }
 }
 
+function digestPresentation(params: Params): Presentation {
+  return {
+    kind: 'Compliance change',
+    title: template('Daily summary: {0} obligations became At Risk and {1} became Non-Compliant.', count(params.atRisk), count(params.overdue)),
+    target: { screen: 'Home', id: null },
+    openLabel: label('Open'),
+    badge: null,
+  }
+}
+
 const PRESENTATIONS: Record<string, (params: Params) => Presentation> = {
   REMINDER: reminderPresentation,
   OBLIGATION_AT_RISK: atRiskPresentation,
   OBLIGATION_OVERDUE: overduePresentation,
+  OBLIGATION_DIGEST: digestPresentation,
   MANDATORY_ASSIGNED: (params) => coursePresentation('Assignment', assignmentTitle(params), params),
   RECOMMENDATION_RECEIVED: (params) => coursePresentation('Recommendation', template('Course {0} recommended to you', params.courseId ?? ''), params),
   APPROVAL_PENDING: (params) => requestPresentation('Request {0} waits for your decision', params),
@@ -108,6 +120,11 @@ export function notificationFromApi(item: ApiNotification): NotificationItem {
 export async function notificationsFromApi(): Promise<NotificationsView> {
   const items = await fetchAllPages<ApiNotification>('/api/learning/notifications')
   return { initial: { filter: 'all', read: [], openModal: null, toast: null }, items: items.map(notificationFromApi) }
+}
+
+export async function unreadCountFromApi(): Promise<number> {
+  const page = await apiJson<{ totalItems: number }>('/api/learning/notifications?unreadOnly=true&page=0&size=1')
+  return page.totalItems
 }
 
 export async function markReadInApi(id: string): Promise<void> {

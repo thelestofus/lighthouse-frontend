@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon/Icon'
 import { Modal } from '../../components/Modal/Modal'
 import { OkMessage } from '../../components/Toast/OkMessage'
 import { useI18n } from '../../i18n/useI18n'
+import { subjectText } from '../../lib/requestSubject'
 import type { AttachmentPreset, RequestDetail } from '../../services/types/employee-records'
 import styles from './RequestDetail.module.css'
 
@@ -136,7 +137,7 @@ export function ViewAttachmentModal({ detail, preset: attachmentPreset, open, on
       <div className={styles.stage}>
         <div className={styles.paper}>
           <div className={styles.paperKind}>{t('Justification')}</div>
-          <div className={styles.paperTitle}>{request.course}</div>
+          <div className={styles.paperTitle}>{subjectText(request.course, request.certification, t)}</div>
           <div className={styles.paperMuted}>{t('Request {0} from {1}', request.id, detail.employee)}</div>
           <div className={styles.paperLines}>
             <MiniLines items={[[t('Cost'), `${fmt.integer(request.costEur)} EUR`], [t('Sent'), fmt.date(request.sentOn)]]} />

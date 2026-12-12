@@ -23,7 +23,7 @@ describe('Employee home', () => {
     await user.click(await screen.findByRole('button', { name: '1 h 40 min' }))
     const panel = await screen.findByRole('complementary', { name: 'Details' })
     expect(within(panel).getByRole('heading', { name: 'Where this comes from' })).toBeInTheDocument()
-    expect(within(panel).getByText('1.6667 h')).toBeInTheDocument()
+    expect(within(panel).getByText('1 h 40 min')).toBeInTheDocument()
     expect(within(panel).getByText(/Training_Catalogue\.csv, rows 11, 13 and 14/)).toBeInTheDocument()
   })
 

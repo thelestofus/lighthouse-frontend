@@ -1,12 +1,17 @@
 import { useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { EMPTY_FILTERS, autocomplete, buildIndex, isNarrowed, pageWindow, searchCatalogue, withFilter } from '../lib/catalogueSearch'
+import { EMPTY_FILTERS, autocomplete, buildIndex, isDescribedNeed, isNarrowed, pageWindow, searchCatalogue, withFilter } from '../lib/catalogueSearch'
 import type { Autocomplete, CatalogueFilters, FilterName, IndexedCourse, PageItem } from '../lib/catalogueSearch'
-import type { Catalogue } from '../services/types/employee-records'
+import type { Catalogue, CourseSuggestion } from '../services/types/employee-records'
+import { useCatalogueAi } from './useCatalogueAi'
 
 export interface CatalogueBrowser {
   filters: CatalogueFilters
   smart: boolean
+  aiNote: string | null
+  aiPending: boolean
+  aiEnabled: boolean
+  whys: readonly CourseSuggestion[]
   narrowed: boolean
   items: IndexedCourse[]
   total: number
@@ -22,7 +27,9 @@ export interface CatalogueBrowser {
   clearQuery: () => void
   pickSuggestion: (suggestion: Autocomplete) => void
   tryExample: () => void
+  askAi: (text: string) => void
   setFilter: (name: FilterName, value: string) => void
+  applyFilters: (filters: CatalogueFilters) => void
   clearAll: () => void
   goTo: (page: number) => void
   closeSuggestions: () => void
@@ -37,7 +44,13 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(-1)
 
-  const result = useMemo(() => searchCatalogue(index, filters, aiSuggestions), [index, filters, aiSuggestions])
+  const ai = useCatalogueAi(index, filters.query)
+  const answer = ai.answer
+  const whys = ai.enabled ? (answer?.suggestions ?? []) : aiSuggestions
+  const result = useMemo(
+    () => (ai.enabled ? searchCatalogue(index, filters, answer?.suggestions ?? [], answer?.query ?? null) : searchCatalogue(index, filters, aiSuggestions)),
+    [ai.enabled, index, filters, answer, aiSuggestions],
+  )
   const suggestions = useMemo(() => (open ? autocomplete(index, filters) : []), [open, index, filters])
   const total = result.rows.length
   const pages = Math.max(1, Math.ceil(total / pageSize))
@@ -65,6 +78,10 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
     } else if (event.key === 'Enter' && picked) {
       event.preventDefault()
       pickSuggestion(picked)
+    } else if (event.key === 'Enter' && ai.enabled && isDescribedNeed(index, filters.query)) {
+      event.preventDefault()
+      setOpen(false)
+      ai.ask(filters.query)
     } else if (event.key === 'Escape') {
       setOpen(false)
       setHighlight(-1)
@@ -74,6 +91,10 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
   return {
     filters,
     smart: result.smart,
+    aiNote: answer?.note || null,
+    aiPending: ai.pending,
+    aiEnabled: ai.enabled,
+    whys,
     narrowed: isNarrowed(filters),
     items: result.rows.slice(start, start + pageSize),
     total,
@@ -89,7 +110,15 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
     clearQuery: () => reset({ ...filters, query: '' }, false),
     pickSuggestion,
     tryExample: () => reset({ ...filters, query: exampleQuery }, false),
+    askAi: (text) => {
+      reset({ ...EMPTY_FILTERS, query: text }, false)
+      ai.ask(text)
+    },
     setFilter: (name, value) => reset(withFilter(filters, name, value), false),
+    applyFilters: (next) => {
+      reset(next, false)
+      if (ai.enabled && isDescribedNeed(index, next.query)) ai.ask(next.query)
+    },
     clearAll: () => reset(EMPTY_FILTERS, false),
     goTo: (next) => {
       setRequestedPage(next)

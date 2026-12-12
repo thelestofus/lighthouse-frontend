@@ -1,4 +1,5 @@
 import { apiJson } from './api'
+import { certificationRefOf, subjectOf } from './request-subject'
 import type { ApprovalRole } from './types/manager'
 import type { FinanceApprovalsData, FinanceDecision, FinanceRequestRecord, FinanceRow, FinanceTarget } from './types/finance'
 import type { ApiLearningRequest, ApiPage, ApiStage } from './types/learning-api'
@@ -25,7 +26,8 @@ export function financeRowFromApi(request: ApiLearningRequest): FinanceRow {
     id: request.id,
     person: request.person,
     businessUnit: request.businessUnit,
-    course: request.course,
+    course: subjectOf(request),
+    certification: certificationRefOf(request),
     cost: { amount: request.costEur, currency: request.currency },
     reachedFinance: pending ? day(request.waitingSince) : dateOfRole(request, 'TRAINING'),
     decided: pending ? null : (dateOfRole(request, 'FINANCE') ?? day(request.closedOn)),
@@ -41,7 +43,7 @@ export function financeTargetFromApi(request: ApiLearningRequest): FinanceTarget
 export function financeRecordFromApi(request: ApiLearningRequest): FinanceRequestRecord {
   return {
     requestId: request.id,
-    courseId: request.courseId,
+    courseId: request.courseId ?? '',
     durationHours: request.durationHours,
     catalogueCost: null,
     costCentre: null,

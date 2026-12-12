@@ -16,7 +16,7 @@ export function tileText(kpi: DashboardKpi, fmt: Formatter, t: Translate): strin
 
 export function panelBigText(kpi: DashboardKpi, fmt: Formatter, t: Translate): string {
   if (kpi.value === null) return NO_DATA
-  if (kpi.unit === 'hours') return englishFormat.hours(kpi.value)
+  if (kpi.unit === 'hours') return englishFormat.duration(kpi.value)
   if (kpi.unit === 'records') return t('{0} records', fmt.integer(kpi.value))
   if (kpi.unit === 'percent') return englishFormat.percent(kpi.value)
   return kpi.key === 'part' ? englishFormat.integer(kpi.value) : fmt.integer(kpi.value)

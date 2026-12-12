@@ -1,8 +1,6 @@
 import { useId, useState } from 'react'
-import type { ReactNode } from 'react'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { Button } from '../../components/Button/Button'
-import { Select } from '../../components/Form/Select'
 import { TextArea } from '../../components/Form/TextArea'
 import { Icon } from '../../components/Icon/Icon'
 import { Stack } from '../../components/Layout/Blocks'
@@ -17,8 +15,11 @@ import { policyChanges, toggled } from '../../lib/aiPolicy'
 import type { PolicyChange } from '../../lib/aiPolicy'
 import { adminError, businessRoles, policyFor, publishPolicy } from '../../services/administration'
 import type { PolicyEditor, RolePolicy } from '../../services/administration'
-import { roleNote, Switch } from './AdminParts'
+import { Card, roleNote, Switch } from './AdminParts'
 import { AdminView } from './AdminView'
+import { ModelCard } from './policy/ModelCard'
+import { PromptParts } from './policy/PromptParts'
+import { DirtyBar, VersionHistory } from './policy/VersionHistory'
 import styles from './Admin.module.css'
 
 const PROMPT_LIMIT = 4000
@@ -44,11 +45,15 @@ const ACTIONS: Record<string, string> = {
   accept_recommendations: 'Accepts recommended courses, when the person asks for it',
   enrol_course: 'Enrols the person in a free catalogue course, when they ask for it',
   send_reminder: 'Sends a reminder to the team, when the manager asks for it',
-}
-
-const MODELS: Record<string, string> = {
-  default: 'Deployment default · the model configured on the server',
-  deterministic: 'Deterministic · fixed answers, sends no data to a model',
+  request_training: 'Sends a training request for a catalogue course, when the person asks for it',
+  register_certification: 'Registers a certification with an evidence reference, when the person asks for it',
+  mark_notifications_read: 'Marks the notifications of the person as read, when they ask for it',
+  assign_course: 'Assigns a course to people as mandatory or recommended, when the person asks for it',
+  create_course: 'Creates a catalogue course, when the person asks for it',
+  update_course: 'Changes a catalogue course, such as its price, when the person asks for it',
+  deactivate_course: 'Deactivates a catalogue course, when the person asks for it',
+  update_notification_settings: 'Changes how Training receives notifications, when the person asks for it',
+  set_approvers: 'Adds or removes Training and Finance approvers, when the person asks for it',
 }
 
 const CHANGES: Record<PolicyChange, string> = {
@@ -56,20 +61,8 @@ const CHANGES: Record<PolicyChange, string> = {
   model: 'model',
   skills: 'skills',
   tools: 'MCP tools',
+  sections: 'prompt parts',
   prompt: 'instructions',
-}
-
-function Card({ title, note, children }: { title: string; note: string; children: ReactNode }) {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className={styles.card}>
-      <div>
-        <h3 id={id} className={styles.cardTitle}>{title}</h3>
-        <p className={styles.cardNote}>{note}</p>
-      </div>
-      {children}
-    </section>
-  )
 }
 
 function ToggleRow({ title, note, checked, onChange, code = false, tag }: { title: string; note: string; checked: boolean; onChange: (on: boolean) => void; code?: boolean; tag?: string }) {
@@ -93,10 +86,7 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
         <ToggleRow title={t('Ask Lighthouse')} note={t('When off, the assistant refuses the questions of this role.')}
           checked={draft.enabled} onChange={(enabled) => change({ enabled })} />
       </Card>
-      <Card title={t('Model')} note={t('The available models come from the server configuration.')}>
-        <Select label={t('Model')} value={draft.model} onChange={(model) => change({ model })} full
-          options={editor.models.map((model) => ({ value: model, label: MODELS[model] ? t(MODELS[model]) : model }))} />
-      </Card>
+      <ModelCard editor={editor} model={draft.model} onPick={(model) => change({ model })} />
       <Card title={t('Skills that write')} note={t('The assistant prepares the change and the person confirms it. Lighthouse then writes it with the permissions of that person.')}>
         <div>
           {editor.skills.map((skill) => (
@@ -129,6 +119,7 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
           </div>
         </Card>
       )}
+      <PromptParts sections={draft.sections} onChange={(sections) => change({ sections })} />
       <Card title={t('Additional model instructions')} note={t('Text added to the model instructions for this role.')}>
         <TextArea label={t('Additional model instructions')} hiddenLabel rows={5} value={draft.prompt} maxLength={PROMPT_LIMIT}
           onChange={(event) => change({ prompt: event.target.value })} />
@@ -138,28 +129,6 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
         </div>
       </Card>
     </>
-  )
-}
-
-function History({ editor, onLoad }: { editor: PolicyEditor; onLoad: (policy: RolePolicy) => void }) {
-  const { t, fmt } = useI18n()
-  const id = useId()
-  return (
-    <aside aria-labelledby={id} className={styles.history}>
-      <h3 id={id} className={styles.historyTitle}><Icon name="clock" />{t('Version history')}</h3>
-      <ol className={styles.revisions}>
-        {editor.revisions.map((revision, index) => (
-          <li key={revision.revision} className={styles.revision}>
-            <div>
-              <div className={styles.strong}>{t('Version {0}', revision.revision)}{index === 0 && <span className={styles.muted}> · {t('in use')}</span>}</div>
-              <div className={styles.muted}>{revision.publishedBy} · {fmt.date(revision.publishedAt)} {fmt.time(revision.publishedAt)}</div>
-            </div>
-            {index > 0 && <Button kind="out" size="sm" aria-label={t('Load version {0}', revision.revision)} onClick={() => onLoad(revision.policy)}>{t('Load')}</Button>}
-          </li>
-        ))}
-      </ol>
-      <p className={styles.note}>{t('Loading copies the version into the editor. Nothing changes until you publish.')}</p>
-    </aside>
   )
 }
 
@@ -195,16 +164,7 @@ function PolicyForm({ role, editor: initial, reload }: { role: string; editor: P
     <div className={styles.policyLayout}>
       <div className={styles.editor}>
         {changes.length > 0 && (
-          <div role="region" aria-label={t('Unpublished changes')} className={styles.dirty}>
-            <span className={styles.dirtyText}>
-              <span className={styles.dirtyIcon}><Icon name="modified" /></span>
-              <span><span className={styles.strong}>{t('Unpublished changes')}</span> · {changes.map((name) => t(CHANGES[name])).join(', ')}</span>
-            </span>
-            <span className={styles.actions}>
-              <Button kind="out" onClick={() => setDraft(latest.policy)} disabled={busy}>{t('Discard')}</Button>
-              <Button onClick={publish} busy={busy}>{t('Publish version {0}', latest.revision + 1)}</Button>
-            </span>
-          </div>
+          <DirtyBar summary={changes.map((name) => t(CHANGES[name])).join(', ')} next={latest.revision + 1} busy={busy} onDiscard={() => setDraft(latest.policy)} onPublish={publish} />
         )}
         {published && <OkMessage>{t('Version {0} published. It applies to the next questions of this role.', latest.revision)}</OkMessage>}
         {error && (
@@ -222,7 +182,7 @@ function PolicyForm({ role, editor: initial, reload }: { role: string; editor: P
         </div>
         <PolicySections editor={editor} draft={draft} change={change} />
       </div>
-      <History editor={editor} onLoad={(policy) => change(policy)} />
+      <VersionHistory revisions={editor.revisions} onLoad={(index) => change(editor.revisions[index].policy)} />
     </div>
   )
 }

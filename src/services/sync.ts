@@ -1,7 +1,7 @@
 import { dataSource, loadData } from './client'
-import { fetchSyncFile, readySync, runIfcamSync } from './sync-api'
+import { fetchSyncChanges, fetchSyncFile, readySync, runIfcamSync } from './sync-api'
 import type { SyncFile } from './sync-api'
-import type { SyncData } from './types/training-ops'
+import type { ChangeTraceFilter, ChangeTracePage, SyncData } from './types/training-ops'
 
 export type { SyncFile } from './sync-api'
 
@@ -15,6 +15,10 @@ export function syncRunsLive(): boolean {
 
 export function runSync(): Promise<SyncData> {
   return runIfcamSync()
+}
+
+export function getSyncChanges(syncId: string, filter: ChangeTraceFilter, page: number): Promise<ChangeTracePage> {
+  return fetchSyncChanges(syncId, filter, page)
 }
 
 export async function downloadSyncFile(syncId: string, file: SyncFile): Promise<void> {

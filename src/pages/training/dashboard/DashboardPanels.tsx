@@ -1,6 +1,5 @@
 import { Drawer } from "../../../components/Drawer/Drawer";
 import { EvidencePanel } from "../../../components/Evidence/EvidencePanel";
-import { Icon } from "../../../components/Icon/Icon";
 import { Lines } from "../../../components/Layout/Blocks";
 import { traceScopeOf } from "../../../lib/dashboardScope";
 import { tracesAvailable } from "../../../services/dashboard";
@@ -11,10 +10,10 @@ import type {
   DashboardScope,
   DateRange,
 } from "../../../services/types/training-ops";
+import { KpiNarrative } from "./KpiNarrative";
 import { KpiTraceSection } from "./KpiTraceSection";
 import { panelBigText } from "./kpiText";
 import { englishFormat } from "./useEnglishFormat";
-import styles from "./Dashboard.module.css";
 
 export type DashboardPanel =
   { kind: "kpi"; kpi: DashboardKpi } | { kind: "unit"; unit: BusinessUnitRow };
@@ -52,21 +51,14 @@ export function DashboardPanels({
       {panel?.kind === "kpi" && (
         <EvidencePanel
           big={panelBigText(panel.kpi, fmt, t)}
-          lead={
-            panel.kpi.narrative && (
-              <div className={styles.narrative}>
-                <Icon name="spark" size={16} strokeWidth={1.5} />
-                <span>{t(panel.kpi.narrative)}</span>
-              </div>
-            )
-          }
+          lead={<KpiNarrative kpi={panel.kpi} scope={scope} period={interval} />}
           how={t(panel.kpi.how)}
           extra={
             <>
               <Lines
                 items={panel.kpi.rows.map((row) => ({
                   label: t(row.label),
-                  value: englishFormat.number(row.value, row.digits),
+                  value: row.digits > 0 ? englishFormat.duration(row.value) : englishFormat.number(row.value, row.digits),
                 }))}
               />
               {tracesAvailable() && panel.kpi.kpi && (
@@ -114,7 +106,7 @@ export function DashboardPanels({
                     value:
                       panel.unit.hoursToClear === null
                         ? "N/A"
-                        : englishFormat.hours(panel.unit.hoursToClear),
+                        : englishFormat.duration(panel.unit.hoursToClear),
                   },
                 ]}
               />

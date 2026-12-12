@@ -39,6 +39,8 @@
  "Audit": { "path": "/training/audit", "role": "Training" },
  "Users": { "path": "/admin", "role": "Admin" },
  "Policies": { "path": "/admin/ai", "role": "Admin" },
+ "Prompt": { "path": "/admin/prompt", "role": "Admin" },
+ "Usage": { "path": "/admin/usage", "role": "Admin" },
  "Quality": { "path": "/admin/quality", "role": "Admin" },
  "Acceptance": { "path": "/training/acceptance", "role": "Training" },
  "AcceptanceDetail": { "path": "/training/acceptance/AT03", "role": "Training" },

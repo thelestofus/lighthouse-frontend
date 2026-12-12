@@ -1,8 +1,6 @@
 import { Icon } from '../../../components/Icon/Icon'
-import { Select } from '../../../components/Form/Select'
 import { Subheading } from '../../../components/Layout/Section'
 import { useI18n } from '../../../i18n/useI18n'
-import { cx } from '../../../lib/cx'
 import { isWholeNumberText } from '../../../services/rules'
 import type { RulesData } from '../../../services/types/training-ops'
 import type { Draft } from './rulesForm'
@@ -12,13 +10,12 @@ interface ParametersProps {
   data: RulesData
   draft: Draft
   showError: boolean
+  disabled: boolean
   onParam: (index: number, value: string) => void
-  onNotification: (value: string) => void
 }
 
-export function Parameters({ data, draft, showError, onParam, onNotification }: ParametersProps) {
+export function Parameters({ data, draft, showError, disabled, onParam }: ParametersProps) {
   const { t } = useI18n()
-  const options = data.notification.options.map((option) => ({ value: option, label: t(option) }))
   return (
     <section>
       <Subheading title={t('Parameters')} note={t('Editable by Training')} />
@@ -33,6 +30,7 @@ export function Parameters({ data, draft, showError, onParam, onNotification }: 
               type="text"
               inputMode="numeric"
               value={draft.params[index]}
+              disabled={disabled}
               aria-invalid={showError && !isWholeNumberText(draft.params[index]) ? true : undefined}
               onChange={(event) => onParam(index, event.target.value)}
               className={styles.parameterInput}
@@ -41,10 +39,6 @@ export function Parameters({ data, draft, showError, onParam, onNotification }: 
           </span>
         </div>
       ))}
-      <div className={cx(styles.parameter, styles.parameterLast)}>
-        <span className={styles.parameterLabel}>{t(data.notification.label)}</span>
-        <Select id="ppn" label={t(data.notification.label)} options={options} value={draft.notification} onChange={onNotification} minWidth={240} />
-      </div>
       {showError && (
         <div role="alert" className={styles.alert}>
           <Icon name="bang" />

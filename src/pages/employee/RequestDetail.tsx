@@ -13,9 +13,11 @@ import type { FactItem } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
+import { RequestSubject } from '../../components/Request/RequestSubject'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
 import { useRequestDetail } from '../../hooks/useRequestDetail'
 import { useI18n } from '../../i18n/useI18n'
+import { subjectText } from '../../lib/requestSubject'
 import type { AttachmentPreset, HistoryEvent, RequestDetail as RequestDetailData } from '../../services/types/employee-records'
 import { RequestSteps } from './RequestSteps'
 import { AttachmentModal, CancelModal, ViewAttachmentModal } from './RequestDetailModals'
@@ -81,7 +83,9 @@ function SideCards({ detail }: { detail: RequestDetailData }) {
   const { request } = detail
   const details: FactItem[] = [
     { label: t('Request'), value: request.id },
-    { label: t('Course'), value: request.courseId },
+    request.certification
+      ? { label: t('Certification'), value: <RequestSubject title={request.course} certification={request.certification} certificationPath={paths.employee.certification} /> }
+      : { label: t('Course'), value: request.courseId },
     { label: t('Cost'), value: `${fmt.integer(request.costEur)} EUR` },
     { label: t('Catalogue price'), value: `${fmt.integer(detail.catalogueCostEur)} EUR` },
     { label: t('Sent'), value: fmt.date(request.sentOn) },
@@ -140,7 +144,7 @@ function Content({ detail, view, open }: { detail: RequestDetailData; view: View
     <>
       <BackLink to={paths.employee.requests}>{t('Requests')}</BackLink>
       <PageHeader
-        title={request.course}
+        title={subjectText(request.course, request.certification, t)}
         subtitle={t('{0} · sent {1} to {2}', request.id, fmt.date(request.sentOn), request.manager)}
         status={view.cancelled && detail.cancellation ? detail.cancellation.state : request.state}
         statusLabel={t(view.cancelled && detail.cancellation ? detail.cancellation.label : request.statusLabel)}

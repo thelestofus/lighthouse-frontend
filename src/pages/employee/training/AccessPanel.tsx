@@ -39,7 +39,7 @@ function SeenCell({ row, openEvidence }: { row: PlatformAccess; openEvidence: (e
       <>
         {t('Yes · {0} records', records)}
         {lastActivityOn && <CellSub>{t('Last activity {0}', fmt.date(lastActivityOn))}</CellSub>}
-        {hours !== null && <CellSub>{t('{0} observed', fmt.hours(hours, 1))}</CellSub>}
+        {hours !== null && <CellSub>{t('{0} observed', fmt.duration(hours))}</CellSub>}
         {row.licenceState === 'Unknown' && <CellSub>{t('Activity observed, access unknown')}</CellSub>}
       </>
     )

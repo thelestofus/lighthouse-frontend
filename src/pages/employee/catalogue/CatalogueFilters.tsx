@@ -12,6 +12,7 @@ const DURATION_OPTIONS = [
   { value: 'missing', label: 'Duration missing' },
   { value: 'u30', label: 'Under 30 min' },
   { value: 'm30', label: '30 min to 1 h' },
+  { value: 'u60', label: 'Under 1 h' },
   { value: 'h1', label: '1 h to 3 h' },
   { value: 'h3', label: '3 h or more' },
 ] as const

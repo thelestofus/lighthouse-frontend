@@ -19,9 +19,10 @@ export interface SelectProps {
   hideLabel?: boolean
   full?: boolean
   minWidth?: SelectMinWidth
+  disabled?: boolean
 }
 
-export function Select({ label, options, value, onChange, id, hideLabel = true, full = false, minWidth = 160 }: SelectProps) {
+export function Select({ label, options, value, onChange, id, hideLabel = true, full = false, minWidth = 160, disabled = false }: SelectProps) {
   const generatedId = useId()
   const selectId = id ?? generatedId
   return (
@@ -30,7 +31,7 @@ export function Select({ label, options, value, onChange, id, hideLabel = true, 
         {label}
       </label>
       <div className={styles.control}>
-        <select id={selectId} value={value} onChange={(event) => onChange(event.target.value)} className={styles.select}>
+        <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} className={styles.select}>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

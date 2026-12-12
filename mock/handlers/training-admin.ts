@@ -40,6 +40,11 @@ interface MockCertification {
   evidenceFileName: string | null
   evidenceContentType: string | null
   renewsCertificationId: string | null
+  renewedBy: null
+  requestId: null
+  requestState: null
+  requestStage: null
+  validatedOn: null
   decidedAt: string | null
   decisionComment: string | null
   createdAt: string
@@ -126,6 +131,11 @@ function certificationFrom(record: CertificateRecord, index: number): MockCertif
     evidenceFileName: null,
     evidenceContentType: null,
     renewsCertificationId: null,
+    renewedBy: null,
+    requestId: null,
+    requestState: null,
+    requestStage: null,
+    validatedOn: null,
     decidedAt: validated ? '2026-12-01T09:00:00Z' : null,
     decisionComment: null,
     createdAt: '2026-11-20T09:00:00Z',

@@ -30,7 +30,7 @@ async function getCourseDetailFromApi(courseId: string): Promise<CourseDetail | 
   const open = course.active && !obligation
   const free = course.costEur === 0
   const enrolment = open && free ? (standing.voluntary.has(course.id) ? 'enrolled' : 'available') : null
-  return { course: facts, record: null, similar: [], requestable: open && !free, enrolment }
+  return { course: facts, catalogueDescription: course.description?.trim() || null, record: null, similar: [], requestable: open && !free, enrolment }
 }
 
 export async function getCourseDetail(courseId: string): Promise<CourseDetail | null> {
@@ -39,8 +39,8 @@ export async function getCourseDetail(courseId: string): Promise<CourseDetail | 
   const row = catalogue.courses.find((course) => course.id === courseId)
   if (!row) return null
   if (courseId !== REPRESENTATIVE_COURSE_ID) {
-    return { course: { ...row, providerContentId: null, externalUrl: null, status: 'Active' }, record: null, similar: [], requestable: false, enrolment: null }
+    return { course: { ...row, providerContentId: null, externalUrl: null, status: 'Active' }, catalogueDescription: null, record: null, similar: [], requestable: false, enrolment: null }
   }
   const course = { ...row, providerContentId: fixture.providerContentId, externalUrl: fixture.externalUrl, status: 'Active' } as const
-  return { course, record: fixture.record, similar: pick(catalogue.courses, fixture.similarCourseIds), requestable: false, enrolment: null }
+  return { course, catalogueDescription: null, record: fixture.record, similar: pick(catalogue.courses, fixture.similarCourseIds), requestable: false, enrolment: null }
 }

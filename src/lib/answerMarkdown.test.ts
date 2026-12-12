@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerBlocks, inlineParts, leadingNumber, plainCell, tableView } from './answerMarkdown'
+import { answerBlocks, cellEntityOf, certificationIdOf, entityIdOf, entityOrderOf, idColumnsOf, inlineParts, leadingNumber, plainCell, requestIdOf, tableView } from './answerMarkdown'
 
 describe('answerBlocks', () => {
   it('turns a markdown table, a list and plain lines into blocks', () => {
@@ -79,3 +79,60 @@ describe('answerBlocks with consecutive tables', () => {
     ])
   })
 })
+
+describe('requestIdOf', () => {
+  it('finds old and new request ids', () => {
+    expect(requestIdOf(['R055', 'Media update'])).toBe('R055')
+    expect(requestIdOf(['Advanced Risk', 'REQ-CUS3O3X6'])).toBe('REQ-CUS3O3X6')
+    expect(requestIdOf(['REQUEST', 'NON_COMPLIANT'])).toBeNull()
+  })
+})
+
+describe('certificationIdOf', () => {
+  it('finds imported and generated certification ids', () => {
+    expect(certificationIdOf(['CERT005', 'Synthetic Professional Certificate'])).toBe('CERT005')
+    expect(certificationIdOf(['kdmwqldqw', 'CRT-PSPHVYG4'])).toBe('CRT-PSPHVYG4')
+    expect(certificationIdOf(['CERTIFICATE', 'R055', 'C00175'])).toBeNull()
+  })
+
+  it('marks certification ids in text', () => {
+    expect(inlineParts('CERT005 and CRT-LZRFPML6 are AT_RISK', (token) => token === 'AT_RISK')).toEqual([
+      { kind: 'certification', value: 'CERT005' },
+      { kind: 'text', value: ' and ' },
+      { kind: 'certification', value: 'CRT-LZRFPML6' },
+      { kind: 'text', value: ' are ' },
+      { kind: 'term', value: 'AT_RISK' },
+    ])
+  })
+})
+
+describe('id columns', () => {
+  it('recognises the columns that hold request, course and certification ids in any supported language', () => {
+    expect(idColumnsOf(['Request', 'Course ID', '**Certificação**', 'Title', 'Curso'])).toEqual(['request', 'course', 'certification', null, 'course'])
+  })
+
+  it('takes only id-shaped values with a digit from an id column, and a known id shape wins over the column', () => {
+    expect(cellEntityOf('DEMO-PAID-01', 'course')).toEqual({ kind: 'course', id: 'DEMO-PAID-01' })
+    expect(cellEntityOf('`C00175`', 'course')).toEqual({ kind: 'course', id: 'C00175' })
+    expect(cellEntityOf('CERT055', 'course')).toEqual({ kind: 'certification', id: 'CERT055' })
+    expect(cellEntityOf('REQ-CUS3O3X6', null)).toEqual({ kind: 'request', id: 'REQ-CUS3O3X6' })
+    expect(cellEntityOf('Advanced Risk Management', 'course')).toBeNull()
+    expect(cellEntityOf('PowerBI', 'course')).toBeNull()
+    expect(cellEntityOf('DEMO-PAID-01', null)).toBeNull()
+  })
+
+  it('finds an id from its column first and from the text of the row otherwise', () => {
+    const columns = idColumnsOf(['Course', 'Title'])
+    expect(entityIdOf(['DEMO-PAID-01', 'Advanced'], columns, 'course')).toBe('DEMO-PAID-01')
+    expect(entityIdOf(["C00012 L'Ethique", '15 min'], columns, 'course')).toBe('C00012')
+    expect(entityIdOf(['Title only', 'R010'], columns, 'request')).toBe('R010')
+    expect(entityIdOf(['CERT055', 'CERT055'], columns, 'course')).toBeNull()
+    expect(entityIdOf(['CERT055', 'CERT055'], columns, 'certification')).toBe('CERT055')
+  })
+
+  it('orders the entities by the columns of the table, then requests, certifications and courses', () => {
+    expect(entityOrderOf(idColumnsOf(['Certification', 'Request']))).toEqual(['certification', 'request', 'course'])
+    expect(entityOrderOf(idColumnsOf(['Name', 'Cost']))).toEqual(['request', 'certification', 'course'])
+  })
+})
+

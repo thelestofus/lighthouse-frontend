@@ -152,10 +152,19 @@ describe('audit in api mode', () => {
 
 describe('rules in api mode', () => {
   const scenarios = sample('scenarios.json') as { id: string; kind: string; parameters: Record<string, unknown> }[]
-  const copy = { ...scenarios[0], id: 'copy-1', kind: 'SIMULATION' }
+  const withChange = { parametersChangedBy: null, parametersChangedAt: null }
+  const baseline = { ...scenarios[0], ...withChange }
+  const first = { ...baseline, id: 'copy-1', name: 'Test copy 1', kind: 'SIMULATION' }
+  const second = { ...baseline, id: 'copy-2', name: 'Test copy 2', kind: 'SIMULATION' }
+  const settings = { transitionFrequency: 'IMMEDIATE', changedBy: null, changedAt: null, defaultTransitionFrequency: 'IMMEDIATE' }
+  const SCENARIOS = 'GET /api/compliance/scenarios'
+  const SETTINGS = '/api/learning/notification-settings'
+  const bodyOf = (spy: ReturnType<typeof stubFetch>, index: number) => JSON.parse((spy.mock.calls[index][1] as RequestInit).body as string)
 
-  it('shows the parameters of the baseline when there is no test copy', async () => {
-    stubFetch({ 'GET /api/compliance/scenarios': { body: scenarios } })
+  afterEach(() => window.localStorage.clear())
+
+  it('shows the parameters of the baseline when no test copy is selected', async () => {
+    stubFetch({ [SCENARIOS]: { body: [baseline, first] }, [`GET ${SETTINGS}`]: { body: settings } })
     const { getRules } = await load(() => import('./rules'))
     const data = await getRules()
     expect(data.referenceDates).toEqual(['2026-12-10'])
@@ -166,48 +175,83 @@ describe('rules in api mode', () => {
       ['Certification window', 60, 'days'],
     ])
     expect(data.previews[0].employeeRate).toBeCloseTo(4.18, 1)
+    expect(data.scenario).toMatchObject({ id: null, editable: false })
+    expect(data.scenarios).toEqual([{ id: 'copy-1', name: 'Test copy 1' }])
+    expect(data.notification.value).toBe('When a status changes')
   })
 
-  it('saves the parameters on the existing test copy and recalculates', async () => {
+  it('shows the selected test copy with the daily notification frequency', async () => {
+    window.localStorage.setItem('lighthouse.training.scenarioId', 'copy-2')
+    const changed = { ...second, parameters: { ...second.parameters, referenceDate: '2026-12-20' }, parametersChangedBy: 'ana', parametersChangedAt: '2026-12-11T10:00:00Z' }
+    stubFetch({
+      [SCENARIOS]: { body: [baseline, first, changed] },
+      [`GET ${SETTINGS}`]: { body: { ...settings, transitionFrequency: 'DAILY', changedBy: 'rui', changedAt: '2026-12-11T11:00:00Z' } },
+    })
+    const { getRules } = await load(() => import('./rules'))
+    const data = await getRules()
+    expect(data.referenceDates).toEqual(['2026-12-20'])
+    expect(data.scenario).toEqual({ id: 'copy-2', name: 'Test copy 2', editable: true, changedBy: 'ana', changedAt: '2026-12-11T10:00:00Z' })
+    expect(data.notification).toMatchObject({ value: 'Once a day', changedBy: 'rui', changedAt: '2026-12-11T11:00:00Z' })
+    expect(data.defaults).toEqual({ referenceDate: '2026-12-10', values: [20, 15, 30, 60], notification: 'When a status changes' })
+  })
+
+  it('saves the second test copy with its date and windows, then recalculates it', async () => {
     const spy = stubFetch({
-      'GET /api/compliance/scenarios': { body: [...scenarios, copy] },
-      'PUT /api/compliance/scenarios/copy-1/parameters': { body: copy },
-      'POST /api/compliance/scenarios/copy-1/recalculate': { body: {} },
+      [SCENARIOS]: { body: [baseline, first, second] },
+      'PUT /api/compliance/scenarios/copy-2/parameters': { body: second },
+      'POST /api/compliance/scenarios/copy-2/recalculate': { body: {} },
     })
     const { saveRules } = await load(() => import('./rules'))
-    await saveRules({ pp0: 25, pp3: 45 })
-    expect(calls(spy)).toEqual(['GET /api/compliance/scenarios', 'PUT /api/compliance/scenarios/copy-1/parameters', 'POST /api/compliance/scenarios/copy-1/recalculate'])
-    expect(JSON.parse((spy.mock.calls[1][1] as RequestInit).body as string)).toMatchObject({ shortCourseMaxHours: 25, certificationWarningDays: 45, trainingWarningDaysShort: 15, currency: 'EUR' })
-  })
-
-  it('creates a test copy first when none exists', async () => {
-    const spy = stubFetch({
-      'GET /api/compliance/scenarios': { body: scenarios },
-      'POST /api/compliance/scenarios': { status: 201, body: copy },
-      'PUT /api/compliance/scenarios/copy-1/parameters': { body: copy },
-      'POST /api/compliance/scenarios/copy-1/recalculate': { body: {} },
+    await saveRules({ scenarioId: 'copy-2', referenceDate: '2026-12-20', values: { pp0: 25, pp1: 10, pp2: 40, pp3: 45 } })
+    expect(calls(spy)).toEqual([SCENARIOS, 'PUT /api/compliance/scenarios/copy-2/parameters', 'POST /api/compliance/scenarios/copy-2/recalculate'])
+    expect(bodyOf(spy, 1)).toMatchObject({
+      referenceDate: '2026-12-20',
+      shortCourseMaxHours: 25,
+      trainingWarningDaysShort: 10,
+      trainingWarningDaysLong: 40,
+      certificationWarningDays: 45,
+      currency: 'EUR',
     })
-    const { saveRules } = await load(() => import('./rules'))
-    await saveRules({ pp1: 10 })
-    expect(calls(spy)[1]).toBe('POST /api/compliance/scenarios')
-    expect(JSON.parse((spy.mock.calls[1][1] as RequestInit).body as string)).toEqual({ name: 'Test copy' })
   })
 
-  it('restores the defaults of the test copy and recalculates', async () => {
+  it('saves the notification frequency with the learning endpoint only', async () => {
+    const spy = stubFetch({ [`PUT ${SETTINGS}`]: { body: settings } })
+    const { saveNotification } = await load(() => import('./rules'))
+    await saveNotification('Once a day')
+    expect(calls(spy)).toEqual([`PUT ${SETTINGS}`])
+    expect(bodyOf(spy, 0)).toEqual({ transitionFrequency: 'DAILY' })
+  })
+
+  it('restores only the notification frequency when no test copy is selected', async () => {
+    const spy = stubFetch({ [`POST ${SETTINGS}/reset`]: { body: settings } })
+    const { restoreRules } = await load(() => import('./rules'))
+    await restoreRules(null)
+    expect(calls(spy)).toEqual([`POST ${SETTINGS}/reset`])
+  })
+
+  it('restores the notification frequency on its own', async () => {
+    const spy = stubFetch({ [`POST ${SETTINGS}/reset`]: { body: settings } })
+    const { restoreNotification } = await load(() => import('./rules'))
+    await restoreNotification()
+    expect(calls(spy)).toEqual([`POST ${SETTINGS}/reset`])
+  })
+
+  it('restores the selected test copy and the notification settings', async () => {
     const spy = stubFetch({
-      'GET /api/compliance/scenarios': { body: [...scenarios, copy] },
-      'POST /api/compliance/scenarios/copy-1/reset': { body: copy },
-      'POST /api/compliance/scenarios/copy-1/recalculate': { body: {} },
+      'POST /api/compliance/scenarios/copy-2/reset': { body: second },
+      'POST /api/compliance/scenarios/copy-2/recalculate': { body: {} },
+      [`POST ${SETTINGS}/reset`]: { body: settings },
     })
     const { restoreRules } = await load(() => import('./rules'))
-    await restoreRules()
-    expect(calls(spy)).toEqual(['GET /api/compliance/scenarios', 'POST /api/compliance/scenarios/copy-1/reset', 'POST /api/compliance/scenarios/copy-1/recalculate'])
+    await restoreRules('copy-2')
+    expect(calls(spy)).toEqual(['POST /api/compliance/scenarios/copy-2/reset', 'POST /api/compliance/scenarios/copy-2/recalculate', `POST ${SETTINGS}/reset`])
   })
 
-  it('does nothing on restore when there is no test copy', async () => {
-    const spy = stubFetch({ 'GET /api/compliance/scenarios': { body: scenarios } })
-    const { restoreRules } = await load(() => import('./rules'))
-    await restoreRules()
-    expect(calls(spy)).toEqual(['GET /api/compliance/scenarios'])
+  it('creates the next numbered test copy and selects it', async () => {
+    const spy = stubFetch({ [SCENARIOS]: { body: [baseline, first, second] }, 'POST /api/compliance/scenarios': { status: 201, body: { ...baseline, id: 'copy-3', kind: 'SIMULATION' } } })
+    const { addTestCopy } = await load(() => import('./rules'))
+    await addTestCopy()
+    expect(bodyOf(spy, 1)).toEqual({ name: 'Test copy 3' })
+    expect(window.localStorage.getItem('lighthouse.training.scenarioId')).toBe('copy-3')
   })
 })

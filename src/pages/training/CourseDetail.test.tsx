@@ -43,7 +43,7 @@ describe('Training course detail', () => {
     await renderDetail()
     await user.click(await screen.findByRole('button', { name: '1 h 08 min' }))
     const panel = await screen.findByRole('complementary', { name: 'Details' })
-    expect(within(panel).getByText('1.1333 h')).toBeInTheDocument()
+    expect(within(panel).getByText('1 h 08 min')).toBeInTheDocument()
   })
 
   it('shows the empty state for an unknown course', async () => {

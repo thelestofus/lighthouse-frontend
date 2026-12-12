@@ -172,7 +172,7 @@ export function DescriptionSection({ state }: { state: CourseFormState }) {
         <FieldLabel htmlFor="f_desc" text={t('Description')} hidden />
         <TextAreaInput id="f_desc" rows={4} value={state.values.description} onChange={(event) => state.setField('description', event.target.value)} />
         <div className={styles.suggest}>
-          <Button kind="out" size="sm" onClick={state.suggest}>
+          <Button kind="out" size="sm" busy={state.suggesting} onClick={state.suggest}>
             <Icon name="spark" size={16} strokeWidth={1.5} />
             {t('Suggest with AI')}
           </Button>

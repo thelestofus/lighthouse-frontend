@@ -33,6 +33,12 @@ interface MockCertificationRecord {
   hasEvidenceFile: boolean
   evidenceFileName: string | null
   renewsCertificationId: string | null
+  renewedBy: string | null
+  requestId: string | null
+  requestState: string | null
+  requestStage: string | null
+  validatedOn: string | null
+  paid: boolean
   decidedAt: string | null
   createdAt: string
   version: number
@@ -118,12 +124,18 @@ function seedCertifications(): MockCertificationRecord[] {
     obtainedDate: certificate.obtainedOn,
     expirationDate: certificate.expiresOn,
     roleRelevant: certificate.roleRelevant,
+    paid: false,
     costEur: 0,
     state: 'PENDING_VALIDATION',
     evidenceReference: certificate.evidenceRef,
     hasEvidenceFile: false,
     evidenceFileName: null,
     renewsCertificationId: null,
+    renewedBy: null,
+    requestId: null,
+    requestState: null,
+    requestStage: null,
+    validatedOn: null,
     decidedAt: null,
     createdAt: '2026-12-02T09:00:00Z',
     version: 0,
@@ -189,6 +201,12 @@ function accessOf(): unknown {
   }
 }
 
+function linkRequest(certification: MockCertificationRecord, request: LearningRequest): void {
+  certification.requestId = request.id
+  certification.requestState = request.state
+  certification.requestStage = request.stage
+}
+
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
@@ -199,6 +217,44 @@ export function createEmployeeRecordsRoutes(requests: LearningRequest[] = [], co
   const certifications = seedCertifications()
   const replays = new Map<string, MockReply>()
   const evidenceFiles = new Map<string, StoredEvidence>()
+
+  const nextRequestId = () => `REQ-MOCK${String(requests.length + seeded.length + 1).padStart(4, '0')}`
+
+  const withLiveRequest = (certification: MockCertificationRecord): MockCertificationRecord => {
+    const linked = requests.find((item) => item.id === certification.requestId)
+    return linked ? { ...certification, requestState: linked.state, requestStage: linked.stage } : certification
+  }
+
+  const createCertificationRequest = (certification: MockCertificationRecord, justification: string): LearningRequest => {
+    const now = new Date().toISOString()
+    const created: LearningRequest = {
+      id: nextRequestId(),
+      personId: PERSON_ID,
+      person: PERSON,
+      businessUnit: 'LCL',
+      courseId: null,
+      course: null,
+      certificationId: certification.id,
+      certificationName: certification.name,
+      provider: certification.issuer,
+      durationHours: null,
+      costEur: certification.costEur,
+      currency: 'EUR',
+      paid: true,
+      sent: now.slice(0, 10),
+      justification,
+      state: 'PENDING',
+      stage: 'MANAGER',
+      version: 0,
+      waitingSince: now,
+      closedOn: null,
+      manager: MANAGER,
+      steps: newSteps(true),
+      decisions: [],
+    }
+    requests.unshift(created)
+    return created
+  }
 
   const createRequest = (request: MockRequest): MockReply => {
     const key = request.headers['idempotency-key']
@@ -213,7 +269,7 @@ export function createEmployeeRecordsRoutes(requests: LearningRequest[] = [], co
     const now = new Date().toISOString()
     const paid = course.costEur > 0
     const created: LearningRequest = {
-      id: `REQ-MOCK${String(requests.length + seeded.length + 1).padStart(4, '0')}`,
+      id: nextRequestId(),
       personId: PERSON_ID,
       person: PERSON,
       businessUnit: 'LCL',
@@ -243,11 +299,14 @@ export function createEmployeeRecordsRoutes(requests: LearningRequest[] = [], co
 
   const createCertification = (request: MockRequest): MockReply => {
     const body = request.body.toString('latin1')
-    const fields = Object.fromEntries(['name', 'issuer', 'obtainedDate', 'expirationDate', 'roleRelevant', 'renewsCertificationId'].map((name) => [name, formField(body, name)]))
+    const fields = Object.fromEntries(['name', 'issuer', 'obtainedDate', 'expirationDate', 'roleRelevant', 'renewsCertificationId', 'paid', 'costEur', 'justification'].map((name) => [name, formField(body, name)]))
     const file = formFile(body, 'evidence')
     const fileName = file?.fileName ?? null
     if (request.body.length > MAX_EVIDENCE_BYTES) return problem(413, 'The evidence file exceeds 10 MB.')
     if (!text(fields.name) || !text(fields.issuer) || !fields.obtainedDate || !fields.expirationDate || !fileName) return problem(400, 'The certification is invalid.')
+    const paid = fields.paid === 'true'
+    const costEur = Number(fields.costEur)
+    if (paid && !(costEur > 0)) return problem(400, 'The cost must be above 0 when the certification is paid.')
     const created: MockCertificationRecord = {
       id: `CRT-MOCK${String(certifications.length + 1).padStart(4, '0')}`,
       person: PERSON,
@@ -256,16 +315,25 @@ export function createEmployeeRecordsRoutes(requests: LearningRequest[] = [], co
       obtainedDate: fields.obtainedDate,
       expirationDate: fields.expirationDate,
       roleRelevant: fields.roleRelevant === 'true',
-      costEur: 0,
+      paid,
+      costEur: paid ? costEur : 0,
       state: 'PENDING_VALIDATION',
       evidenceReference: null,
       hasEvidenceFile: true,
       evidenceFileName: fileName,
       renewsCertificationId: fields.renewsCertificationId || null,
+      renewedBy: null,
+      requestId: null,
+      requestState: null,
+      requestStage: null,
+      validatedOn: null,
       decidedAt: null,
       createdAt: new Date().toISOString(),
       version: 0,
     }
+    const renewed = certifications.find((candidate) => candidate.id === created.renewsCertificationId)
+    if (renewed) renewed.renewedBy = created.id
+    if (paid) linkRequest(created, createCertificationRequest(created, text(fields.justification)))
     certifications.unshift(created)
     if (file) evidenceFiles.set(created.id, file)
     return { status: 201, body: created }
@@ -290,14 +358,14 @@ export function createEmployeeRecordsRoutes(requests: LearningRequest[] = [], co
       },
     },
     { method: 'POST', pattern: '/api/learning/requests', roles: ROLES, handle: createRequest },
-    { method: 'GET', pattern: '/api/learning/certifications/mine', roles: ROLES, handle: () => ({ status: 200, body: page(certifications) }) },
+    { method: 'GET', pattern: '/api/learning/certifications/mine', roles: ROLES, handle: () => ({ status: 200, body: page(certifications.map(withLiveRequest)) }) },
     {
       method: 'GET',
       pattern: '/api/learning/certifications/:certificationId',
       roles: ROLES,
       handle: (request) => {
         const found = certifications.find((candidate) => candidate.id === request.params.certificationId)
-        return found ? { status: 200, body: found } : problem(404, 'Certification not found.')
+        return found ? { status: 200, body: withLiveRequest(found) } : problem(404, 'Certification not found.')
       },
     },
     { method: 'POST', pattern: '/api/learning/certifications', roles: ROLES, handle: createCertification },

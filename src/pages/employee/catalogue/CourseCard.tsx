@@ -33,7 +33,7 @@ export function CourseCard({ course, why }: { course: CatalogueCourse; why: stri
       <div className={styles.body}>
         <h3 className={styles.title}>{course.title}</h3>
         {course.obligation && <p className={styles.why}>{obligationLabel(course.obligation, i18n)}</p>}
-        {why !== null && <p className={styles.why}>{t('Why: {0}', t(why))}</p>}
+        {why !== null && <p className={styles.why}>{t('Why: {0}', why)}</p>}
         <div className={styles.metaSlot}>
           <CourseMeta course={course} />
         </div>

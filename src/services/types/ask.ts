@@ -58,6 +58,7 @@ export interface ApiAssistantAnswer {
 
 export interface ApiAskedAnswer extends ApiAssistantAnswer {
   conversationId: string
+  turnId?: string
 }
 
 export interface AskEvidence {
@@ -103,6 +104,7 @@ export interface AskReply {
 export interface AskedReply {
   reply: AskReply
   conversationId: string
+  turnId: string | null
 }
 
 export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'other'

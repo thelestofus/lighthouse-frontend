@@ -1,11 +1,15 @@
 import { useCallback, useState } from 'react'
-import { restoreRules, saveRules } from '../services/rules'
+import { addTestCopy, restoreNotification, restoreRules, saveNotification, saveRules } from '../services/rules'
+import type { ScenarioSubmission } from '../services/types/training-ops'
 
 export interface RulesActions {
   busy: boolean
   failed: boolean
-  save: (values: Readonly<Record<string, number>>) => Promise<boolean>
-  restore: () => Promise<boolean>
+  save: (submission: ScenarioSubmission) => Promise<boolean>
+  restore: (scenarioId: string | null) => Promise<boolean>
+  saveFrequency: (option: string) => Promise<boolean>
+  restoreFrequency: () => Promise<boolean>
+  createCopy: () => Promise<boolean>
 }
 
 export function useRulesActions(onChanged: () => void): RulesActions {
@@ -33,7 +37,10 @@ export function useRulesActions(onChanged: () => void): RulesActions {
   return {
     busy,
     failed,
-    save: (values) => run(() => saveRules(values)),
-    restore: () => run(restoreRules),
+    save: (submission) => run(() => saveRules(submission)),
+    restore: (scenarioId) => run(() => restoreRules(scenarioId)),
+    saveFrequency: (option) => run(() => saveNotification(option)),
+    restoreFrequency: () => run(restoreNotification),
+    createCopy: () => run(addTestCopy),
   }
 }

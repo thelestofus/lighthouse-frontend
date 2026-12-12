@@ -93,8 +93,11 @@ export interface ScenarioParametersWire {
 export interface ScenarioWire {
   id: string
   name: string
-  kind: string
+  kind: 'BASELINE' | 'SIMULATION'
   parameters: ScenarioParametersWire
+  currentRun: { rates: { employee: { value: number } } } | null
+  parametersChangedBy: string | null
+  parametersChangedAt: string | null
 }
 
 export interface IfcamSyncSummaryWire {
@@ -124,6 +127,19 @@ export interface IfcamChangeWire {
   before: string
   after: string
   cause: string
+}
+
+export interface IfcamChangeTraceWire {
+  changeOrder: number
+  externalId: string
+  action: 'Added' | 'Removed' | 'Modified'
+  field: string
+  before: string
+  after: string
+  cause: string
+  movementId: string | null
+  sourceFile: string | null
+  sourceRow: number | null
 }
 
 export interface IfcamExceptionWire {

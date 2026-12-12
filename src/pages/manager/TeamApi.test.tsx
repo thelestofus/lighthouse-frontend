@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -27,16 +27,13 @@ afterEach(() => {
 })
 
 describe('Team in api mode', () => {
-  it('disables the reminder actions with an explanation and never sends', async () => {
+  it('shows the team without reminder actions for several people', async () => {
     await renderWithProviders(<Team />, { role: 'Manager', route: '/manager/team' })
-    const header = await screen.findByRole('button', { name: /^Remind the \d+ fastest$/ }, { timeout: 3000 })
-    expect(header).toBeDisabled()
-    expect(header).toHaveAccessibleDescription('Reminders to several people are not available yet. Open a person to remind them.')
+    await screen.findByText(/53 of 56 direct reports are Non-Compliant\./, undefined, { timeout: 3000 })
+    expect(screen.queryByRole('button', { name: /^Remind the \d+ fastest$/ })).toBeNull()
+    expect(screen.queryByText('Reminders to several people are not available yet. Open a person to remind them.')).toBeNull()
     await userEvent.click(screen.getAllByRole('checkbox', { name: 'Select row' })[0])
-    const bulk = screen.getByRole('button', { name: 'Remind selected people' })
-    expect(bulk).toBeDisabled()
-    await userEvent.click(bulk)
-    expect(screen.queryByRole('dialog')).toBeNull()
-    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url === '/api/learning/reminders')).toBe(false))
+    expect(screen.queryByRole('button', { name: 'Remind selected people' })).toBeNull()
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/learning/reminders')).toBe(false)
   })
 })

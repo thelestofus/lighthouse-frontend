@@ -25,8 +25,10 @@ export interface ApiLearningRequest {
   personId: string
   person: string
   businessUnit: string
-  courseId: string
-  course: string
+  courseId: string | null
+  course: string | null
+  certificationId?: string | null
+  certificationName?: string | null
   provider: string
   durationHours: number | null
   costEur: number
@@ -71,6 +73,11 @@ export interface ApiCertification {
   evidenceFileName: string | null
   evidenceContentType: string | null
   renewsCertificationId: string | null
+  renewedBy?: string | null
+  requestId?: string | null
+  requestState?: ApiRequestState | null
+  requestStage?: ApiStage | null
+  validatedOn?: string | null
   decidedAt: string | null
   decisionComment: string | null
   createdAt: string
@@ -193,4 +200,13 @@ export interface NewAssignmentInput {
   courseId: string
   type: ApiAssignmentType
   targetDate: string | null
+}
+
+export type TransitionFrequency = 'IMMEDIATE' | 'DAILY'
+
+export interface NotificationSettingsWire {
+  transitionFrequency: TransitionFrequency
+  changedBy: string | null
+  changedAt: string | null
+  defaultTransitionFrequency: TransitionFrequency
 }

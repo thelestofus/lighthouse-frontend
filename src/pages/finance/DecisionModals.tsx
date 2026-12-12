@@ -5,6 +5,7 @@ import { Lines } from '../../components/Layout/Blocks'
 import { Modal } from '../../components/Modal/Modal'
 import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
+import { subjectText } from '../../lib/requestSubject'
 import type { FinanceDecisionKind, FinanceRow } from '../../services/types/finance'
 import styles from './DecisionModals.module.css'
 
@@ -67,7 +68,7 @@ export function DecisionModals({ row, decidable, modal, busy, problem, onClose, 
         <Lines
           items={[
             { label: t('Person'), value: row.person },
-            { label: t('Course'), value: row.course },
+            { label: t('Course or certification'), value: subjectText(row.course, row.certification, t) },
             { label: t('Cost'), value: fmt.money(row.cost.amount, row.cost.currency) },
           ]}
         />

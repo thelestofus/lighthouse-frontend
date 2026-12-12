@@ -5,7 +5,7 @@ import { fetchPersonLearning } from './person-detail-learning-api'
 import { getTeamData } from './team'
 import type { CompliancePersonResponse, PersonDetailRecords, PersonDetailView, TeamData, TeamRow } from './types/manager'
 
-async function getComplianceRecord(personId: string): Promise<CompliancePersonResponse | null> {
+export async function getComplianceRecord(personId: string): Promise<CompliancePersonResponse | null> {
   try {
     return await apiJson<CompliancePersonResponse>(`/api/compliance/team/${encodeURIComponent(personId)}`)
   } catch (error) {
@@ -36,7 +36,9 @@ async function getPersonDetailFromFixtures(personId: string): Promise<PersonDeta
   const [team, records] = await Promise.all([getTeamData(), loadData<PersonDetailRecords>('manager/person-detail')])
   const person = team.rows.find((row) => row.id === personId)
   if (!person) return outsideTeam(personId, team)
-  return { kind: 'direct-report', person, manager: team.manager, referenceDate: team.referenceDate, detail: records[person.id] ?? null }
+  const record = records[person.id]
+  const detail = record ? { ...record, recommendations: record.recommendations.map((title) => ({ id: title, courseId: null, title, provider: null, accepted: false, recommendedOn: null })) } : null
+  return { kind: 'direct-report', person, manager: team.manager, referenceDate: team.referenceDate, detail }
 }
 
 export function getPersonDetail(personId: string): Promise<PersonDetailView> {

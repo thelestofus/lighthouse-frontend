@@ -14,6 +14,7 @@ import type { QualityData } from '../../services/types/training-ops'
 import { DataSharing, LayersTable, ModelsTable, SpeedAndCost } from './quality/QualityParts'
 import { NotExecuted } from '../training/NotExecuted'
 import { QualityRunView } from './quality/QualityRunView'
+import { RealAnswers } from './quality/RealAnswers'
 
 function QualitySkeleton() {
   return (
@@ -55,7 +56,7 @@ function SampleQuality() {
   )
 }
 
-function LiveQuality() {
+function TestBattery() {
   const { t } = useI18n()
   const quality = useQualityRun()
   return (
@@ -68,6 +69,18 @@ function LiveQuality() {
     >
       {(run) => run && <QualityRunView run={run} />}
     </AsyncContent>
+  )
+}
+
+function LiveQuality() {
+  const { t } = useI18n()
+  return (
+    <Stack gap={36}>
+      <RealAnswers />
+      <Section title={t('Test battery')} note={t('Fixed questions whose expected answer is calculated from the dashboards. Recorded by local/acceptance.py.')}>
+        <TestBattery />
+      </Section>
+    </Stack>
   )
 }
 

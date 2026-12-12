@@ -27,11 +27,6 @@
 
 
 
-.note {
-  margin: 0;
-  font-size: var(--font-14);
-  color: var(--color-muted);
-}
 
 .failure {
   margin: 0;

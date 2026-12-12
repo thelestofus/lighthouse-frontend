@@ -25,6 +25,7 @@ export type IconName =
   | 'dots'
   | 'download'
   | 'edit'
+  | 'expand'
   | 'external'
   | 'eye'
   | 'file'
@@ -34,6 +35,8 @@ export type IconName =
   | 'inbox'
   | 'list'
   | 'lock'
+  | 'mic'
+  | 'micOff'
   | 'logo'
   | 'modified'
   | 'panel'
@@ -49,6 +52,8 @@ export type IconName =
   | 'sortNone'
   | 'spark'
   | 'sync'
+  | 'thumbDown'
+  | 'thumbUp'
   | 'upload'
   | 'users'
 
@@ -76,11 +81,14 @@ export const ICONS: Record<IconName, IconDefinition> = {
   clear: { viewBox: 16, body: <><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></> },
   clock: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 4.6V8l2.3 1.5" /></> },
   close: { viewBox: 16, body: <><path d="m3.5 3.5 9 9M12.5 3.5l-9 9" /></> },
+  thumbUp: { viewBox: 16, body: <><path d="M5 7v6.5H2.5V7H5Z" /><path d="M5 7l2.6-4.6c.3-.6 1-.8 1.5-.5.5.3.7.8.6 1.4L9.2 6H13c.8 0 1.4.7 1.3 1.5l-.8 4.7c-.1.7-.7 1.3-1.4 1.3H5" /></> },
+  thumbDown: { viewBox: 16, body: <><path d="M5 9V2.5H2.5V9H5Z" /><path d="M5 9l2.6 4.6c.3.6 1 .8 1.5.5.5-.3.7-.8.6-1.4L9.2 10H13c.8 0 1.4-.7 1.3-1.5l-.8-4.7c-.1-.7-.7-1.3-1.4-1.3H5" /></> },
   cross: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4" /></> },
   dash: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M5.3 8h5.4" /></> },
   doc: { viewBox: 18, body: <><path d="M3 3h12v12H3zM6 7h6M6 10.5h4" /></> },
   dots: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M5.200 8h.01M8 8h.01M10.800 8h.01" /></> },
   download: { viewBox: 16, body: <><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" /></> },
+  expand: { viewBox: 18, body: <><path d="M10.5 3h4.5v4.5M15 3l-5.5 5.5M7.5 15H3v-4.5M3 15l5.5-5.5" /></> },
   edit: { viewBox: 16, body: <><path d="M10.6 2.9 13.1 5.4 6.2 12.3 3.2 12.8 3.7 9.8z" /></> },
   external: { viewBox: 16, body: <><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 9.5v4H2.5V4h4" /></> },
   eye: { viewBox: 16, body: <><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" /><circle cx="8" cy="8" r="2" /></> },
@@ -92,6 +100,8 @@ export const ICONS: Record<IconName, IconDefinition> = {
   list: { viewBox: 18, body: <><path d="M6 4.500h9M6 9h9M6 13.500h9M3 4.500h.01M3 9h.01M3 13.500h.01" /></> },
   lock: { viewBox: 16, body: <><rect x="3.500" y="7" width="9" height="6.500" rx="1.500" /><path d="M5.500 7V5a2.500 2.500 0 0 1 5 0v2" /></> },
   logo: { viewBox: 24, body: <><path d="M8.200 21 9.700 10h4.600l1.500 11zM9.700 10V6L12 4l2.300 2v4M6.500 7 2.500 5.500M6.500 9.500l-4 1.500M17.500 7l4-1.500M17.500 9.500l4 1.500" /></> },
+  mic: { viewBox: 18, body: <><path d="M9 2.500a2.500 2.500 0 0 0-2.500 2.500v4a2.500 2.500 0 0 0 5 0V5A2.500 2.500 0 0 0 9 2.500zM4.500 8.500a4.500 4.500 0 0 0 9 0M9 13v2.500" /></> },
+  micOff: { viewBox: 18, body: <><path d="M11.500 7.500V5a2.500 2.500 0 0 0-4.600-1.400M6.500 7v2a2.500 2.500 0 0 0 4 2M4.500 8.500a4.500 4.500 0 0 0 7.600 3.300M13.500 8.500a4.500 4.500 0 0 1-.300 1.600M9 13v2.500M3 3l12 12" /></> },
   modified: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5 11 10.500H5z" /></> },
   panel: { viewBox: 16, body: <><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6.5 2.5v11" /></> },
   plus: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5.300v5.400M5.300 8h5.400" /></> },

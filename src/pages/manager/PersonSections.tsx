@@ -6,12 +6,13 @@ import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Attachment } from '../../components/Files/Attachment'
 import { Steps } from '../../components/Flow/Steps'
 import type { FlowItem } from '../../components/Flow/flowStates'
-import { Facts, Row, Rows, TwoLine } from '../../components/Layout/Blocks'
+import { Facts, TwoLine } from '../../components/Layout/Blocks'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useI18n } from '../../i18n/useI18n'
 import { textSortValue } from '../../lib/sort'
-import type { Obligation, PersonCertification, PersonDetailRecord, PersonRequest, PlatformAccess, RecoveryStep } from '../../services/types/manager'
+import { providerLabel } from '../../services/types/employee-records'
+import type { Obligation, PersonCertification, PersonDetailRecord, PersonRecommendation, PersonRequest, PlatformAccess, RecoveryStep } from '../../services/types/manager'
 import styles from './PersonDetail.module.css'
 
 const STATE_RANK: Record<string, number> = { 'Non-Compliant': 1, 'At Risk': 2, Compliant: 3, Completed: 5 }
@@ -166,15 +167,33 @@ export function Certifications({ record, name, referenceDate, onView, onDownload
   )
 }
 
-export function Recommendations({ name, items, onRecommend }: { name: string; items: string[]; onRecommend: () => void }) {
-  const { t } = useI18n()
+function recommendationMeta(item: PersonRecommendation, t: (key: string, ...values: string[]) => string, date: (iso: string) => string): string {
+  const parts = [item.provider ? providerLabel(item.provider) : null, item.recommendedOn ? t('recommended on {0}', date(item.recommendedOn)) : null]
+  return parts.filter((part): part is string => part !== null).join(' · ')
+}
+
+export function Recommendations({ name, items, onRecommend, onOpen }: { name: string; items: PersonRecommendation[]; onRecommend: () => void; onOpen: (item: PersonRecommendation) => void }) {
+  const { t, fmt } = useI18n()
   if (items.length > 0) {
     return (
-      <Rows>
-        {items.map((title) => (
-          <Row key={title}>{title}</Row>
-        ))}
-      </Rows>
+      <div className={styles.recommendations}>
+        <ul className={styles.planList}>
+          {items.map((item, index) => (
+            <li key={item.id} className={index === items.length - 1 ? `${styles.planRow} ${styles.planRowLast}` : styles.planRow}>
+              <div className={styles.planMain}>
+                <div className={styles.planTitle}>{item.courseId ? <CellOpen onClick={() => onOpen(item)}>{item.title}</CellOpen> : item.title}</div>
+                <div className={styles.planMeta}>{recommendationMeta(item, t, fmt.date)}</div>
+              </div>
+              <span className={item.accepted ? styles.accepted : styles.muted}>{item.accepted ? t('Accepted') : t('Waiting to accept')}</span>
+            </li>
+          ))}
+        </ul>
+        <div>
+          <Button kind="out" size="sm" onClick={onRecommend}>
+            {t('Recommend another course')}
+          </Button>
+        </div>
+      </div>
     )
   }
   return (
@@ -206,7 +225,7 @@ export function RequestCard({ request }: { request: PersonRequest }) {
       <div className={styles.requestHead}>
         <div>
           <div className={styles.requestTitle}>{`${request.id} · ${request.courseTitle}`}</div>
-          <div className={styles.planMeta}>{t('Course · {0} · sent {1}', fmt.money(request.cost.amount, request.cost.currency), fmt.date(request.sent))}</div>
+          <div className={styles.planMeta}>{t('{0} · {1} · sent {2}', t(request.type), fmt.money(request.cost.amount, request.cost.currency), fmt.date(request.sent))}</div>
         </div>
         <StateBadge state={request.state} label={t(request.status)} />
       </div>

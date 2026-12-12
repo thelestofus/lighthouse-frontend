@@ -110,7 +110,11 @@ function ActivateModal({ detail, state }: ModalsProps) {
 function ApproveModal({ state }: { state: CourseAdminState }) {
   const { t } = useI18n()
   const done = state.description?.status === 'approved'
-  const confirm = <Button onClick={state.approveDescription}>{t('Approve')}</Button>
+  const confirm = (
+    <Button onClick={state.approveDescription} busy={state.busy}>
+      {t('Approve')}
+    </Button>
+  )
   const text = state.description?.text ?? ''
   const shown = state.description?.source === 'ai' ? t(text) : text
   return (
@@ -121,6 +125,7 @@ function ApproveModal({ state }: { state: CourseAdminState }) {
         <div className={styles.dialogBody}>
           <p className={styles.paragraph}>{t('Employees will see this text in the catalogue.')}</p>
           <blockquote className={styles.quote}>{shown}</blockquote>
+          {state.problem && <CourseProblemText problem={state.problem} adding={false} />}
         </div>
       )}
     </Modal>

@@ -19,6 +19,128 @@ export interface RolePolicy {
   model: string
   prompt: string
   tools: string[]
+  sections?: Record<string, string>
+}
+
+export interface PromptSection {
+  key: string
+  title: string
+  condition: string
+  defaultText: string
+}
+
+export interface PromptSectionMeta {
+  key: string
+  title: string
+  condition: string
+}
+
+export interface PromptRevision {
+  revision: number
+  parts: Record<string, string>
+  publishedBy: string
+  publishedAt: string
+}
+
+export interface PromptEditor {
+  sections: PromptSectionMeta[]
+  revisions: PromptRevision[]
+}
+
+export type RouteTier = 'light' | 'standard' | 'deep'
+
+export interface ModelRoute {
+  tier: RouteTier
+  model: string
+  effort: string
+}
+
+export interface UsageTotals {
+  questions: number
+  inputTokens: number
+  cachedInputTokens: number
+  outputTokens: number
+  reasoningOutputTokens: number
+  costUsd: number | null
+  medianDurationMs: number | null
+  p95DurationMs: number | null
+  cacheHitRate: number | null
+}
+
+export interface UsageGroup {
+  key: string | null
+  questions: number
+  inputTokens: number
+  cachedInputTokens: number
+  outputTokens: number
+  reasoningOutputTokens: number
+  costUsd: number | null
+}
+
+export interface UsageDay {
+  date: string
+  questions: number
+  inputTokens: number
+  outputTokens: number
+  costUsd: number | null
+}
+
+export interface UsageQuestion {
+  askedAt: string
+  role: string
+  tier: string | null
+  model: string | null
+  questionPreview: string
+  inputTokens: number | null
+  outputTokens: number | null
+  costUsd: number | null
+}
+
+export interface FeedbackCounts {
+  answered: number
+  up: number
+  down: number
+  failed: number
+}
+
+export interface FeedbackVersion extends FeedbackCounts {
+  role: string
+  promptRevision: number | null
+  policyRevision: number | null
+}
+
+export interface FeedbackItem {
+  askedAt: string
+  role: string
+  tier: string | null
+  model: string | null
+  promptRevision: number | null
+  policyRevision: number | null
+  outcome: string
+  verdict: 'up' | 'down' | null
+  reason: string | null
+  questionPreview: string
+  answerPreview: string | null
+}
+
+export interface FeedbackReport {
+  from: string
+  to: string
+  totals: FeedbackCounts
+  byVersion: FeedbackVersion[]
+  items: FeedbackItem[]
+}
+
+export interface UsageReport {
+  from: string
+  to: string
+  pricesConfigured: string[]
+  totals: UsageTotals
+  byModel: UsageGroup[]
+  byTier: UsageGroup[]
+  byRole: UsageGroup[]
+  daily: UsageDay[]
+  topQuestions: UsageQuestion[]
 }
 
 export interface PolicyEditor {
@@ -51,6 +173,30 @@ export function policyFor(role: string) {
 
 export function publishPolicy(role: string, revision: number, policy: RolePolicy) {
   return apiJson<PolicyEditor>(`${BASE}/ai/${encodeURIComponent(role)}`, send('PUT', { revision, policy }))
+}
+
+export function promptSections() {
+  return apiJson<PromptSection[]>(`${BASE}/ai/prompt-sections`)
+}
+
+export function promptEditor() {
+  return apiJson<PromptEditor>(`${BASE}/ai/prompt`)
+}
+
+export function publishPrompt(revision: number, parts: Record<string, string>) {
+  return apiJson<PromptEditor>(`${BASE}/ai/prompt`, send('PUT', { revision, parts }))
+}
+
+export function modelRoutes() {
+  return apiJson<ModelRoute[]>(`${BASE}/ai/routes`)
+}
+
+export function aiUsage(from: string, to: string) {
+  return apiJson<UsageReport>(`${BASE}/ai/usage?${new URLSearchParams({ from, to })}`)
+}
+
+export function aiFeedback(from: string, to: string) {
+  return apiJson<FeedbackReport>(`${BASE}/ai/feedback?${new URLSearchParams({ from, to })}`)
 }
 
 export function adminError(error: unknown) {

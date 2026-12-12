@@ -3,6 +3,7 @@ import { todayIso } from './api-pages'
 import { getCatalogueAdminData } from './catalogue-admin'
 import { fetchCourse, mapCourseRecord } from './catalogue-api'
 import { dataSource, loadData } from './client'
+import { requestWithScenario, withScenario } from './scenario-selection'
 import type {
   CatalogueAdminCourse,
   CourseAdminDetail,
@@ -47,10 +48,10 @@ async function getCourseAdminDetailFromApi(courseId: string): Promise<CourseAdmi
   if (!found) return null
   const course = { ...mapCourseRecord(found), line: null }
   const id = encodeURIComponent(courseId)
-  const identity = new URLSearchParams({ provider: course.provider, contentId: course.providerContentId })
+  const recordsPath = () => `/api/compliance/courses/${id}/records?${withScenario(new URLSearchParams({ provider: course.provider, contentId: course.providerContentId }))}`
   const [usage, records] = await Promise.all([
     apiJson<CourseUsageTotals>(`/api/learning/catalog/${id}/usage`),
-    apiJson<CourseRecords>(`/api/compliance/courses/${id}/records?${identity}`),
+    requestWithScenario(() => apiJson<CourseRecords>(recordsPath())),
   ])
   return {
     referenceDate: todayIso(),

@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon/Icon'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
+import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { paths } from '../../app/paths'
@@ -75,7 +76,17 @@ function RequestsTable({ rows, caption }: { rows: readonly FinanceRow[]; caption
         </>
       ),
     },
-    { id: 'course', label: t('Course'), width: 33, sortValue: (r) => textSortValue(r.course), render: (r) => <span className={styles.course}>{r.course}</span> },
+    {
+      id: 'course',
+      label: t('Course or certification'),
+      width: 33,
+      sortValue: (r) => textSortValue(r.course),
+      render: (r) => (
+        <span className={styles.course}>
+          <RequestSubject title={r.course} certification={r.certification} />
+        </span>
+      ),
+    },
     { id: 'cost', label: t('Cost'), width: 8, align: 'right', numeric: true, sortValue: (r) => r.cost.amount, render: (r) => fmt.money(r.cost.amount, r.cost.currency) },
     { id: 'reached', label: t('Reached Finance'), width: 13, numeric: true, sortValue: (r) => r.reachedFinance ?? '', render: (r) => <CellMuted>{fmt.date(r.reachedFinance ?? '')}</CellMuted> },
     { id: 'decided', label: t('Decided'), width: 10, numeric: true, sortValue: (r) => r.decided ?? '', render: (r) => fmt.date(r.decided ?? '') },

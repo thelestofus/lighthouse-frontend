@@ -11,11 +11,15 @@ import styles from './Dashboard.module.css'
 function RecordRow({ record }: { record: TraceRecord }) {
   const { t, fmt } = useI18n()
   const heading = [record.courseId, record.date ? fmt.date(record.date) : null, t(record.status)].filter(Boolean).join(' · ')
-  const source = record.sources[0]
   return (
     <li className={styles.traceRow}>
-      <div>{`${heading}${record.hours === null ? '' : ` · ${fmt.hours(record.hours)}`}`}</div>
-      {source && <div className={styles.traceSource}>{t('{0}, row {1}', source.fileName, fmt.plain(source.rowNumber))}</div>}
+      <div>{`${heading} · ${record.hours === null ? t('Hours missing') : fmt.duration(record.hours)}`}</div>
+      {record.inNumerator !== null && <div className={styles.traceSource}>{record.inNumerator ? t('Counts in the numerator') : t('Does not count in the numerator')}</div>}
+      {record.sources.map((source) => (
+        <div key={`${source.fileName}:${source.rowNumber}`} className={styles.traceSource}>
+          {t('{0}, row {1}', source.fileName, fmt.plain(source.rowNumber))}
+        </div>
+      ))}
     </li>
   )
 }
@@ -33,6 +37,9 @@ function TraceBody({ trace }: { trace: KpiTrace }) {
     <div className={styles.trace}>
       <div className={styles.traceTitle}>{t('Records behind this number')}</div>
       {totals.length > 0 && <Lines items={totals} />}
+      {trace.numerator !== null && trace.denominator !== null && (
+        <div className={styles.traceSource}>{t('{0} of {1} records count in the numerator', fmt.integer(trace.numerator), fmt.integer(trace.denominator))}</div>
+      )}
       <ul className={styles.traceList}>
         {trace.records.map((record) => (
           <RecordRow key={record.id} record={record} />

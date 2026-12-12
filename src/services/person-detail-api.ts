@@ -7,6 +7,8 @@ export interface ComplianceContext {
   referenceDate: string
 }
 
+type NarrativeContext = Omit<ComplianceContext, 'manager'>
+
 const KINDS: Record<ApiObligation['kind'], ObligationKind> = { PIFOR: 'PIFOR', MANDATORY: 'Mandatory', CERTIFICATION: 'Certification' }
 const ORIGINS: Record<string, string> = {
   ENTRY_PLUS_DAYS: 'Entry date + 30 days',
@@ -64,7 +66,7 @@ function windowNarrative(subject: string, source: string, item: ApiObligation, r
   return { explanation: `${subject} ${due}. Outside the ${item.windowDays}-day warning window, so Compliant.`, source }
 }
 
-function narrativeOf(item: ApiObligation, entryDate: string | null, context: ComplianceContext): Narrative {
+function narrativeOf(item: ApiObligation, entryDate: string | null, context: NarrativeContext): Narrative {
   if (item.deadlineOrigin === 'ENTRY_PLUS_DAYS') return entryNarrative(item, entryDate ?? shifted(item.dueDate, -30), context.name)
   if (item.deadlineOrigin === 'IFCAM_END_OF_REGISTRATION') return ifcamNarrative(item, context.referenceDate)
   if (item.deadlineOrigin === 'ASSIGNMENT_TARGET_DATE') return windowNarrative('Mandatory assignment, target date', 'Training_Assignments.csv', item, context.referenceDate)
@@ -72,7 +74,7 @@ function narrativeOf(item: ApiObligation, entryDate: string | null, context: Com
   return NONE
 }
 
-function toObligation(item: ApiObligation, entryDate: string | null, context: ComplianceContext): Obligation {
+function toObligation(item: ApiObligation, entryDate: string | null, context: NarrativeContext): Obligation {
   const completed = item.completedOn !== null
   return {
     id: item.id,
@@ -94,10 +96,10 @@ function toStep(step: RecoveryStep): RecoveryStep {
   return { ...step, durationHours: round(step.durationHours) }
 }
 
-export function mergeCompliance(response: CompliancePersonResponse, context: ComplianceContext, learning: PersonLearning): PersonDetailRecord {
+export type ComplianceFiguresResponse = Pick<CompliancePersonResponse, 'headline' | 'recoveryPlan' | 'obligations'> & { profile: { entryDate: string | null } }
+
+export function complianceFigures(response: ComplianceFiguresResponse, context: NarrativeContext): Pick<PersonDetailRecord, 'headline' | 'recoveryPlan' | 'obligations'> {
   return {
-    personId: response.personId,
-    profile: response.profile,
     headline: {
       ...response.headline,
       dueSoon: { count: response.headline.dueSoon.count, inDays: response.headline.dueSoon.inDays ?? 0 },
@@ -105,6 +107,14 @@ export function mergeCompliance(response: CompliancePersonResponse, context: Com
     },
     recoveryPlan: response.recoveryPlan.map(toStep),
     obligations: response.obligations.map((item) => toObligation(item, response.profile.entryDate, context)),
+  }
+}
+
+export function mergeCompliance(response: CompliancePersonResponse, context: ComplianceContext, learning: PersonLearning): PersonDetailRecord {
+  return {
+    personId: response.personId,
+    profile: response.profile,
+    ...complianceFigures(response, context),
     ...learning,
   }
 }

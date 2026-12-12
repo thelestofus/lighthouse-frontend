@@ -8,6 +8,7 @@ import { useEnter } from '../../session/useEnter'
 import { useSession } from '../../session/useSession'
 import { Icon } from '../Icon/Icon'
 import { Popover } from '../Popover/Popover'
+import { useVoice } from '../Voice/voiceContext'
 import styles from './AppShell.module.css'
 
 export function UserMenu({ role, person }: { role: Role; person: string }) {
@@ -15,6 +16,7 @@ export function UserMenu({ role, person }: { role: Role; person: string }) {
   const { signOut, theme, setTheme } = useSession()
   const enter = useEnter()
   const navigate = useNavigate()
+  const voice = useVoice()
 
   return (
     <Popover
@@ -55,6 +57,21 @@ export function UserMenu({ role, person }: { role: Role; person: string }) {
             <Icon name="half" size={18} strokeWidth={1.5} />
             <span>{t('Dark theme')}</span>
           </button>
+          {voice && (
+            <button
+              type="button"
+              className={cx(styles.menuItem, styles.actionItem, 'quiet')}
+              aria-pressed={voice.enabled}
+              onClick={() => {
+                close()
+                if (voice.enabled) voice.disable()
+                else voice.openSetup()
+              }}
+            >
+              <Icon name="mic" size={18} strokeWidth={1.5} />
+              <span>{t('Voice mode')}</span>
+            </button>
+          )}
           <button
             type="button"
             className={cx(styles.menuItem, styles.actionItem, 'quiet')}
