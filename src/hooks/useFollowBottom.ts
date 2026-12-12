@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react'
 
 const NEAR_BOTTOM_PX = 160
 
+function bottomTop(): number {
+  return Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+}
+
 function nearBottom(): boolean {
-  return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - NEAR_BOTTOM_PX
+  return window.scrollY >= bottomTop() - NEAR_BOTTOM_PX
 }
 
 export function useFollowBottom(content: unknown, count: number) {
-  const end = useRef<HTMLDivElement>(null)
   const following = useRef(true)
   const lastCount = useRef(count)
 
@@ -24,8 +27,7 @@ export function useFollowBottom(content: unknown, count: number) {
     lastCount.current = count
     if (!added && !following.current) return
     following.current = true
-    end.current?.scrollIntoView?.({ block: 'end' })
+    const top = bottomTop()
+    if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top })
   }, [content, count])
-
-  return end
 }

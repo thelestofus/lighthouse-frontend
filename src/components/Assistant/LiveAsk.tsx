@@ -15,6 +15,8 @@ import { Icon } from '../Icon/Icon'
 import { PageHeader } from '../Layout/PageHeader'
 import { AIAnswer } from './AIAnswer'
 import { AnswerContent } from './AnswerContent'
+import answerStyles from './AnswerContent.module.css'
+import { tableRequestIds } from '../../lib/answerMarkdown'
 import { AskActivity } from './AskActivity'
 import { Composer } from './Composer'
 import { ConversationHistory } from './ConversationHistory'
@@ -49,11 +51,25 @@ function ProblemText({ problem }: { problem: AskProblem }) {
   return <p role="alert" className={styles.problem}>{texts[problem.kind]}</p>
 }
 
+function OtherDecisions({ reply }: { reply: AskReply }) {
+  const { t } = useI18n()
+  const shown = tableRequestIds(reply.paragraphs)
+  const others = reply.decisions.filter((request) => !shown.has(request.requestId))
+  if (others.length === 0) return null
+  if (others.length === reply.decisions.length) return <RequestDecisions requests={others} />
+  return (
+    <details className={answerStyles.more}>
+      <summary className={answerStyles.moreSummary}>{t(others.length === 1 ? 'Decide 1 more request' : 'Decide {0} more requests', others.length)}</summary>
+      <div className={answerStyles.moreBody}><RequestDecisions requests={others} /></div>
+    </details>
+  )
+}
+
 function Blocks({ reply, proposal }: { reply: AskReply; proposal?: LiveAskProps['proposal'] }) {
   return (
     <>
       {proposal?.(reply)}
-      {reply.decisions.length > 0 && <RequestDecisions requests={reply.decisions} />}
+      <OtherDecisions reply={reply} />
     </>
   )
 }
@@ -62,7 +78,7 @@ function Answer({ reply, proposal }: { reply: AskReply; proposal?: LiveAskProps[
   const { t, fmt } = useI18n()
   const trace = reply.evidence.map((item) => (item.sources.length > 0 ? t('{0} · {1} records', item.label, item.sources.length) : item.label))
   const scope = reply.dataAsOf ? t('Data as of {0}', fmt.date(reply.dataAsOf)) : t('Data date not available')
-  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} />} blocks={<Blocks reply={reply} proposal={proposal} />} trace={trace} scope={scope} />
+  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} />} blocks={<Blocks reply={reply} proposal={proposal} />} trace={trace} scope={scope} />
 }
 
 function Turn({ turn, proposal, onRetry }: { turn: AskTurn; proposal?: LiveAskProps['proposal']; onRetry: () => void }) {
@@ -125,7 +141,7 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
   const { turns, conversationId, openFailed, opening, ask, retry, startNew, open } = useAskAssistant(conversations.reload)
   const started = useRef(false)
   const busy = turns.some((turn) => turn.status === 'asking')
-  const end = useFollowBottom(turns, turns.length)
+  useFollowBottom(turns, turns.length)
   const panel = useHistoryPanel()
   const active = conversations.data?.find((item) => item.id === conversationId) ?? null
   const closeOverlay = () => {
@@ -178,7 +194,6 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
                 </div>
               </div>
             )}
-            <div ref={end} aria-hidden="true" />
           </div>
           <Composer placeholder={placeholder} disabled={busy || opening} onSubmit={(text) => void ask(text)} />
         </div>

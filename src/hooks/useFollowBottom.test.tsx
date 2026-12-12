@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useFollowBottom } from './useFollowBottom'
 
 function Probe({ content, count }: { content: string; count: number }) {
-  const end = useFollowBottom(content, count)
-  return <div ref={end} />
+  useFollowBottom(content, count)
+  return null
 }
 
-const scrollIntoView = vi.fn()
+const scroll = vi.fn()
 
-function scrollTo(scrollY: number, scrollHeight: number) {
+function place(scrollY: number, scrollHeight: number) {
   Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
   Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
   Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: scrollHeight })
@@ -17,36 +17,45 @@ function scrollTo(scrollY: number, scrollHeight: number) {
 }
 
 beforeEach(() => {
-  Element.prototype.scrollIntoView = scrollIntoView
+  window.scrollTo = scroll as unknown as typeof window.scrollTo
 })
 
 afterEach(() => {
-  scrollIntoView.mockReset()
+  scroll.mockReset()
 })
 
 describe('useFollowBottom', () => {
-  it('follows growing content while the reader stays at the bottom', () => {
+  it('follows growing content to the real bottom of the page while the reader stays there', () => {
     const view = render(<Probe content="a" count={1} />)
-    scrollTo(1200, 2000)
-    scrollIntoView.mockReset()
+    place(1200, 2000)
+    scroll.mockReset()
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 2300 })
     view.rerender(<Probe content="ab" count={1} />)
-    expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'end' })
+    expect(scroll).toHaveBeenCalledTimes(1)
+    expect(scroll).toHaveBeenCalledWith({ top: 1500 })
+  })
+
+  it('does not move when the page is already at the bottom', () => {
+    const view = render(<Probe content="a" count={1} />)
+    place(1200, 2000)
+    scroll.mockReset()
+    view.rerender(<Probe content="ab" count={1} />)
+    expect(scroll).not.toHaveBeenCalled()
   })
 
   it('leaves the reader in place after they scroll up', () => {
     const view = render(<Probe content="a" count={1} />)
-    scrollTo(200, 2000)
-    scrollIntoView.mockReset()
+    place(200, 2000)
+    scroll.mockReset()
     view.rerender(<Probe content="ab" count={1} />)
-    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(scroll).not.toHaveBeenCalled()
   })
 
   it('goes to the bottom when a new question is added even after scrolling up', () => {
     const view = render(<Probe content="a" count={1} />)
-    scrollTo(200, 2000)
-    scrollIntoView.mockReset()
+    place(200, 2000)
+    scroll.mockReset()
     view.rerender(<Probe content="ab" count={2} />)
-    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(scroll).toHaveBeenCalledWith({ top: 1200 })
   })
 })

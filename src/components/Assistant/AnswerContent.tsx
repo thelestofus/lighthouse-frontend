@@ -1,13 +1,19 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useI18n } from '../../i18n/useI18n'
-import { answerBlocks, inlineParts, requestIdOf } from '../../lib/answerMarkdown'
+import { answerBlocks, inlineParts, leadingNumber, plainCell, requestIdOf, tableView } from '../../lib/answerMarkdown'
+import { csvBlob, toCsv } from '../../lib/csv'
+import { Button, ButtonLink } from '../Button/Button'
+import { Icon } from '../Icon/Icon'
 import type { AnswerBlock, InlinePart } from '../../lib/answerMarkdown'
 import { cx } from '../../lib/cx'
 import { useSession } from '../../session/useSession'
+import type { DecisionRequest } from '../../services/types/ask'
+import { VisuallyHidden } from '../Layout/Blocks'
 import { StateBadge } from '../StateBadge/StateBadge'
 import type { StateKey } from '../StateBadge/StateBadge'
 import { answerLinksFor } from './answerLinks'
+import { DecisionActions } from './DecisionActions'
 import type { AnswerLinks } from './answerLinks'
 import styles from './AnswerContent.module.css'
 
@@ -76,46 +82,119 @@ function interactive(target: EventTarget): boolean {
   return target instanceof Element && target.closest('a, button, input, select, textarea, summary') !== null
 }
 
-function Table({ block, links }: { block: Extract<AnswerBlock, { kind: 'table' }>; links: AnswerLinks }) {
+type Decisions = ReadonlyMap<string, DecisionRequest>
+type TableBlock = Extract<AnswerBlock, { kind: 'table' }>
+
+function Stats({ block, links }: { block: TableBlock; links: AnswerLinks }) {
+  return (
+    <dl className={styles.stats}>
+      {block.head.map((label, index) => (
+        <div key={index} className={styles.stat}>
+          <dt className={styles.statLabel}><Inline text={label} links={links} /></dt>
+          <dd className={styles.statValue}>{plainCell(block.rows[0][index] ?? '')}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Bars({ block, links }: { block: TableBlock; links: AnswerLinks }) {
+  const max = Math.max(1, ...block.rows.map((row) => leadingNumber(row[1]) ?? 0))
+  return (
+    <ol className={styles.bars} aria-label={plainCell(block.head.join(' · '))}>
+      {block.rows.map((row, index) => (
+        <li key={index} className={styles.bar}>
+          <span className={styles.barLabel}><Inline text={row[0]} links={links} /></span>
+          <span aria-hidden="true" className={styles.barTrack}>
+            <progress className={styles.barFill} max={max} value={leadingNumber(row[1]) ?? 0} />
+          </span>
+          <span className={styles.barValue}>{plainCell(row[1])}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function exportCsv(block: TableBlock) {
+  const url = URL.createObjectURL(csvBlob(toCsv(block.head.map(plainCell), block.rows.map((row) => row.map(plainCell)))))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = 'lighthouse-answer.csv'
+  anchor.click()
+  URL.revokeObjectURL(url)
+}
+
+function TableActions({ block, links, requestRows }: { block: TableBlock; links: AnswerLinks; requestRows: boolean }) {
+  const { t } = useI18n()
+  return (
+    <div className={styles.tableActions}>
+      {requestRows && links.requests && <ButtonLink to={links.requests}>{t('Open in Approvals')}</ButtonLink>}
+      <Button kind="out" onClick={() => exportCsv(block)}><Icon name="download" />{t('Export CSV')}</Button>
+    </div>
+  )
+}
+
+function Rows({ block, links, decisions }: { block: TableBlock; links: AnswerLinks; decisions: Decisions }) {
+  const { t } = useI18n()
   const navigate = useNavigate()
+  const decidable = block.rows.some((row) => decisions.has(requestIdOf(row) ?? ''))
+  const linked = links.request !== null && block.rows.some((row) => requestIdOf(row) !== null)
   const go = (event: MouseEvent<HTMLTableRowElement>, to: string) => {
     if (interactive(event.target)) return
     if ((window.getSelection()?.toString() ?? '') !== '') return
     void navigate(to)
   }
   return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            {block.head.map((cell, index) => (
-              <th key={index} scope="col">
-                <Inline text={cell} links={links} />
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {block.rows.map((row, rowIndex) => {
-            const requestId = requestIdOf(row)
-            const to = requestId && links.request ? links.request(requestId) : null
-            return (
-              <tr key={rowIndex} className={cx(to !== null && styles.rowLink)} onClick={to === null ? undefined : (event) => go(event, to)}>
-                {row.map((cell, index) => (
-                  <td key={index}>
-                    <Inline text={cell} links={links} />
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              {block.head.map((cell, index) => (
+                <th key={index} scope="col">
+                  <Inline text={cell} links={links} />
+                </th>
+              ))}
+              {decidable && <th scope="col"><VisuallyHidden>{t('Actions')}</VisuallyHidden></th>}
+              {linked && <th scope="col"><VisuallyHidden>{t('Open')}</VisuallyHidden></th>}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, rowIndex) => {
+              const requestId = requestIdOf(row)
+              const to = requestId && links.request ? links.request(requestId) : null
+              const decision = requestId ? decisions.get(requestId) : undefined
+              return (
+                <tr key={rowIndex} className={cx(to !== null && styles.rowLink)} onClick={to === null ? undefined : (event) => go(event, to)}>
+                  {row.map((cell, index) => {
+                    const content = <Inline text={cell} links={links} />
+                    return index === 0 ? <th key={index} scope="row" className={styles.rowHead}>{content}</th> : <td key={index}>{content}</td>
+                  })}
+                  {decidable && <td className={styles.decisionCell}>{decision && <DecisionActions request={decision} />}</td>}
+                  {linked && (
+                    <td className={styles.goCell}>
+                      {to !== null && <Link to={to} className={styles.rowGo} aria-hidden="true" tabIndex={-1}><Icon name="chevronRight" /></Link>}
+                    </td>
+                  )}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <TableActions block={block} links={links} requestRows={linked} />
+    </>
   )
 }
 
-function Block({ block, links }: { block: AnswerBlock; links: AnswerLinks }): ReactNode {
+function Table({ block, links, decisions }: { block: TableBlock; links: AnswerLinks; decisions: Decisions }) {
+  const view = tableView(block.head, block.rows)
+  if (view === 'stats') return <Stats block={block} links={links} />
+  if (view === 'bars') return <Bars block={block} links={links} />
+  return <Rows block={block} links={links} decisions={decisions} />
+}
+
+function Block({ block, links, decisions }: { block: AnswerBlock; links: AnswerLinks; decisions: Decisions }): ReactNode {
   if (block.kind === 'heading') return <h3 className={styles.heading}><Inline text={block.text} links={links} /></h3>
   if (block.kind === 'paragraph') return <p className={styles.paragraph}><Inline text={block.text} links={links} /></p>
   if (block.kind === 'list') {
@@ -126,16 +205,19 @@ function Block({ block, links }: { block: AnswerBlock; links: AnswerLinks }): Re
     ))
     return block.ordered ? <ol className={styles.list}>{items}</ol> : <ul className={styles.list}>{items}</ul>
   }
-  return <Table block={block} links={links} />
+  return <Table block={block} links={links} decisions={decisions} />
 }
 
-export function AnswerContent({ lines }: { lines: readonly string[] }) {
+const NO_DECISIONS: readonly DecisionRequest[] = []
+
+export function AnswerContent({ lines, decisions = NO_DECISIONS }: { lines: readonly string[]; decisions?: readonly DecisionRequest[] }) {
   const { current } = useSession()
   const links = answerLinksFor(current?.role)
+  const byId = new Map(decisions.map((request) => [request.requestId, request]))
   return (
     <>
       {answerBlocks(lines).map((block, index) => (
-        <Block key={index} block={block} links={links} />
+        <Block key={index} block={block} links={links} decisions={byId} />
       ))}
     </>
   )

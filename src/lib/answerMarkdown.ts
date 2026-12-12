@@ -30,10 +30,24 @@ function cells(line: string): string[] {
     .map((cell) => cell.trim().replaceAll('\\|', '|'))
 }
 
-function tableBlock(group: readonly string[]): AnswerBlock[] {
+function splitTables(group: readonly string[]): string[][] {
+  const tables: string[][] = []
+  group.forEach((line, index) => {
+    const startsTable = index === 0 || (TABLE_RULE.test(group[index + 1] ?? '') && !TABLE_RULE.test(line))
+    if (startsTable) tables.push([line])
+    else tables[tables.length - 1].push(line)
+  })
+  return tables
+}
+
+function oneTable(group: readonly string[]): AnswerBlock[] {
   if (group.length < 2 || !TABLE_RULE.test(group[1])) return group.map((text) => ({ kind: 'paragraph', text }))
   const [head, ...rows] = group.filter((line) => !TABLE_RULE.test(line)).map(cells)
   return [{ kind: 'table', head, rows }]
+}
+
+function tableBlock(group: readonly string[]): AnswerBlock[] {
+  return splitTables(group).flatMap(oneTable)
 }
 
 function take(lines: readonly string[], start: number, keep: (line: string) => boolean): string[] {
@@ -79,10 +93,47 @@ export function inlineParts(text: string, isTerm: (token: string) => boolean): I
     })
 }
 
+export function tableRequestIds(source: readonly string[]): Set<string> {
+  const ids = new Set<string>()
+  for (const block of answerBlocks(source)) {
+    if (block.kind !== 'table') continue
+    for (const row of block.rows) {
+      const id = requestIdOf(row)
+      if (id) ids.add(id)
+    }
+  }
+  return ids
+}
+
 export function requestIdOf(cells: readonly string[]): string | null {
   for (const cell of cells) {
     const match = REQUEST_IN_TEXT.exec(cell)
     if (match) return match[0]
   }
   return null
+}
+
+export type TableView = 'stats' | 'bars' | 'rows'
+
+const NUMBER_CELL = /^-?\d[\d\s.,]*(%|\s?EUR)?(\s+[\p{L}]+)*$/u
+
+export function plainCell(cell: string): string {
+  return cell.replace(/\*\*|`/g, '').trim()
+}
+
+export function leadingNumber(cell: string): number | null {
+  const match = /^-?\d[\d\s]*(?:[.,]\d+)?/.exec(plainCell(cell))
+  if (!match) return null
+  const value = Number(match[0].replace(/\s/g, '').replace(',', '.'))
+  return Number.isFinite(value) ? value : null
+}
+
+function numeric(cell: string): boolean {
+  return NUMBER_CELL.test(plainCell(cell))
+}
+
+export function tableView(head: readonly string[], rows: readonly (readonly string[])[]): TableView {
+  if (rows.length === 1 && head.length >= 2 && head.length <= 4 && rows[0].every(numeric)) return 'stats'
+  if (head.length === 2 && rows.length >= 2 && rows.every((row) => numeric(row[1] ?? '') && requestIdOf(row) === null)) return 'bars'
+  return 'rows'
 }

@@ -461,6 +461,17 @@ describe('Formatted answers', () => {
     expect(rows.map((row) => row.textContent)).toEqual(['R010Ana CostaPending', 'R011Rui DuarteApproved'])
     expect(screen.getByText('C00055')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Open course C00055' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open in Approvals' })).toHaveAttribute('href', '/finance/approvals')
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
+  })
+
+  it('shows a single row of counts as stat tiles and a ranking as bars', async () => {
+    fetchMock.mockResolvedValue(json({ ...answer, answer: '**40 requests** wait.\n\n| Waiting for the manager | Waiting for Training |\n|---|---|\n| 20 | 20 |\n\n| Business unit | Requests |\n|---|---|\n| CACEIS | 29 |\n| LCL | 16 |' }))
+    await ask('Manager', 'How many are pending?')
+    expect((await screen.findByText('Waiting for the manager')).closest('div')).toHaveTextContent('Waiting for the manager20')
+    const bars = screen.getByRole('list', { name: 'Business unit · Requests' })
+    expect(within(bars).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['CACEIS29', 'LCL16'])
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
   it('opens the request when the person clicks anywhere on its row', async () => {
