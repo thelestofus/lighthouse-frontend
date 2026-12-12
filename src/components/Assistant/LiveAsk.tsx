@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n/useI18n'
 import type { AskReply } from '../../services/types/ask'
 import type { ConversationSummary } from '../../services/types/assistant-conversations'
 import { cx } from '../../lib/cx'
+import { nextQuestions } from '../../lib/nextQuestions'
 import { Button } from '../Button/Button'
 import { Icon } from '../Icon/Icon'
 import { PageHeader } from '../Layout/PageHeader'
@@ -141,6 +142,7 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
   const { turns, conversationId, openFailed, opening, ask, retry, startNew, open } = useAskAssistant(conversations.reload)
   const started = useRef(false)
   const busy = turns.some((turn) => turn.status === 'asking')
+  const next = nextQuestions(turns.map((turn) => ({ question: turn.question, followUps: turn.status === 'answered' ? turn.reply.followUps : [] })), suggestions)
   useFollowBottom(turns, turns.length)
   const panel = useHistoryPanel()
   const active = conversations.data?.find((item) => item.id === conversationId) ?? null
@@ -182,11 +184,11 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
             {turns.map((turn) => (
               <Turn key={turn.id} turn={turn} proposal={proposal} onRetry={() => void retry(turn)} />
             ))}
-            {!busy && (
+            {!busy && next.length > 0 && (
               <div>
                 <div className={styles.tryLabel}>{t('Try')}</div>
                 <div role="group" aria-label={t('Suggested questions')} className={styles.chips}>
-                  {suggestions.map((question) => (
+                  {next.map((question) => (
                     <Button key={question} kind="pill" onClick={() => void ask(question)}>
                       {question}
                     </Button>

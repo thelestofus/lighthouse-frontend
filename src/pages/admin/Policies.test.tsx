@@ -41,13 +41,27 @@ describe('AI settings', () => {
     expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('default')
     expect(screen.getByRole('switch', { name: 'Accept recommendations' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByText('Writes after confirmation')).toBeInTheDocument()
-    expect(screen.getByText('Read only, within the scope of the role. No MCP tool writes to the database.')).toBeInTheDocument()
+    expect(screen.getByText('Read only, within the scope of the role.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Lighthouse actions · MCP tools' })).not.toBeInTheDocument()
     expect(screen.queryByText(/Each role has its own policy/)).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'run_sql' })).toHaveAttribute('aria-checked', 'true')
     const history = screen.getByRole('complementary', { name: 'Version history' })
     expect(within(history).getAllByRole('listitem')).toHaveLength(2)
     expect(within(history).getByRole('button', { name: 'Load version 0' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
+  })
+
+  it('separates the action tools of the role and flags that they write on request', async () => {
+    service.policyFor.mockResolvedValue({ ...editor(base), tools: [...TOOLS, 'accept_recommendations', 'enrol_course'] })
+    await renderWithProviders(<Policies />, { role: 'Admin' })
+    const actions = await screen.findByRole('region', { name: 'Lighthouse actions · MCP tools' })
+    expect(within(actions).getAllByRole('switch')).toHaveLength(2)
+    expect(within(actions).getByRole('switch', { name: 'enrol_course' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(actions).getAllByText('Writes on request')).toHaveLength(2)
+    const reads = screen.getByRole('region', { name: 'Lighthouse Analytics · MCP tools' })
+    expect(within(reads).queryByRole('switch', { name: 'enrol_course' })).not.toBeInTheDocument()
+    await userEvent.click(within(actions).getByRole('switch', { name: 'enrol_course' }))
+    expect(screen.getByRole('region', { name: 'Unpublished changes' })).toHaveTextContent('MCP tools')
   })
 
   it('lists the pending changes, warns without run_sql and discards them', async () => {

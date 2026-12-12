@@ -38,6 +38,14 @@ const TOOLS: Record<string, string> = {
   get_evidence: 'Fetches the rows of an analytics view by id',
 }
 
+const ACTIONS: Record<string, string> = {
+  decide_request: 'Approves or rejects a request waiting for this role, when the person asks for it',
+  decide_certification: 'Validates or rejects a certification, when the person asks for it',
+  accept_recommendations: 'Accepts recommended courses, when the person asks for it',
+  enrol_course: 'Enrols the person in a free catalogue course, when they ask for it',
+  send_reminder: 'Sends a reminder to the team, when the manager asks for it',
+}
+
 const MODELS: Record<string, string> = {
   default: 'Deployment default · the model configured on the server',
   deterministic: 'Deterministic · fixed answers, sends no data to a model',
@@ -97,9 +105,9 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
           ))}
         </div>
       </Card>
-      <Card title={t('Lighthouse Analytics · MCP tools')} note={t('Read only, within the scope of the role. No MCP tool writes to the database.')}>
+      <Card title={t('Lighthouse Analytics · MCP tools')} note={t('Read only, within the scope of the role.')}>
         <div>
-          {editor.tools.map((tool) => (
+          {editor.tools.filter((tool) => !(tool in ACTIONS)).map((tool) => (
             <ToggleRow key={tool} code title={tool} note={TOOLS[tool] ? t(TOOLS[tool]) : ''}
               checked={draft.tools.includes(tool)} onChange={(on) => change({ tools: toggled(draft.tools, tool, on) })} />
           ))}
@@ -111,6 +119,16 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
           </div>
         )}
       </Card>
+      {editor.tools.some((tool) => tool in ACTIONS) && (
+        <Card title={t('Lighthouse actions · MCP tools')} note={t('The assistant acts only when the person asks explicitly. Lighthouse runs the action with the permissions and rules of that person and records it in the audit log.')}>
+          <div>
+            {editor.tools.filter((tool) => tool in ACTIONS).map((tool) => (
+              <ToggleRow key={tool} code title={tool} note={t(ACTIONS[tool] ?? '')} tag={t('Writes on request')}
+                checked={draft.tools.includes(tool)} onChange={(on) => change({ tools: toggled(draft.tools, tool, on) })} />
+            ))}
+          </div>
+        </Card>
+      )}
       <Card title={t('Additional model instructions')} note={t('Text added to the model instructions for this role.')}>
         <TextArea label={t('Additional model instructions')} hiddenLabel rows={5} value={draft.prompt} maxLength={PROMPT_LIMIT}
           onChange={(event) => change({ prompt: event.target.value })} />
