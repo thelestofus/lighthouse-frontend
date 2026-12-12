@@ -111,7 +111,7 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
           {active ? <ConversationHeader summary={active} questions={turns.length} /> : <PageHeader title={title} />}
           <div className={styles.conversation}>
             {turns.map((turn) => (
-              <Turn key={turn.id} turn={turn} proposal={proposal} onRetry={() => void retry(turn)} />
+              <Turn key={turn.id} turn={turn} conversationId={conversationId} proposal={proposal} onRetry={() => void retry(turn)} />
             ))}
             {!busy && next.length > 0 && (
               <div>

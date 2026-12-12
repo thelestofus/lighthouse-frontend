@@ -17,7 +17,7 @@ export interface AskActivityLog {
 
 export type AskTurn = { id: number; question: string; activity: AskActivityLog } & (
   | { status: 'asking' }
-  | { status: 'answered'; reply: AskReply; turnId?: string }
+  | { status: 'answered'; reply: AskReply; turnId?: string; stored?: boolean }
   | { status: 'failed'; problem: AskProblem }
 )
 
@@ -101,7 +101,7 @@ export function useAskAssistant(onAnswered: () => void) {
       const loaded = await getConversationTurns(id)
       if (request !== openRequest.current) return
       generation.current += 1
-      setTurns(loaded.map((turn) => ({ id: ++nextId.current, question: turn.question, activity: NO_ACTIVITY, status: 'answered', reply: turn.reply })))
+      setTurns(loaded.map((turn) => ({ id: ++nextId.current, question: turn.question, activity: NO_ACTIVITY, status: 'answered', reply: turn.reply, stored: true, ...(turn.id ? { turnId: turn.id } : {}) })))
       remember(id)
     } catch {
       if (request === openRequest.current) setOpenFailed(true)

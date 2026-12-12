@@ -73,6 +73,10 @@ export const ASSISTANT: Record<Exclude<Role, 'Admin'>, string> = {
   Finance: paths.finance.assistant,
 }
 
+export function assistantReport(role: Exclude<Role, 'Admin'>, conversationId: string, turnId: string): string {
+  return `${ASSISTANT[role]}/report/${id(conversationId)}/${id(turnId)}`
+}
+
 export const NOTIFICATIONS: Record<Exclude<Role, 'Admin'>, string> = {
   Employee: paths.employee.notifications,
   Manager: paths.manager.notifications,

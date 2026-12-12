@@ -46,6 +46,29 @@ export interface ApiOtherProposal {
   type: 'ACCEPT_RECOMMENDATIONS' | 'CERTIFICATION_REVIEW' | 'PAID_REQUEST_REVIEW'
 }
 
+export const CHART_TYPES = ['bar', 'column', 'stacked_bar', 'line', 'area', 'heatmap', 'scatter', 'funnel', 'treemap', 'sankey', 'segmented', 'kpi'] as const
+
+export type ChartType = (typeof CHART_TYPES)[number]
+
+export const CHART_UNITS = ['count', 'hours', 'percent', 'currency', 'none'] as const
+
+export type ChartUnit = (typeof CHART_UNITS)[number]
+
+export type ChartCell = string | number | boolean | null
+
+export interface ApiChart {
+  id: string
+  type: ChartType
+  title: string
+  unit: ChartUnit
+  x: string
+  y: string[]
+  series?: string | null
+  columns?: string[]
+  rows: (ChartCell[] | Record<string, ChartCell>)[]
+  truncated?: boolean
+}
+
 export interface ApiAssistantAnswer {
   investigationId: string
   mode: string
@@ -54,6 +77,7 @@ export interface ApiAssistantAnswer {
   dataAsOf: string | null
   followUps?: string[]
   proposal?: ApiReminderProposal | ApiDecisionsProposal | ApiOtherProposal
+  charts?: ApiChart[]
 }
 
 export interface ApiAskedAnswer extends ApiAssistantAnswer {
@@ -92,6 +116,20 @@ export interface DecisionRequest {
   target: { stage: string; version: number }
 }
 
+export interface AnswerChart {
+  id: string
+  type: ChartType
+  title: string
+  note?: string
+  unit: ChartUnit
+  x: string
+  y: string[]
+  series: string | null
+  columns: string[]
+  rows: ChartCell[][]
+  truncated: boolean
+}
+
 export interface AskReply {
   paragraphs: string[]
   evidence: AskEvidence[]
@@ -99,6 +137,7 @@ export interface AskReply {
   reminder: ReminderDraft | null
   decisions: DecisionRequest[]
   followUps: string[]
+  charts: AnswerChart[]
 }
 
 export interface AskedReply {
@@ -107,7 +146,7 @@ export interface AskedReply {
   turnId: string | null
 }
 
-export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'other'
+export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'build_chart' | 'other'
 
 export type AskOutcome = 'success' | 'rejected' | 'failed'
 

@@ -4,49 +4,23 @@ import { useI18n } from '../../i18n/useI18n'
 import { answerBlocks, cellEntityOf, entityIdOf, entityOrderOf, idColumnsOf, inlineParts, leadingNumber, plainCell, requestIdOf, tableView } from '../../lib/answerMarkdown'
 import type { EntityKind } from '../../lib/answerMarkdown'
 import { csvBlob, toCsv } from '../../lib/csv'
+import { saveBlob } from '../../lib/fileDownload'
 import { Button, ButtonLink } from '../Button/Button'
 import { Icon } from '../Icon/Icon'
 import type { AnswerBlock, InlinePart } from '../../lib/answerMarkdown'
 import { cx } from '../../lib/cx'
 import { useSession } from '../../session/useSession'
-import type { DecisionRequest } from '../../services/types/ask'
+import type { AnswerChart as Chart, DecisionRequest } from '../../services/types/ask'
 import { VisuallyHidden } from '../Layout/Blocks'
 import { StateBadge } from '../StateBadge/StateBadge'
 import type { StateKey } from '../StateBadge/StateBadge'
 import { useAnswerEntities } from '../../hooks/useAnswerEntities'
+import { isTerm, TERMS } from '../../lib/answerTerms'
+import { AnswerChart } from './AnswerChart'
 import { answerLinksFor } from './answerLinks'
 import { DecisionActions } from './DecisionActions'
 import type { AnswerLinks } from './answerLinks'
 import styles from './AnswerContent.module.css'
-
-const TERMS: Record<string, { label: string; state?: StateKey }> = {
-  NON_COMPLIANT: { label: 'Non-Compliant', state: 'Non-Compliant' },
-  AT_RISK: { label: 'At Risk', state: 'At Risk' },
-  COMPLIANT: { label: 'Compliant', state: 'Compliant' },
-  NOT_APPLICABLE: { label: 'Not Applicable', state: 'Not Applicable' },
-  UNRESOLVED: { label: 'Unresolved', state: 'Unresolved' },
-  COMPLETED: { label: 'Completed', state: 'Completed' },
-  NOT_COMPLETED: { label: 'Not Completed', state: 'Not Completed' },
-  IN_PROGRESS: { label: 'In Progress', state: 'In Progress' },
-  NOT_STARTED: { label: 'Not Started', state: 'Not Started' },
-  PENDING: { label: 'Pending', state: 'Pending' },
-  APPROVED: { label: 'Approved', state: 'Approved' },
-  REJECTED: { label: 'Rejected', state: 'Rejected' },
-  IMPLEMENTED: { label: 'Implemented' },
-  MANAGER: { label: 'Manager' },
-  TRAINING: { label: 'Training' },
-  FINANCE: { label: 'Finance' },
-  PENDING_VALIDATION: { label: 'Pending validation' },
-  VALIDATED: { label: 'Validated' },
-  EXPIRED: { label: 'Expired' },
-  NOT_COUNTED: { label: 'Not counted' },
-  ACCEPTED: { label: 'Accepted' },
-  OVERDUE: { label: 'Overdue' },
-  DUE_SOON: { label: 'Due soon' },
-  OPEN: { label: 'Not due yet' },
-}
-
-const isTerm = (token: string): boolean => token in TERMS
 
 function EntityLink({ id, to, label }: { id: string; to: string | null; label: string }) {
   if (to === null) return <span className={styles.entity}>{id}</span>
@@ -146,12 +120,7 @@ function Bars({ block, links }: { block: TableBlock; links: AnswerLinks }) {
 }
 
 function exportCsv(block: TableBlock) {
-  const url = URL.createObjectURL(csvBlob(toCsv(block.head.map(plainCell), block.rows.map((row) => row.map(plainCell)))))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = 'lighthouse-answer.csv'
-  anchor.click()
-  URL.revokeObjectURL(url)
+  saveBlob(csvBlob(toCsv(block.head.map(plainCell), block.rows.map((row) => row.map(plainCell)))), 'lighthouse-answer.csv')
 }
 
 function TableActions({ block, links, requestRows }: { block: TableBlock; links: AnswerLinks; requestRows: boolean }) {
@@ -239,7 +208,13 @@ function Table({ block, links, decisions }: { block: TableBlock; links: AnswerLi
   return <Rows block={block} links={links} decisions={decisions} />
 }
 
-function Block({ block, links, decisions }: { block: AnswerBlock; links: AnswerLinks; decisions: Decisions }): ReactNode {
+type Charts = ReadonlyMap<string, Chart>
+
+function Block({ block, links, decisions, charts }: { block: AnswerBlock; links: AnswerLinks; decisions: Decisions; charts: Charts }): ReactNode {
+  if (block.kind === 'chart') {
+    const chart = charts.get(block.id)
+    return chart ? <AnswerChart chart={chart} /> : null
+  }
   if (block.kind === 'heading') return <h3 className={styles.heading}><Inline text={block.text} links={links} /></h3>
   if (block.kind === 'paragraph') return <p className={styles.paragraph}><Inline text={block.text} links={links} /></p>
   if (block.kind === 'list') {
@@ -254,16 +229,29 @@ function Block({ block, links, decisions }: { block: AnswerBlock; links: AnswerL
 }
 
 const NO_DECISIONS: readonly DecisionRequest[] = []
+const NO_CHARTS: readonly Chart[] = []
 
-export function AnswerContent({ lines, decisions = NO_DECISIONS }: { lines: readonly string[]; decisions?: readonly DecisionRequest[] }) {
+export interface AnswerContentProps {
+  lines: readonly string[]
+  decisions?: readonly DecisionRequest[]
+  charts?: readonly Chart[]
+}
+
+export function AnswerContent({ lines, decisions = NO_DECISIONS, charts = NO_CHARTS }: AnswerContentProps) {
   const { current } = useSession()
   const entities = useAnswerEntities(current?.role)
   const links = answerLinksFor(current?.role, entities)
   const byId = new Map(decisions.map((request) => [request.requestId, request]))
+  const blocks = answerBlocks(lines)
+  const placed = new Set(blocks.flatMap((block) => (block.kind === 'chart' ? [block.id] : [])))
+  const chartsById = new Map(charts.map((chart) => [chart.id, chart]))
   return (
     <>
-      {answerBlocks(lines).map((block, index) => (
-        <Block key={index} block={block} links={links} decisions={byId} />
+      {blocks.map((block, index) => (
+        <Block key={index} block={block} links={links} decisions={byId} charts={chartsById} />
+      ))}
+      {charts.filter((chart) => !placed.has(chart.id)).map((chart) => (
+        <AnswerChart key={chart.id} chart={chart} />
       ))}
     </>
   )

@@ -3,6 +3,7 @@ export type AnswerBlock =
   | { kind: 'heading'; text: string }
   | { kind: 'list'; ordered: boolean; items: string[] }
   | { kind: 'table'; head: string[]; rows: string[][] }
+  | { kind: 'chart'; id: string }
 
 export type InlinePart =
   | { kind: 'text'; value: string }
@@ -17,6 +18,8 @@ export type InlinePart =
 const TABLE_RULE = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/
 const LIST_ITEM = /^([-*•]|\d+[.)])\s+/
 const HEADING = /^#{1,6}\s+/
+const CHART_MARKER = /\[\[chart:([A-Za-z0-9_-]{1,40})\]\]/g
+const CHART_LINE = /^\[\[chart:([A-Za-z0-9_-]{1,40})\]\]$/
 const REQUEST_ID = /^(?:R\d{3,}|REQ-[A-Z0-9]{6,12})$/
 const COURSE_ID = /^C\d{5}$/
 const CERTIFICATION_ID = /^(?:CERT\d{3,}|CRT-[A-Z2-7]{8})$/
@@ -72,13 +75,25 @@ function take(lines: readonly string[], start: number, keep: (line: string) => b
   return group
 }
 
+function chartLines(line: string): string[] {
+  if (line.startsWith('|')) return [line]
+  const markers = [...line.matchAll(CHART_MARKER)].map((match) => match[0])
+  if (markers.length === 0) return [line]
+  const text = line.replace(CHART_MARKER, ' ').replace(/\s{2,}/g, ' ').trim()
+  return [...(text === '' ? [] : [text]), ...markers]
+}
+
 export function answerBlocks(source: readonly string[]): AnswerBlock[] {
-  const lines = source.map((line) => line.trim()).filter((line) => line !== '')
+  const lines = source.map((line) => line.trim()).filter((line) => line !== '').flatMap(chartLines)
   const blocks: AnswerBlock[] = []
   let index = 0
   while (index < lines.length) {
     const line = lines[index]
-    if (line.startsWith('|')) {
+    const chart = CHART_LINE.exec(line)
+    if (chart) {
+      blocks.push({ kind: 'chart', id: chart[1] })
+      index += 1
+    } else if (line.startsWith('|')) {
       const group = take(lines, index, (next) => next.startsWith('|'))
       blocks.push(...tableBlock(group))
       index += group.length

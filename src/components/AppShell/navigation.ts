@@ -40,7 +40,6 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Imports', to: paths.training.imports, icon: 'upload' },
     { label: 'Rules', to: paths.training.rules, icon: 'sliders' },
     { label: 'Audit trail', to: paths.training.audit, icon: 'list' },
-    { label: 'Acceptance', to: paths.training.acceptance, icon: 'board' },
     { label: 'Ask Lighthouse', to: paths.training.assistant, icon: 'spark' },
   ],
   Finance: [

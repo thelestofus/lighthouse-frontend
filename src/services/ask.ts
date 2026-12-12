@@ -1,3 +1,4 @@
+import { chartsOf } from '../lib/answerCharts'
 import { ApiError, ASSISTANT_TIMEOUT_MS, apiFetch, statusError, timedOut } from './api'
 import { dayOf } from './api-pages'
 import type { ApiAskedAnswer, ApiAssistantAnswer, AskActivity, AskedReply, AskOutcome, AskProgress, AskReply, DecisionRequest, ReminderDraft } from './types/ask'
@@ -41,12 +42,13 @@ export function replyFromApi(answer: ApiAssistantAnswer): AskReply {
     reminder: reminderOf(answer.proposal),
     decisions: decisionsOf(answer.proposal),
     followUps: followUpsOf(answer.followUps),
+    charts: chartsOf(answer.charts),
   }
 }
 
 const QUESTIONS_PATH = '/api/learning/assistant/questions'
 const NDJSON = 'application/x-ndjson'
-const ACTIVITIES: readonly AskActivity[] = ['list_views', 'describe_view', 'run_sql']
+const ACTIVITIES: readonly AskActivity[] = ['list_views', 'describe_view', 'run_sql', 'build_chart']
 const OUTCOMES: readonly AskOutcome[] = ['success', 'rejected', 'failed']
 
 function progressOf(event: Record<string, unknown>): AskProgress {

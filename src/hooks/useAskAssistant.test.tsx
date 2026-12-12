@@ -35,7 +35,7 @@ async function askAs(role: Role, selected: string | null): Promise<unknown[]> {
 }
 
 beforeEach(() => {
-  askAssistant.mockResolvedValue({ conversationId: 'c1', reply: { paragraphs: [], evidence: [], dataAsOf: null, reminder: null, decisions: [], followUps: [] } })
+  askAssistant.mockResolvedValue({ conversationId: 'c1', reply: { paragraphs: [], evidence: [], dataAsOf: null, reminder: null, decisions: [], followUps: [], charts: [] } })
 })
 
 afterEach(() => {

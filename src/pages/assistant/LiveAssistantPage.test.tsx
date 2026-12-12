@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../services/auth/gateway', () => ({ authGateway: { token: () => Promise.resolve('token'), renew: () => Promise.resolve(null), login: () => undefined } }))
+vi.mock('../../components/Charts/echartsRuntime', () => ({ init: () => ({ setOption: () => undefined, resize: () => undefined, dispose: () => undefined }) }))
 
 import { Route, Routes } from 'react-router'
 import { HISTORY_PANEL_KEY } from '../../hooks/useHistoryPanel'
@@ -154,6 +155,17 @@ describe('Assistant activity in api mode', () => {
     expect(stepTexts()).toEqual(['Question sent', 'Sources identified0 s', 'Query failed61 s'])
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('You have 3 overdue trainings.')).toBeInTheDocument()
+  })
+
+  it('names the chart steps', async () => {
+    const stream = streamed()
+    fetchMock.mockResolvedValueOnce(stream.response)
+    await ask('Manager', 'Chart overdue by unit')
+    stream.send(progress('build_chart', 'rejected', 800))
+    stream.send(progress('build_chart', 'success', 2100))
+    stream.send(progress('build_chart', 'failed', 3300))
+    expect(await screen.findByText('Chart failed')).toBeInTheDocument()
+    expect(stepTexts()).toEqual(['Question sent', 'Chart refused1 s', 'Chart built2 s', 'Chart failed3 s'])
   })
 
   it('treats a stream that ends without an answer as unavailable', async () => {
@@ -515,6 +527,40 @@ const decisionsPath = '/api/learning/requests/R010/decisions'
 function answerWithDecisions() {
   return json({ ...answer, conversationId: 'c1', proposal: decisionProposal })
 }
+
+const overdueChart = { id: 'c1', type: 'bar', title: 'Overdue by unit', unit: 'count', x: 'unit', y: ['overdue'], rows: [{ unit: 'Sales', overdue: '4' }, { unit: 'IT', overdue: 2 }] }
+
+describe('Charts and reports in the assistant', () => {
+  it('draws the chart where the answer places it and offers the report of the turn', async () => {
+    fetchMock.mockResolvedValueOnce(json({ ...answer, answer: 'Sales has the most overdue trainings.\n[[chart:c1]]\nIT follows.', charts: [overdueChart], conversationId: 'c7', turnId: 't3' }))
+    await ask('Manager', 'Chart overdue by unit')
+    const figure = await screen.findByRole('figure', { name: 'Overdue by unit' })
+    const intro = screen.getByText('Sales has the most overdue trainings.')
+    const outro = screen.getByText('IT follows.')
+    expect(intro.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(figure.compareDocumentPosition(outro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open as report' })).toHaveAttribute('href', '/manager/assistant/report/c7/t3')
+    expect(screen.getByRole('button', { name: 'Right answer' })).toBeInTheDocument()
+  })
+
+  it('shows no report link for a plain answer', async () => {
+    fetchMock.mockResolvedValueOnce(json({ ...answer, conversationId: 'c7', turnId: 't3' }))
+    await ask('Manager', 'What is overdue?')
+    expect(await screen.findByText('You have 3 overdue trainings.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Open as report' })).toBeNull()
+  })
+
+  it('keeps the charts and the report link of a reopened conversation without asking for a new rating', async () => {
+    conversationPage = () => json({ ...emptyPage, items: [summary('c1', 'Overdue this week', '2026-12-09T10:00:00Z')], totalItems: 1 })
+    conversationDetails = { c1: json({ ...summary('c1', 'Overdue this week', '2026-12-09T10:00:00Z'), turns: [{ id: 't1', sequence: 1, question: 'Chart overdue by unit', answer: { ...answer, answer: 'Here it is.', charts: [overdueChart] }, askedAt: '2026-12-09T09:00:00Z' }] }) }
+    const user = userEvent.setup()
+    await renderWithProviders(<ManagerAssistant />, { role: 'Manager' })
+    await user.click(await screen.findByRole('button', { name: /Overdue this week/ }))
+    expect(await screen.findByRole('figure', { name: 'Overdue by unit' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open as report' })).toHaveAttribute('href', '/manager/assistant/report/c1/t1')
+    expect(screen.queryByRole('button', { name: 'Right answer' })).toBeNull()
+  })
+})
 
 describe('Request decisions in the assistant', () => {
   it('shows the requests in a table with person, course and cost', async () => {

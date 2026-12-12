@@ -226,3 +226,9 @@
   flex-wrap: wrap;
   gap: var(--space-8);
 }
+
+@media print {
+  .tableActions {
+    display: none;
+  }
+}

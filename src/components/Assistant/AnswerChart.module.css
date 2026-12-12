@@ -1,0 +1,72 @@
+.figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  background: var(--color-bg);
+  break-inside: avoid;
+}
+
+.title {
+  font-size: var(--font-16);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+
+.canvas {
+  width: 100%;
+  min-width: 0;
+}
+
+.short {
+  height: var(--size-120);
+}
+
+.medium {
+  height: var(--size-320);
+}
+
+.tall {
+  height: var(--size-420);
+}
+
+.extraTall {
+  height: var(--size-600);
+}
+
+.pending {
+  border-radius: var(--radius-8);
+  background: var(--color-skeleton);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-160), 1fr));
+  gap: var(--space-12);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .actions {
+    display: none;
+  }
+}

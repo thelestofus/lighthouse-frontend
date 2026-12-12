@@ -37,6 +37,7 @@ const TOOLS: Record<string, string> = {
   describe_view: 'Describes one analytics view: description and columns',
   run_sql: 'Runs one read-only SELECT over the analytics views',
   get_evidence: 'Fetches the rows of an analytics view by id',
+  build_chart: 'Runs one read-only SELECT and turns the rows into a chart for the answer',
 }
 
 const ACTIONS: Record<string, string> = {

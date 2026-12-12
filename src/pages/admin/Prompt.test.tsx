@@ -45,6 +45,7 @@ describe('AI prompt', () => {
     expect(screen.getByText('With run_sql')).toBeInTheDocument()
     expect(screen.getByText('The list of the views the role can read, with their columns, is added after this text for each question.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Text of the part Identity' })).toHaveValue('You are Lighthouse.')
+    expect(screen.getAllByText('{{chartTool}}')[0]).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Load version 1' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Unpublished changes' })).not.toBeInTheDocument()
   })

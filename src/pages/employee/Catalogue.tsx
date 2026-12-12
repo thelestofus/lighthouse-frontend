@@ -50,6 +50,15 @@ function NoMatch({ browser }: { browser: CatalogueBrowser }) {
   )
 }
 
+function AiNote({ tag, text }: { tag: string; text: string }) {
+  return (
+    <div className={styles.aiNote}>
+      <Tag tone="ai">{tag}</Tag>
+      <p>{text}</p>
+    </div>
+  )
+}
+
 function CatalogueResults({ browser }: { browser: CatalogueBrowser }) {
   const { t } = useI18n()
   const count = useCountLabel(browser)
@@ -61,17 +70,23 @@ function CatalogueResults({ browser }: { browser: CatalogueBrowser }) {
         {t('Looking for courses that fit what you described…')}
       </p>
     )
-  if (browser.total === 0) return <NoMatch browser={browser} />
+  if (browser.total === 0)
+    return (
+      <>
+        {browser.smart && browser.aiNote && <AiNote tag={t('AI')} text={browser.aiNote} />}
+        <NoMatch browser={browser} />
+      </>
+    )
   return (
     <>
       {browser.smart && (
-        <div className={styles.aiNote}>
-          <Tag tone="ai">{t('Suggested by AI')}</Tag>
-          <p>
-            {browser.aiNote ??
-              t('No course in the catalogue is about cloud security exactly. These are the closest security courses, shortest first. Each one is a real catalogue entry, and its Why line says why it was picked.')}
-          </p>
-        </div>
+        <AiNote
+          tag={t('Suggested by AI')}
+          text={
+            browser.aiNote ??
+            t('No course in the catalogue is about cloud security exactly. These are the closest security courses, shortest first. Each one is a real catalogue entry, and its Why line says why it was picked.')
+          }
+        />
       )}
       <h2 className={styles.count}>{count}</h2>
       <CourseGrid>

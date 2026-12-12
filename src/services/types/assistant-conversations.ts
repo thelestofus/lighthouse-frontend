@@ -8,6 +8,7 @@ export interface ApiConversationSummary {
 }
 
 export interface ApiConversationTurn {
+  id?: string
   sequence: number
   question: string
   answer: ApiAssistantAnswer
@@ -25,7 +26,14 @@ export interface ConversationSummary {
 }
 
 export interface ConversationTurn {
+  id: string | null
   sequence: number
   question: string
   reply: AskReply
+  askedAt: string
+}
+
+export interface ConversationReport {
+  title: string
+  turn: ConversationTurn
 }

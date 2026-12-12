@@ -14,7 +14,7 @@ vi.mock('../../session/SessionProvider', async (original) => ({
 }))
 vi.mock('../../services/administration', async (original) => ({ ...(await original<object>()), ...service }))
 
-const TOOLS = ['list_views', 'describe_view', 'run_sql', 'get_evidence']
+const TOOLS = ['list_views', 'describe_view', 'run_sql', 'get_evidence', 'build_chart']
 const SECTIONS = [
   { key: 'identity', title: 'Identity', condition: 'always', defaultText: 'You are Lighthouse.' },
   { key: 'catalog', title: 'Catalog', condition: 'run_sql', defaultText: '' },
@@ -56,6 +56,8 @@ describe('AI settings', () => {
     expect(screen.queryByRole('region', { name: 'Lighthouse actions · MCP tools' })).not.toBeInTheDocument()
     expect(screen.queryByText(/Each role has its own policy/)).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'run_sql' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'build_chart' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText('Runs one read-only SELECT and turns the rows into a chart for the answer')).toBeInTheDocument()
     const history = screen.getByRole('complementary', { name: 'Version history' })
     expect(within(history).getAllByRole('listitem')).toHaveLength(2)
     expect(within(history).getByRole('button', { name: 'Load version 0' })).toBeInTheDocument()
