@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { paths } from '../../app/paths'
 import { Button } from '../../components/Button/Button'
 import { Cover } from '../../components/Cover/Cover'
@@ -235,12 +235,13 @@ export function AccessCard({ record, course }: { record: CoursePersonalRecord; c
 
 export function SimilarCard({ course, enrolled, onEnrol }: { course: CatalogueCourse; enrolled: boolean; onEnrol: () => void }) {
   const { t } = useI18n()
+  const { state } = useLocation()
   return (
     <div className={styles.simCard}>
       <Cover provider={course.provider} ratio="5 / 2" radius={0} />
       <div className={styles.simBody}>
         <h3 className={styles.simTitle}>
-          <Link to={paths.employee.course(course.id)}>{course.title}</Link>
+          <Link to={paths.employee.course(course.id)} state={state}>{course.title}</Link>
         </h3>
         <CourseMeta course={course} />
         <div className={styles.simAction}>

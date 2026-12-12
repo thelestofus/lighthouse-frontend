@@ -3,15 +3,18 @@ import { durationMinutes } from '../services/catalogue'
 
 export type CatalogueSort = 'title' | 'short'
 
+export type CataloguePrice = '' | 'free' | 'paid'
+
 export interface CatalogueFilters {
   query: string
   provider: string
   category: string
   duration: string
+  price: CataloguePrice
   sort: CatalogueSort
 }
 
-export type FilterName = 'provider' | 'category' | 'duration' | 'sort'
+export type FilterName = 'provider' | 'category' | 'duration' | 'price' | 'sort'
 
 export interface IndexedCourse {
   course: CatalogueCourse
@@ -34,7 +37,7 @@ export interface Autocomplete {
 
 export type PageItem = { kind: 'page'; index: number } | { kind: 'gap'; before: number }
 
-export const EMPTY_FILTERS: CatalogueFilters = { query: '', provider: '', category: '', duration: '', sort: 'title' }
+export const EMPTY_FILTERS: CatalogueFilters = { query: '', provider: '', category: '', duration: '', price: '', sort: 'title' }
 
 const MIN_SMART_WORDS = 4
 const SMART_TOPIC = /secur|cyber|cloud/
@@ -81,10 +84,16 @@ function compareShortest(a: IndexedCourse, b: IndexedCourse): number {
   return Number(a.minutes === null) - Number(b.minutes === null) || (a.minutes ?? 0) - (b.minutes ?? 0) || compareTitle(a, b)
 }
 
+function passesPrice(costEur: number, price: CataloguePrice): boolean {
+  if (price === 'free') return costEur === 0
+  if (price === 'paid') return costEur > 0
+  return true
+}
+
 function passesFilters(entry: IndexedCourse, filters: CatalogueFilters): boolean {
-  const { provider, category, duration } = filters
+  const { provider, category, duration, price } = filters
   const bucket = DURATION_BUCKETS[duration]
-  return (!provider || entry.course.provider === provider) && (!category || entry.course.category === category) && (!duration || !bucket || bucket(entry.minutes))
+  return (!provider || entry.course.provider === provider) && (!category || entry.course.category === category) && (!duration || !bucket || bucket(entry.minutes)) && passesPrice(entry.course.costEur, price)
 }
 
 const SHORT_WORD = 2
@@ -130,14 +139,19 @@ export function searchCatalogue(index: readonly IndexedCourse[], filters: Catalo
   return { rows, smart }
 }
 
+function toPrice(value: string): CataloguePrice {
+  return value === 'free' || value === 'paid' ? value : ''
+}
+
 export function withFilter(filters: CatalogueFilters, name: FilterName, value: string): CatalogueFilters {
   if (name === 'sort') return { ...filters, sort: value === 'short' ? 'short' : 'title' }
+  if (name === 'price') return { ...filters, price: toPrice(value) }
   return { ...filters, [name]: value }
 }
 
 export function isNarrowed(filters: CatalogueFilters): boolean {
-  const { provider, category, duration } = filters
-  return queryWords(filters.query).length > 0 || Boolean(provider || category || duration)
+  const { provider, category, duration, price } = filters
+  return queryWords(filters.query).length > 0 || Boolean(provider || category || duration || price)
 }
 
 export function autocomplete(index: readonly IndexedCourse[], filters: CatalogueFilters): Autocomplete[] {

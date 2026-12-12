@@ -4,6 +4,7 @@ import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../..
 import type { Column, FilterControl } from '../../../components/DataTable'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import { OkMessage } from '../../../components/Toast/OkMessage'
+import { useReturnState } from '../../../hooks/useReturnState'
 import { useI18n } from '../../../i18n/useI18n'
 import { distinctValues, toOptions } from '../../../lib/options'
 import { textSortValue } from '../../../lib/sort'
@@ -25,6 +26,7 @@ export interface RecommendedPanelProps {
 
 export function RecommendedPanel({ rows, accepted, manager, referenceDate, onAccept }: RecommendedPanelProps) {
   const { t, fmt } = useI18n()
+  const back = useReturnState()
   const decision = (row: Recommendation) => (accepted.includes(row.id) ? ACCEPTED : NOT_ACCEPTED)
   const columns: Column<Recommendation>[] = [
     {
@@ -33,7 +35,7 @@ export function RecommendedPanel({ rows, accepted, manager, referenceDate, onAcc
       width: 44,
       render: (row) => (
         <>
-          <CellLink to={paths.employee.course(row.courseId ?? row.id)}>{row.title}</CellLink>
+          <CellLink to={paths.employee.course(row.courseId ?? row.id)} state={back}>{row.title}</CellLink>
           <CellSub>{t('Recommended by {0} on {1}', row.recommendedBy ?? manager, fmt.date(row.recommendedOn ?? referenceDate))}</CellSub>
         </>
       ),
@@ -89,7 +91,7 @@ export function RecommendedPanel({ rows, accepted, manager, referenceDate, onAcc
         caption={t('Recommended')}
         searchPlaceholder={t('Search courses')}
         filters={filters}
-        rowTarget={(row) => ({ href: paths.employee.course(row.courseId ?? row.id) })}
+        rowTarget={(row) => ({ href: paths.employee.course(row.courseId ?? row.id), state: back })}
       />
       {rows.length > 0 && accepted.length === rows.length && (
         <OkMessage>{rows.length === 2 ? t('Both recommendations accepted. They stay listed here as optional courses.') : t('All recommendations accepted. They stay listed here as optional courses.')}</OkMessage>

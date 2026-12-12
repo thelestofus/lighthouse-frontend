@@ -47,14 +47,15 @@ export function Button({ kind, size, full, className, children, busy = false, di
 
 export interface ButtonLinkProps extends Common {
   to: string
+  state?: unknown
   ariaLabel?: string
   onClick?: () => void
   viewTransition?: boolean
 }
 
-export function ButtonLink({ kind, size, full, className, children, to, ariaLabel, onClick, viewTransition }: ButtonLinkProps) {
+export function ButtonLink({ kind, size, full, className, children, to, state, ariaLabel, onClick, viewTransition }: ButtonLinkProps) {
   return (
-    <Link to={to} aria-label={ariaLabel} onClick={onClick} viewTransition={viewTransition} className={buttonClass({ kind, size, full, className })}>
+    <Link to={to} state={state} aria-label={ariaLabel} onClick={onClick} viewTransition={viewTransition} className={buttonClass({ kind, size, full, className })}>
       {children}
     </Link>
   )

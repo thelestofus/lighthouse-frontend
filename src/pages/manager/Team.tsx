@@ -1,6 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { PageHeader } from '../../components/Layout/PageHeader'
@@ -56,11 +54,6 @@ function TeamContent({ team, actions }: { team: TeamData; actions: ManagerAction
         {table.selectedCount > 0 && !modal && (
           <BulkBar table={table} onRecommend={() => setModal('rec')} onAssign={() => setModal('assign')} />
         )}
-        <div className={styles.elsewhere}>
-          <Link to={paths.manager.person('outside')} className={styles.elsewhereLink}>
-            {t('Looking for someone else?')}
-          </Link>
-        </div>
       </section>
       <TeamPanels team={team} panel={panel} close={() => setPanel(null)} />
       <ActionModals kind={modal} targets={targets} showTargets actions={actions} onClose={() => setModal(null)} onDone={done} />

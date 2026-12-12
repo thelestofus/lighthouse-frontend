@@ -14,9 +14,9 @@ export function CellSub({ children }: { children: ReactNode }) {
   return <div className={styles.sub}>{children}</div>
 }
 
-export function CellLink({ to, children }: { to: string; children: ReactNode }) {
+export function CellLink({ to, state, children }: { to: string; state?: unknown; children: ReactNode }) {
   return (
-    <Link to={to} className={styles.strong}>
+    <Link to={to} state={state} className={styles.strong}>
       {children}
     </Link>
   )

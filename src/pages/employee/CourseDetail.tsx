@@ -16,6 +16,7 @@ import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
+import { useCourseBack } from '../../hooks/useCourseBack'
 import { useCourseDetail } from '../../hooks/useCourseDetail'
 import { useEnrolment } from '../../hooks/useEnrolment'
 import type { Enrolment } from '../../hooks/useEnrolment'
@@ -165,6 +166,7 @@ interface ContentProps {
 
 function Content({ detail, open, enrolled, enrol, enrolment, onRequest }: ContentProps) {
   const { t } = useI18n()
+  const back = useCourseBack()
   const failure = enrolmentFailureText(enrolment.error, t)
   const { course, record, similar } = detail
   const side = (
@@ -175,7 +177,7 @@ function Content({ detail, open, enrolled, enrol, enrolment, onRequest }: Conten
   )
   return (
     <>
-      <BackLink to={paths.employee.catalogue}>{t('Catalogue')}</BackLink>
+      <BackLink to={back.to}>{back.label}</BackLink>
       <Header detail={detail} enrolment={enrolment} onRequest={onRequest} />
       {failure && <p role="alert" className={styles.failure}>{failure}</p>}
       <TwoColumns

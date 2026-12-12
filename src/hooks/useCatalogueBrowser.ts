@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { readPrice } from '../lib/catalogueAsk'
 import { EMPTY_FILTERS, autocomplete, buildIndex, isDescribedNeed, isNarrowed, pageWindow, searchCatalogue, withFilter } from '../lib/catalogueSearch'
 import type { Autocomplete, CatalogueFilters, FilterName, IndexedCourse, PageItem } from '../lib/catalogueSearch'
 import type { Catalogue, CourseSuggestion } from '../services/types/employee-records'
@@ -81,7 +82,8 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
       pickSuggestion(picked)
     } else if (event.key === 'Enter' && ai.enabled && isDescribedNeed(index, filters.query)) {
       event.preventDefault()
-      setOpen(false)
+      const price = readPrice(filters.query)
+      reset(price ? { ...filters, price } : filters, false)
       ai.ask(filters.query)
     } else if (event.key === 'Escape') {
       setOpen(false)
@@ -112,7 +114,7 @@ export function useCatalogueBrowser(catalogue: Catalogue): CatalogueBrowser {
     pickSuggestion,
     tryExample: () => reset({ ...filters, query: exampleQuery }, false),
     askAi: (text) => {
-      reset({ ...EMPTY_FILTERS, query: text }, false)
+      reset({ ...EMPTY_FILTERS, query: text, price: readPrice(text) }, false)
       return ai.ask(text)
     },
     setFilter: (name, value) => reset(withFilter(filters, name, value), false),

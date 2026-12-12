@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { paths } from '../../../app/paths'
 import { Cover } from '../../../components/Cover/Cover'
+import { useReturnState } from '../../../hooks/useReturnState'
 import { useI18n } from '../../../i18n/useI18n'
 import { cx } from '../../../lib/cx'
 import { providerLabel } from '../../../services/types/employee-records'
@@ -27,8 +28,9 @@ export function CourseMeta({ course }: { course: CatalogueCourse }) {
 export function CourseCard({ course, why }: { course: CatalogueCourse; why: string | null }) {
   const i18n = useI18n()
   const { t } = i18n
+  const back = useReturnState()
   return (
-    <Link to={paths.employee.course(course.id)} title={course.title} className={cx('quiet', styles.card)}>
+    <Link to={paths.employee.course(course.id)} state={back} title={course.title} className={cx('quiet', styles.card)}>
       <Cover provider={course.provider} radius={0} />
       <div className={styles.body}>
         <h3 className={styles.title}>{course.title}</h3>

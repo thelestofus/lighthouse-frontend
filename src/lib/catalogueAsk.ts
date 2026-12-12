@@ -1,10 +1,11 @@
 import { EMPTY_FILTERS, foldText } from './catalogueSearch'
-import type { CatalogueFilters, IndexedCourse } from './catalogueSearch'
+import type { CatalogueFilters, CataloguePrice, IndexedCourse } from './catalogueSearch'
 
 export type CatalogueUnderstood =
   | { kind: 'provider'; value: string }
   | { kind: 'category'; value: string }
   | { kind: 'duration'; value: string }
+  | { kind: 'price'; value: CataloguePrice }
   | { kind: 'shortest' }
   | { kind: 'topic'; value: string }
 
@@ -27,6 +28,11 @@ const DURATIONS: readonly { value: string; phrases: readonly string[] }[] = [
   { value: 'u60', phrases: ['menos de 1 hora', 'menos de uma hora', 'ate 1 hora', 'ate uma hora', 'menos de 1h', 'ate 1h', 'under an hour', 'under 1 hour', 'less than an hour', 'less than 1 hour', 'moins d une heure', 'moins de 1 heure', 'curto', 'curtos', 'short', 'court', 'courts'] },
   { value: 'h1', phrases: ['1 a 3 horas', 'de 1 a 3 horas', 'entre 1 e 3 horas', '1 to 3 hours', 'between 1 and 3 hours', '1 a 3 heures', 'entre 1 et 3 heures'] },
   { value: 'h3', phrases: ['mais de 3 horas', 'acima de 3 horas', 'over 3 hours', 'more than 3 hours', 'plus de 3 heures', 'longo', 'longos', 'long', 'longs'] },
+]
+
+const PRICES: readonly { value: 'free' | 'paid'; phrases: readonly string[] }[] = [
+  { value: 'free', phrases: ['gratuito', 'gratuitos', 'gratuita', 'gratuitas', 'gratis', 'de graca', 'sem custo', 'free', 'free of charge', 'no cost', 'gratuit', 'gratuits', 'gratuite', 'gratuites', 'sans frais'] },
+  { value: 'paid', phrases: ['pago', 'pagos', 'paga', 'pagas', 'com custo', 'de pago', 'de pagamento', 'paid', 'payant', 'payants', 'payante', 'payantes'] },
 ]
 
 const SHORTEST = ['mais curtos primeiro', 'mais curtos', 'shortest first', 'shortest', 'les plus courts', 'plus courts']
@@ -80,6 +86,24 @@ function firstMatch<T>(text: string, entries: readonly T[], phrasesOf: (entry: T
   return null
 }
 
+interface PriceReading {
+  price: CataloguePrice
+  phrases: string[]
+}
+
+function priceReading(text: string): PriceReading {
+  const found = PRICES.flatMap((option) => {
+    const phrase = [...option.phrases].sort((a, b) => b.length - a.length).find((candidate) => contains(text, candidate))
+    return phrase ? [{ value: option.value, phrase }] : []
+  })
+  const price = found.length === 1 ? (found[0]?.value ?? '') : ''
+  return { price, phrases: found.map((item) => item.phrase) }
+}
+
+export function readPrice(original: string): CataloguePrice {
+  return priceReading(fold(original)).price
+}
+
 function hits(index: readonly IndexedCourse[], term: string): number {
   const folded = foldText(term)
   return index.filter((entry) => contains(fold(entry.folded), fold(folded))).length
@@ -107,6 +131,12 @@ export function readCatalogueAsk(original: string, vocabulary: CatalogueVocabula
     filters.category = category.entry
     understood.push({ kind: 'category', value: category.entry })
     text = remove(text, category.phrase)
+  }
+  const price = priceReading(text)
+  if (price.phrases.length > 0) {
+    filters.price = price.price
+    understood.push({ kind: 'price', value: price.price })
+    text = price.phrases.reduce(remove, text)
   }
   const shortest = SHORTEST.find((phrase) => contains(text, phrase))
   if (shortest) {

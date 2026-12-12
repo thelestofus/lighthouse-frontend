@@ -4,6 +4,7 @@ import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../..
 import type { Column, FilterControl } from '../../../components/DataTable'
 import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
+import { useReturnState } from '../../../hooks/useReturnState'
 import { useI18n } from '../../../i18n/useI18n'
 import { cx } from '../../../lib/cx'
 import { distinctValues, toOptions } from '../../../lib/options'
@@ -29,6 +30,7 @@ function EvidenceCell({ module }: { module: PathModule }) {
 
 function useCourseColumns(): Column<PathModule>[] {
   const { t, fmt } = useI18n()
+  const back = useReturnState()
   return [
     {
       id: 'course',
@@ -36,7 +38,7 @@ function useCourseColumns(): Column<PathModule>[] {
       width: 38,
       render: (module) => (
         <>
-          <CellLink to={paths.employee.course(module.courseId)}>{module.title}</CellLink>
+          <CellLink to={paths.employee.course(module.courseId)} state={back}>{module.title}</CellLink>
           <CellSub>{module.code}</CellSub>
         </>
       ),
@@ -64,6 +66,7 @@ function useCourseColumns(): Column<PathModule>[] {
 function PathCourses({ path }: { path: LearningPath }) {
   const { t } = useI18n()
   const columns = useCourseColumns()
+  const back = useReturnState()
   const filters: FilterControl[] = [
     { id: 'status', label: t('Status'), allLabel: t('All statuses'), options: toOptions(distinctValues(path.modules, (module) => module.state), t), minWidth: 170 },
     { id: 'provider', label: t('Provider'), allLabel: t('All providers'), options: toOptions(distinctValues(path.modules, (module) => module.provider)), minWidth: 180 },
@@ -85,13 +88,14 @@ function PathCourses({ path }: { path: LearningPath }) {
       caption={t('Courses in this path')}
       searchPlaceholder={t('Search courses')}
       filters={filters}
-      rowTarget={(module) => ({ href: paths.employee.course(module.courseId) })}
+      rowTarget={(module) => ({ href: paths.employee.course(module.courseId), state: back })}
     />
   )
 }
 
 export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvidence: (evidenceId: string) => void }) {
   const { t, tr, fmt } = useI18n()
+  const back = useReturnState()
   const next = path.modules.find((module) => module.completedOn === null)
   return (
     <>
@@ -112,7 +116,7 @@ export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvid
               <p className={styles.pathNext}>
                 {tr(
                   'Next course: {0}',
-                  <Link to={paths.employee.course(next.courseId)} className={styles.pathNextLink}>
+                  <Link to={paths.employee.course(next.courseId)} state={back} className={styles.pathNextLink}>
                     {next.title}
                   </Link>,
                 )}

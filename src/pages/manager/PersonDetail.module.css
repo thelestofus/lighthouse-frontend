@@ -34,15 +34,6 @@
   font-weight: var(--weight-semibold);
 }
 
-.rankNone {
-  flex: none;
-  width: var(--size-28);
-  height: var(--size-28);
-  border-radius: var(--radius-pill);
-  border: 1px dashed var(--color-field-border);
-  box-sizing: border-box;
-}
-
 .planMain {
   flex: 1 1 auto;
   min-width: 0;

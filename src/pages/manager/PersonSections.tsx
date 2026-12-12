@@ -29,13 +29,9 @@ export function RecoveryPlan({ steps, hours, ranked, onOpenHours }: { steps: Rec
       <ol className={styles.planList}>
         {steps.map((step, index) => (
           <li key={step.courseId} className={index === steps.length - 1 ? `${styles.planRow} ${styles.planRowLast}` : styles.planRow}>
-            {step.rank ? (
-              <span aria-hidden="true" className={styles.rank}>
-                {step.rank}
-              </span>
-            ) : (
-              <span aria-hidden="true" className={styles.rankNone} />
-            )}
+            <span aria-hidden="true" className={styles.rank}>
+              {index + 1}
+            </span>
             <div className={styles.planMain}>
               <div className={styles.planTitle}>{step.title}</div>
               <div className={styles.planMeta}>{t('{0} · due {1}', step.provider, fmt.date(step.dueDate))}</div>

@@ -15,6 +15,12 @@ describe('Team', () => {
     expect(screen.getByText('Diana Ferreira')).toBeInTheDocument()
   })
 
+  it('offers no link to look for people outside the team', async () => {
+    await renderWithProviders(<Team />, { role: 'Manager', route: '/manager/team' })
+    await waitFor(() => expect(screen.getByText('Duarte Azevedo')).toBeInTheDocument(), { timeout: 3000 })
+    expect(screen.queryByRole('link', { name: 'Looking for someone else?' })).toBeNull()
+  })
+
   it('offers no reminder to several people, only recommend and assign for the selection', async () => {
     await renderWithProviders(<Team />, { role: 'Manager', route: '/manager/team' })
     await waitFor(() => expect(screen.getByText('Duarte Azevedo')).toBeInTheDocument(), { timeout: 3000 })

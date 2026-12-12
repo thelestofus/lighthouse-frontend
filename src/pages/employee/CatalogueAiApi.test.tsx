@@ -172,3 +172,45 @@ describe('Catalogue search with AI in api mode', () => {
     expect(requestInsight).not.toHaveBeenCalled()
   })
 })
+
+describe('Catalogue price filter in api mode', () => {
+  it('shows only paid or only free courses', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const price = await screen.findByLabelText('Price', undefined, { timeout: 3000 })
+    await user.selectOptions(price, 'paid')
+    expect(screen.getByRole('heading', { name: '1 course matches' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Network defence fundamentals/ })).toBeInTheDocument()
+    await user.selectOptions(price, 'free')
+    expect(screen.getByRole('heading', { name: '2 courses match' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Network defence fundamentals/ })).toBeNull()
+  })
+
+  it('keeps only the paid picks when the described course asks for paid courses', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({
+      note: 'One paid course covers security.',
+      results: [
+        { courseId: 'C00001', why: 'Free course.' },
+        { courseId: 'C00002', why: 'Paid course at 1,200 EUR.' },
+      ],
+    })
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const box = await screen.findByRole('textbox', { name: 'Describe the course you want' }, { timeout: 3000 })
+    await user.type(box, 'cursos pagos de segurança{Enter}')
+    expect(await screen.findByText('One paid course covers security.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByLabelText('Price')).toHaveValue('paid')
+    expect(screen.getByRole('heading', { name: '1 suggestion' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Network defence fundamentals/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Security awareness basics/ })).toBeNull()
+  })
+
+  it('reads free courses from the search box before asking the AI', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({ note: 'Two free courses fit.', results: [{ courseId: 'C00002', why: 'Paid.' }, { courseId: 'C00001', why: 'Free.' }] })
+    await search('quero cursos gratuitos para me defender de ataques')
+    expect(await screen.findByText('Two free courses fit.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByLabelText('Price')).toHaveValue('free')
+    expect(screen.getByRole('link', { name: /Security awareness basics/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Network defence fundamentals/ })).toBeNull()
+  })
+})
