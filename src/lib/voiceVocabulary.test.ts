@@ -20,8 +20,8 @@ describe('screenVocabulary', () => {
 describe('echoesVocabulary', () => {
   it('recognises a transcript that only repeats the hint instead of the speech', () => {
     expect(echoesVocabulary('R088, CERT005', 'R088, CERT005')).toBe(true)
-    expect(echoesVocabulary('Lighthouse, Farol, R088.', 'R088')).toBe(true)
-    expect(echoesVocabulary('Farol, vai para os pedidos', 'R088')).toBe(false)
-    expect(echoesVocabulary('Lighthouse, open R088', 'R088')).toBe(false)
+    expect(echoesVocabulary('Rocky, R088.', 'R088')).toBe(true)
+    expect(echoesVocabulary('Rocky, vai para os pedidos', 'R088')).toBe(false)
+    expect(echoesVocabulary('Rocky, open R088', 'R088')).toBe(false)
   })
 })

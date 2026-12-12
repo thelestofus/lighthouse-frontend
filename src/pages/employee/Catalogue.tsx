@@ -66,7 +66,7 @@ function CatalogueResults({ browser }: { browser: CatalogueBrowser }) {
   if (browser.aiPending && !browser.smart)
     return (
       <p role="status" className={styles.aiPending}>
-        <Icon name="spark" size={16} strokeWidth={1.5} />
+        <Icon name="rocky" size={16} strokeWidth={1.5} />
         {t('Looking for courses that fit what you described…')}
       </p>
     )

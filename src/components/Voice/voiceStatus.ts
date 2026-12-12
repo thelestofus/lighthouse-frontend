@@ -8,7 +8,7 @@ export function statusOf(t: Translate, phase: VoicePhase, detail = ''): VoiceSta
     case 'starting':
       return { phase, label: t('Starting the microphone'), text: '' }
     case 'ready':
-      return { phase, label: t('Press the mic to talk'), text: detail || t('Then ask Lighthouse anything, in English or Portuguese.') }
+      return { phase, label: t('Press the mic to talk'), text: detail || t('Then ask Rocky anything, in English or Portuguese.') }
     case 'awake':
       return { phase, label: t('I’m listening'), text: detail || t('Press the mic again when you finish.') }
     case 'listening':
@@ -18,13 +18,13 @@ export function statusOf(t: Translate, phase: VoicePhase, detail = ''): VoiceSta
     case 'heard':
       return { phase, label: t('Heard'), text: detail }
     case 'asking':
-      return { phase, label: t('Asking Lighthouse'), text: detail }
+      return { phase, label: t('Asking Rocky'), text: detail }
     case 'speaking':
       return { phase, label: t('Reading the answer'), text: detail }
     case 'missed':
       return { phase, label: t('I didn’t catch that'), text: detail || t('Press the mic and try again.') }
     case 'paused':
-      return { phase, label: t('Voice paused'), text: t('Lighthouse only reacts to “resume voice”.') }
+      return { phase, label: t('Voice paused'), text: t('Rocky only reacts to “resume voice”.') }
     case 'blocked':
       return { phase, label: t('Click anywhere to start listening'), text: t('The browser needs one click before it can use the microphone.') }
     case 'denied':

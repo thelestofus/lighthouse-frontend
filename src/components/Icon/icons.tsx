@@ -42,6 +42,7 @@ export type IconName =
   | 'panel'
   | 'plus'
   | 'question'
+  | 'rocky'
   | 'search'
   | 'send'
   | 'shield'
@@ -50,7 +51,6 @@ export type IconName =
   | 'sortAsc'
   | 'sortDesc'
   | 'sortNone'
-  | 'spark'
   | 'sync'
   | 'thumbDown'
   | 'thumbUp'
@@ -104,6 +104,7 @@ export const ICONS: Record<IconName, IconDefinition> = {
   micOff: { viewBox: 18, body: <><path d="M11.500 7.500V5a2.500 2.500 0 0 0-4.600-1.400M6.500 7v2a2.500 2.500 0 0 0 4 2M4.500 8.500a4.500 4.500 0 0 0 7.600 3.300M13.500 8.500a4.500 4.500 0 0 1-.300 1.600M9 13v2.500M3 3l12 12" /></> },
   modified: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5 11 10.500H5z" /></> },
   panel: { viewBox: 16, body: <><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6.5 2.5v11" /></> },
+  rocky: { viewBox: 24, body: <><path fill="currentColor" stroke="none" fillRule="evenodd" d="M2.4 14.8C2.4 10.1 5.9 6.2 11 5.7 16.4 5.2 21.6 8.2 21.6 13.6 21.6 18.4 17.8 21.2 12.2 21.2 6.8 21.2 2.4 19.2 2.4 14.8zM12.6 2Q14.3 8.3 19 10.6Q14.3 12.9 12.6 19.2Q10.9 12.9 6.2 10.6Q10.9 8.3 12.6 2z" /></> },
   plus: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5.300v5.400M5.300 8h5.400" /></> },
   question: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1M8 11.300v.1" /></> },
   search: { viewBox: 18, body: <><circle cx="8" cy="8" r="5.5" /><path d="m12.2 12.2 3.3 3.3" /></> },
@@ -114,7 +115,6 @@ export const ICONS: Record<IconName, IconDefinition> = {
   sortAsc: { viewBox: 16, body: <><path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" /></> },
   sortDesc: { viewBox: 16, body: <><path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" /></> },
   sortNone: { viewBox: 16, body: <><path d="M5.5 6 8 3.5 10.5 6M5.5 10 8 12.5 10.5 10" /></> },
-  spark: { viewBox: 18, body: <><path d="M9 2.5v3M9 12.5v3M2.5 9h3M12.5 9h3M4.5 4.5l2 2M11.5 11.5l2 2M13.5 4.5l-2 2M6.5 11.5l-2 2" /></> },
   sync: { viewBox: 18, body: <><path d="M15 7A6.300 6.300 0 0 0 3.500 6M3 11a6.300 6.300 0 0 0 11.500 1M3.200 2.800V6h3.200M14.800 15.200V12h-3.200" /></> },
   upload: { viewBox: 18, body: <><path d="M9 12V3M5.500 6.500 9 3l3.500 3.500M3 12v3h12v-3" /></> },
   users: { viewBox: 18, body: <><circle cx="7" cy="6" r="3" /><path d="M2 15c0-3 2-4.500 5-4.500s5 1.500 5 4.500M12 3.500a2.800 2.800 0 0 1 0 5M13.500 11c1.700.5 2.500 2 2.500 4" /></> },

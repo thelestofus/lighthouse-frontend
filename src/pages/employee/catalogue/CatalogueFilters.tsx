@@ -28,7 +28,7 @@ export function CatalogueTry({ browser, example }: { browser: CatalogueBrowser; 
     <div className={styles.try}>
       <span className={styles.tryLabel}>{t('Try')}</span>
       <Button kind="pill" onClick={browser.tryExample}>
-        <Icon name="spark" size={16} strokeWidth={1.5} />
+        <Icon name="rocky" size={16} strokeWidth={1.5} />
         {t(example)}
       </Button>
     </div>

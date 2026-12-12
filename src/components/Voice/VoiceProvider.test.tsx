@@ -104,7 +104,7 @@ describe('VoiceProvider', () => {
     expect(screen.queryByText('Não percebi')).not.toBeInTheDocument()
   })
 
-  it('drops a leading Lighthouse before asking and answers a bare call', async () => {
+  it('drops a leading Rocky before asking and answers a bare call', async () => {
     const asked = vi.fn()
     const Assistant = assistantSpy(asked)
     await renderWithProviders(
@@ -115,10 +115,10 @@ describe('VoiceProvider', () => {
       { role: 'Employee' },
     )
 
-    await utter('Lighthouse, which trainings are overdue?')
+    await utter('Rocky, which trainings are overdue?')
     await waitFor(() => expect(asked).toHaveBeenCalledWith('which trainings are overdue?'))
 
-    await utter('Lighthouse.')
+    await utter('Rocky.')
     await waitFor(() => expect(spoken.lines.at(-1)).toBe('Yes?'))
     expect(asked).toHaveBeenCalledTimes(1)
   })
@@ -132,7 +132,7 @@ describe('VoiceProvider', () => {
       { role: 'Manager' },
     )
     expect(await screen.findByText('Press the mic to talk')).toBeInTheDocument()
-    expect(screen.getByText('Then ask Lighthouse anything, in English or Portuguese.')).toBeInTheDocument()
+    expect(screen.getByText('Then ask Rocky anything, in English or Portuguese.')).toBeInTheDocument()
     expect(capture.active.at(-1)).toBe(false)
 
     await user.click(screen.getByRole('button', { name: 'Talk' }))

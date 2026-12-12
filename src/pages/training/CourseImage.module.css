@@ -84,3 +84,11 @@
   display: flex;
   gap: var(--space-8);
 }
+
+.generate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-14);
+  margin-top: var(--space-12);
+}

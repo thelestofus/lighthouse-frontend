@@ -112,9 +112,8 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
 
   const route = (text: string, language: VoiceLang) => {
     const call = addressed(text)
-    if (call?.text === '') void say('heard', t('Yes?'))
-    else if (call) handleText(call.text, call.lang)
-    else handleText(text, language)
+    if (call === '') void say('heard', t('Yes?'))
+    else handleText(call ?? text, language)
   }
 
   const handleUtterance = (utterance: Utterance) => {

@@ -1,6 +1,6 @@
 import { paths } from '../../app/paths'
 import { Button, ButtonLink } from '../../components/Button/Button'
-import { Cover } from '../../components/Cover/Cover'
+import { CourseCover } from '../../components/Cover/CourseCover'
 import { Modal } from '../../components/Modal/Modal'
 import { OkMessage } from '../../components/Toast/OkMessage'
 import { useI18n } from '../../i18n/useI18n'
@@ -23,7 +23,7 @@ function ConfirmBody({ course }: { course: CatalogueCourse }) {
     <div className={styles.enrolBody}>
       <div className={styles.enrolCourse}>
         <div className={styles.miniCover}>
-          <Cover provider={course.provider} radius={8} />
+          <CourseCover course={course} radius={8} />
         </div>
         <div className={styles.enrolText}>
           <div className={styles.enrolTitle}>{course.title}</div>

@@ -22,6 +22,16 @@ function DoneHead({ children }: { children: string }) {
   )
 }
 
+function CoverFailure({ state }: { state: CourseFormState }) {
+  const { t } = useI18n()
+  if (!state.coverFailed) return null
+  return (
+    <p role="alert" className={styles.note}>
+      {t('The course was saved, but its cover was not. Edit the course to add it again.')}
+    </p>
+  )
+}
+
 function AddedResult({ form, state }: ResultProps) {
   const { t, fmt } = useI18n()
   const { values, parsed } = state
@@ -32,6 +42,7 @@ function AddedResult({ form, state }: ResultProps) {
   return (
     <div className={styles.done}>
       <DoneHead>{t('Added to the catalogue as {0}', state.newCourseId)}</DoneHead>
+      <CoverFailure state={state} />
       <Facts
         items={[
           { label: t('Title'), value: parsed.title },
@@ -61,6 +72,7 @@ function EditedResult({ form, state }: ResultProps) {
   return (
     <div className={styles.done}>
       <DoneHead>{t('Changes saved')}</DoneHead>
+      <CoverFailure state={state} />
       <ul className={styles.changes}>
         {state.changes.map((change) => (
           <li key={change.label}>

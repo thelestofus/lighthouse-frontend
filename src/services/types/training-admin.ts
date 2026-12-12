@@ -357,6 +357,7 @@ export interface CourseForm {
   candidates: DuplicateCandidate[]
   pifor: CourseFormPifor | null
   version: number | null
+  cover?: string
 }
 
 export type ValidationState = 'Validated' | 'Pending' | 'Rejected'

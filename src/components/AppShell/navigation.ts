@@ -16,12 +16,12 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Catalogue', to: paths.employee.catalogue, icon: 'search' },
     { label: 'Requests', to: paths.employee.requests, icon: 'inbox' },
     { label: 'Certifications', to: paths.employee.certifications, icon: 'badge' },
-    { label: 'Ask Lighthouse', to: paths.employee.assistant, icon: 'spark' },
+    { label: 'Ask Rocky', to: paths.employee.assistant, icon: 'rocky' },
   ],
   Manager: [
     { label: 'My team', to: paths.manager.team, icon: 'users' },
     { label: 'Approvals', to: paths.manager.approvals, icon: 'inbox' },
-    { label: 'Ask Lighthouse', to: paths.manager.assistant, icon: 'spark' },
+    { label: 'Ask Rocky', to: paths.manager.assistant, icon: 'rocky' },
   ],
   Admin: [
     { label: 'Users', to: paths.admin.users, icon: 'users', end: true },
@@ -40,10 +40,10 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Imports', to: paths.training.imports, icon: 'upload' },
     { label: 'Rules', to: paths.training.rules, icon: 'sliders' },
     { label: 'Audit trail', to: paths.training.audit, icon: 'list' },
-    { label: 'Ask Lighthouse', to: paths.training.assistant, icon: 'spark' },
+    { label: 'Ask Rocky', to: paths.training.assistant, icon: 'rocky' },
   ],
   Finance: [
     { label: 'Approvals', to: paths.finance.approvals, icon: 'inbox' },
-    { label: 'Ask Lighthouse', to: paths.finance.assistant, icon: 'spark' },
+    { label: 'Ask Rocky', to: paths.finance.assistant, icon: 'rocky' },
   ],
 }

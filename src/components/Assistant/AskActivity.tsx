@@ -48,7 +48,7 @@ export function AskActivity({ log, phase }: { log: AskActivityLog; phase: Phase 
       <div role="status" aria-live="polite" className={styles.thinking}>
         <div className={styles.head}>
           <span aria-hidden="true" className={styles.avatar}>
-            <Icon name="spark" size={16} strokeWidth={1.6} />
+            <Icon name="rocky" size={16} strokeWidth={1.6} />
           </span>
           <span className={styles.message}>
             {t('Looking through your data')}

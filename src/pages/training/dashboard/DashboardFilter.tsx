@@ -92,7 +92,7 @@ export function DashboardFilter({ data, scope, onScope }: DashboardFilterProps) 
             apply(text)
           }}
         >
-          <Icon name="spark" size={16} strokeWidth={1.5} />
+          <Icon name="rocky" size={16} strokeWidth={1.5} />
           <label htmlFor="nl" className={styles.hidden}>
             {t('Filter in your own words')}
           </label>

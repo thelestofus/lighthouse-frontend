@@ -42,16 +42,18 @@ describe('helpers', () => {
 })
 
 describe('addressed', () => {
-  it('keeps what comes after the wake word and takes its language from it', () => {
-    expect(addressed('Lighthouse, open approvals.')).toEqual({ text: 'open approvals.', lang: 'en' })
-    expect(addressed('Hey Lighthouse open my team')).toEqual({ text: 'open my team', lang: 'en' })
-    expect(addressed('Farol, abre aprovações.')).toEqual({ text: 'abre aprovações.', lang: 'pt' })
-    expect(addressed('Olá, Farol: quem tem formações em atraso?')).toEqual({ text: 'quem tem formações em atraso?', lang: 'pt' })
-    expect(addressed('Farol.')).toEqual({ text: '', lang: 'pt' })
+  it('keeps what comes after the wake word', () => {
+    expect(addressed('Rocky, open approvals.')).toBe('open approvals.')
+    expect(addressed('Hey Rocky open my team')).toBe('open my team')
+    expect(addressed('Rocky, abre aprovações.')).toBe('abre aprovações.')
+    expect(addressed('Olá, Roque: quem tem formações em atraso?')).toBe('quem tem formações em atraso?')
+    expect(addressed('Rocky.')).toBe('')
   })
 
-  it('ignores speech that is not addressed to Lighthouse', () => {
-    expect(addressed('Abre aprovações, Farol')).toBeNull()
+  it('ignores speech that is not addressed to Rocky', () => {
+    expect(addressed('Abre aprovações, Rocky')).toBeNull()
+    expect(addressed('Lighthouse, open approvals.')).toBeNull()
+    expect(addressed('Farol, abre aprovações.')).toBeNull()
     expect(addressed('Vamos almoçar?')).toBeNull()
     expect(addressed('')).toBeNull()
   })
