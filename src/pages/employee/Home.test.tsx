@@ -17,6 +17,13 @@ describe('Employee home', () => {
     expect(screen.getByText('Due 15/12/2026')).toBeInTheDocument()
   })
 
+  it('shows every course button as a main button, not only the first card', async () => {
+    await renderWithProviders(<Home />, { role: 'Employee', route: '/employee' })
+    const starts = await screen.findAllByRole('link', { name: /^(Start|Continue) / })
+    expect(starts).toHaveLength(6)
+    for (const start of starts) expect(start).toHaveClass('main')
+  })
+
   it('opens the evidence behind the total time', async () => {
     const user = userEvent.setup()
     await renderWithProviders(<Home />, { role: 'Employee', route: '/employee' })

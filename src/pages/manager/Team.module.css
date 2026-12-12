@@ -48,17 +48,6 @@
   font-weight: var(--weight-semibold);
 }
 
-.elsewhere {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.elsewhereLink {
-  color: var(--color-muted);
-  text-decoration: underline;
-  text-underline-offset: var(--size-3);
-}
-
 .section {
   display: flex;
   flex-direction: column;

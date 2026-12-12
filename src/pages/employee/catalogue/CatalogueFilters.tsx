@@ -7,6 +7,11 @@ import { providerLabel } from '../../../services/types/employee-records'
 import type { Catalogue } from '../../../services/types/employee-records'
 import styles from '../Catalogue.module.css'
 
+const PRICE_OPTIONS = [
+  { value: 'free', label: 'Free' },
+  { value: 'paid', label: 'Paid' },
+] as const
+
 const DURATION_OPTIONS = [
   { value: 'known', label: 'Duration known' },
   { value: 'missing', label: 'Duration missing' },
@@ -56,6 +61,13 @@ export function CatalogueFilters({ browser, catalogue }: { browser: CatalogueBro
           value={filters.duration}
           onChange={(value) => browser.setFilter('duration', value)}
           minWidth={180}
+        />
+        <Select
+          label={t('Price')}
+          options={[{ value: '', label: t('Free and paid') }, ...PRICE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }))]}
+          value={filters.price}
+          onChange={(value) => browser.setFilter('price', value)}
+          minWidth={160}
         />
         {browser.narrowed && (
           <Button kind="ghost" size="sm" onClick={browser.clearAll}>

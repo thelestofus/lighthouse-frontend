@@ -154,7 +154,7 @@ export interface TrainingSummary {
   dueSoonDays: number
 }
 
-export type MyTrainingTabKey = 'todo' | 'rec' | 'path' | 'done' | 'acc'
+export type MyTrainingTabKey = 'todo' | 'rec' | 'vol' | 'path' | 'done' | 'acc'
 
 export interface MyTrainingTab {
   key: MyTrainingTabKey

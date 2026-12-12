@@ -38,8 +38,8 @@ function ImportsContent({ data, onImported }: { data: ImportsData; onImported: (
   const [diagnosticId, setDiagnosticId] = useState(data.initial.diagnosticId)
   const [tab, setTab] = useState<'files' | 'diagnostics'>('files')
   const upload = useImportUpload(onImported)
-  const file = data.files.find((item) => item.id === fileId) ?? data.files[0]
-  const diagnostic = data.diagnostics.find((item) => item.id === diagnosticId) ?? data.diagnostics[0]
+  const file = data.files.find((item) => item.id === fileId) ?? data.files.at(0)
+  const diagnostic = data.diagnostics.find((item) => item.id === diagnosticId) ?? data.diagnostics.at(0)
   const { unresolved } = data
   const close = () => setOverlay(null)
   const open = (id: string, setId: (id: string) => void, next: Overlay) => {
@@ -96,8 +96,8 @@ function ImportsContent({ data, onImported }: { data: ImportsData; onImported: (
           )}
         </TabPanel>
       </div>
-      <FileDialog file={file} open={overlay === 'file'} onClose={close} onShowUnresolved={() => setOverlay('unresolved')} />
-      <DiagnosticDialog item={diagnostic} open={overlay === 'diagnostic'} onClose={close} />
+      {file && <FileDialog file={file} open={overlay === 'file'} onClose={close} onShowUnresolved={() => setOverlay('unresolved')} />}
+      {diagnostic && <DiagnosticDialog item={diagnostic} open={overlay === 'diagnostic'} onClose={close} />}
       <UploadDialog open={overlay === 'upload'} hints={data.uploadHints} upload={upload} onClose={close} />
       <Drawer open={overlay === 'unresolved'} onClose={close} title={t('Unresolved people')}>
         <EvidencePanel

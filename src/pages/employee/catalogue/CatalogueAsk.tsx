@@ -6,6 +6,7 @@ import { useI18n } from '../../../i18n/useI18n'
 import { readCatalogueAsk } from '../../../lib/catalogueAsk'
 import type { CatalogueUnderstood } from '../../../lib/catalogueAsk'
 import { buildIndex, searchCatalogue } from '../../../lib/catalogueSearch'
+import type { CataloguePrice } from '../../../lib/catalogueSearch'
 import { providerLabel } from '../../../services/types/employee-records'
 import type { Catalogue } from '../../../services/types/employee-records'
 import styles from './CatalogueAsk.module.css'
@@ -17,12 +18,19 @@ const DURATION_LABELS: Record<string, string> = {
   h3: '3 h or more',
 }
 
+const PRICE_LABELS: Record<CataloguePrice, string> = {
+  '': 'Free and paid',
+  free: 'Free',
+  paid: 'Paid',
+}
+
 function useUnderstoodText() {
   const { t } = useI18n()
   return (item: CatalogueUnderstood): string => {
     if (item.kind === 'provider') return providerLabel(item.value)
     if (item.kind === 'category') return t(item.value)
     if (item.kind === 'duration') return t(DURATION_LABELS[item.value] ?? item.value)
+    if (item.kind === 'price') return t(PRICE_LABELS[item.value])
     if (item.kind === 'shortest') return t('Shortest first')
     return t('About “{0}”', item.value)
   }
@@ -48,7 +56,7 @@ export function CatalogueAsk({ browser, catalogue }: { browser: CatalogueBrowser
   const applyRules = (request: string) => {
     const reading = readCatalogueAsk(request, { providers: catalogue.providers, categories: catalogue.categories, index })
     if (reading.kind === 'unknown') {
-      setStatus(t('I could not turn that into a filter. Try a subject, a platform such as LinkedIn, or a duration such as under 1 hour.'))
+      setStatus(t('I could not turn that into a filter. Try a subject, a platform such as LinkedIn, a duration such as under 1 hour, or free or paid.'))
       return
     }
     const found = (filters: typeof reading.filters) => searchCatalogue(index, filters, []).rows.length

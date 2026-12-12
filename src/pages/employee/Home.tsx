@@ -18,6 +18,7 @@ import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useEmployeeHome } from '../../hooks/useEmployeeHome'
 import { useHomeExplanation } from '../../hooks/useHomeExplanation'
+import { useReturnState } from '../../hooks/useReturnState'
 import { useI18n } from '../../i18n/useI18n'
 import { nextCards, startCards, startHours } from '../../services/home'
 import type { EmployeeHome, HomeCard } from '../../services/home'
@@ -25,8 +26,9 @@ import styles from './Home.module.css'
 
 type Panel = 'why' | 'hours' | 'date'
 
-function CourseCard({ card, primary }: { card: HomeCard; primary: boolean }) {
+function CourseCard({ card }: { card: HomeCard }) {
   const { t, fmt } = useI18n()
+  const back = useReturnState()
   const meta = [card.durationHours === null ? null : fmt.duration(card.durationHours), card.due ? t(card.overdue ? 'Was due {0}' : 'Due {0}', fmt.date(card.due)) : null]
     .filter((part) => part !== null)
     .join(' · ')
@@ -41,7 +43,7 @@ function CourseCard({ card, primary }: { card: HomeCard; primary: boolean }) {
         <div className={styles.startTitle}>{card.title}</div>
         {meta && <div className={styles.startMeta}>{meta}</div>}
       </div>
-      <ButtonLink to={paths.employee.course(card.courseId)} kind={primary ? 'main' : 'out'} full ariaLabel={t(card.progress > 0 ? 'Continue {0}' : 'Start {0}', card.title)}>
+      <ButtonLink to={paths.employee.course(card.courseId)} state={back} kind="main" full ariaLabel={t(card.progress > 0 ? 'Continue {0}' : 'Start {0}', card.title)}>
         {t(card.progress > 0 ? 'Continue' : 'Start')}
       </ButtonLink>
     </div>
@@ -71,8 +73,8 @@ function HomeContent({ home, open }: { home: EmployeeHome; open: (panel: Panel) 
           subtitle={tr('Start with these three. They take {0} in total.', <NumButton onClick={() => open('hours')}>{fmt.duration(startHours(home))}</NumButton>)}
         />
         <Grid min={260}>
-          {startCards(home).map((card, index) => (
-            <CourseCard key={card.courseId} card={card} primary={index === 0} />
+          {startCards(home).map((card) => (
+            <CourseCard key={card.courseId} card={card} />
           ))}
         </Grid>
       </Stack>
@@ -81,7 +83,7 @@ function HomeContent({ home, open }: { home: EmployeeHome; open: (panel: Panel) 
           <Subheading title={t('Then')} />
           <Grid min={260}>
             {later.map((card) => (
-              <CourseCard key={card.courseId} card={card} primary={false} />
+              <CourseCard key={card.courseId} card={card} />
             ))}
           </Grid>
         </section>

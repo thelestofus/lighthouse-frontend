@@ -152,10 +152,11 @@ export function recommendationsOf(assignments: readonly ApiAssignment[]): Recomm
     }))
 }
 
-function tabsOf(obligations: ObligationsResponse, recommendations: number, paths: number): MyTrainingTab[] {
+function tabsOf(obligations: ObligationsResponse, recommendations: number, voluntary: number, paths: number): MyTrainingTab[] {
   return [
     { key: 'todo', count: obligations.todo.length },
     { key: 'rec', count: recommendations },
+    { key: 'vol', count: voluntary },
     { key: 'path', count: paths },
     { key: 'done', count: obligations.completed.length },
     { key: 'acc', count: 0 },
@@ -165,11 +166,12 @@ function tabsOf(obligations: ObligationsResponse, recommendations: number, paths
 export function buildMyTraining(obligations: ObligationsResponse, learning: MyLearning): MyTrainingView {
   const { referenceDate } = obligations.context
   const recommendations = recommendationsOf(learning.assignments)
+  const voluntary = voluntaryOf(learning.assignments)
   const accepted = learning.assignments.filter((item) => item.type === 'RECOMMENDED' && item.state === 'ACCEPTED').map((item) => item.id)
   const access = platformsOf(learning.access, learning.activity).map((item) => accessFromApi(item, obligations, learning.activity))
   return {
     ...obligations,
-    tabs: tabsOf(obligations, recommendations.length, learning.paths.length),
+    tabs: tabsOf(obligations, recommendations.length, voluntary.length, learning.paths.length),
     initial: {
       tab: 'todo',
       pageSize: 10,
@@ -180,7 +182,7 @@ export function buildMyTraining(obligations: ObligationsResponse, learning: MyLe
       toast: null,
     },
     recommendations,
-    voluntary: voluntaryOf(learning.assignments),
+    voluntary,
     paths: learning.paths.map(pathFromApi),
     access,
     openOnPlatformWithoutLicence: withoutLicence(access, obligations),

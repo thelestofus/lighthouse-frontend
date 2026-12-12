@@ -3,6 +3,7 @@ import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../..
 import type { Column, FilterControl } from '../../../components/DataTable'
 import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
+import { useReturnState } from '../../../hooks/useReturnState'
 import { useI18n } from '../../../i18n/useI18n'
 import { distinctValues, toOptions } from '../../../lib/options'
 import { textSortValue } from '../../../lib/sort'
@@ -20,6 +21,7 @@ export interface TodoPanelProps {
 
 export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps) {
   const { t, fmt } = useI18n()
+  const back = useReturnState()
   const columns: Column<TodoTraining>[] = [
     {
       id: 'title',
@@ -27,7 +29,7 @@ export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps
       width: 44,
       render: (row) => (
         <>
-          <CellLink to={paths.employee.course(row.id)}>{row.title}</CellLink>
+          <CellLink to={paths.employee.course(row.id)} state={back}>{row.title}</CellLink>
           <CellSub>{t('{0} · {1} complete', row.provider, fmt.percent(row.percentComplete, 0))}</CellSub>
         </>
       ),
@@ -74,7 +76,7 @@ export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps
       caption={t('Mandatory trainings to do')}
       searchPlaceholder={t('Search trainings')}
       filters={filters}
-      rowTarget={(row) => ({ href: paths.employee.course(row.id) })}
+      rowTarget={(row) => ({ href: paths.employee.course(row.id), state: back })}
     />
   )
 }

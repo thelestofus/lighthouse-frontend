@@ -6,6 +6,7 @@ const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="
 
 export interface RowTarget {
   href?: string
+  state?: unknown
   onOpen?: () => void
 }
 
@@ -17,7 +18,7 @@ function ignored(event: MouseEvent<HTMLTableRowElement>): boolean {
   return Boolean(window.getSelection()?.toString())
 }
 
-function HrefRow({ href, children }: { href: string; children: ReactNode }) {
+function HrefRow({ href, state, children }: { href: string; state?: unknown; children: ReactNode }) {
   const navigate = useNavigate()
   const onClick = (event: MouseEvent<HTMLTableRowElement>) => {
     if (ignored(event)) return
@@ -25,7 +26,7 @@ function HrefRow({ href, children }: { href: string; children: ReactNode }) {
       window.open(href, '_blank', 'noopener')
       return
     }
-    navigate(href)
+    navigate(href, { state })
   }
   return (
     <tr className={styles.row} onClick={onClick}>
@@ -46,7 +47,7 @@ function OpenRow({ onOpen, children }: { onOpen: () => void; children: ReactNode
 }
 
 export function TableRow({ target, children }: { target?: RowTarget; children: ReactNode }) {
-  if (target?.href) return <HrefRow href={target.href}>{children}</HrefRow>
+  if (target?.href) return <HrefRow href={target.href} state={target.state}>{children}</HrefRow>
   if (target?.onOpen) return <OpenRow onOpen={target.onOpen}>{children}</OpenRow>
   return <tr>{children}</tr>
 }

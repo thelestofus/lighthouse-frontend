@@ -2,7 +2,7 @@ import type { Role } from '../services/session'
 
 const id = (value: string): string => encodeURIComponent(value)
 
-export type TrainingTab = 'todo' | 'recommended' | 'path' | 'completed' | 'access'
+export type TrainingTab = 'todo' | 'recommended' | 'voluntary' | 'path' | 'completed' | 'access'
 
 export const paths = {
   signIn: '/sign-in',

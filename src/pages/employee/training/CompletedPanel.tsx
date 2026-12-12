@@ -3,6 +3,7 @@ import { CellLink, CellSub, DataTable, useTableState } from '../../../components
 import type { Column, FilterControl } from '../../../components/DataTable'
 import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
+import { useReturnState } from '../../../hooks/useReturnState'
 import { useI18n } from '../../../i18n/useI18n'
 import { distinctValues, toOptions } from '../../../lib/options'
 import { textSortValue } from '../../../lib/sort'
@@ -19,6 +20,7 @@ export interface CompletedPanelProps {
 
 export function CompletedPanel({ rows, sort, pageSize, openEvidence }: CompletedPanelProps) {
   const { t, fmt } = useI18n()
+  const back = useReturnState()
   const columns: Column<CompletedTraining>[] = [
     {
       id: 'title',
@@ -26,7 +28,7 @@ export function CompletedPanel({ rows, sort, pageSize, openEvidence }: Completed
       width: 48,
       render: (row) => (
         <>
-          <CellLink to={paths.employee.course(row.id)}>{row.title}</CellLink>
+          <CellLink to={paths.employee.course(row.id)} state={back}>{row.title}</CellLink>
           <CellSub>{row.provider}</CellSub>
         </>
       ),
@@ -71,7 +73,7 @@ export function CompletedPanel({ rows, sort, pageSize, openEvidence }: Completed
       caption={t('Completed mandatory trainings')}
       searchPlaceholder={t('Search trainings')}
       filters={filters}
-      rowTarget={(row) => ({ href: paths.employee.course(row.id) })}
+      rowTarget={(row) => ({ href: paths.employee.course(row.id), state: back })}
     />
   )
 }

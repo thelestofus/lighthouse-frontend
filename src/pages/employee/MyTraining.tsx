@@ -95,7 +95,7 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
   if (panelId && panelId !== shownId) setShownId(panelId)
   const evidence = view.evidence.find((item) => item.id === shownId)
   const { summary } = view
-  const labels = { todo: t('Mandatory'), rec: t('Recommended'), path: t('Learning path'), done: t('Completed'), acc: t('Platform access') }
+  const labels = { todo: t('Mandatory'), rec: t('Recommended'), vol: t('Voluntary enrolments'), path: t('Learning path'), done: t('Completed'), acc: t('Platform access') }
 
   return (
     <>
@@ -115,7 +115,6 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
               <>
                 <Intro text={t('Mandatory. Each one counts for your compliance.')} />
                 <TodoPanel rows={view.todo} sort={view.initial.sorts.todo} pageSize={view.initial.pageSize} openEvidence={setPanelId} />
-                {view.voluntary.length > 0 && <VoluntaryPanel rows={view.voluntary} />}
               </>
             )}
             {tab === 'rec' && (
@@ -134,6 +133,16 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
                   <EmptyState title={t('No recommendations yet')} text={t('Your manager has not recommended any course.')} />
                 ) : (
                   <RecommendedPanel rows={view.recommendations} accepted={flow.accepted} manager={view.context.manager} referenceDate={view.context.referenceDate} onAccept={flow.pick} />
+                )}
+              </>
+            )}
+            {tab === 'vol' && (
+              <>
+                <Intro text={t('Free courses you joined yourself. They do not count for your compliance.')} />
+                {view.voluntary.length === 0 ? (
+                  <EmptyState title={t('No voluntary enrolments yet')} text={t('Free courses you enrol in from the catalogue appear here.')} />
+                ) : (
+                  <VoluntaryPanel rows={view.voluntary} pageSize={view.initial.pageSize} />
                 )}
               </>
             )}

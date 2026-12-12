@@ -9,6 +9,7 @@ import styles from './TrainingTabs.module.css'
 export const TAB_ROUTES: Record<MyTrainingTabKey, TrainingTab> = {
   todo: 'todo',
   rec: 'recommended',
+  vol: 'voluntary',
   path: 'path',
   done: 'completed',
   acc: 'access',
