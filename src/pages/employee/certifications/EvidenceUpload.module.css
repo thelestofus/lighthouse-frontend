@@ -1,0 +1,4 @@
+.failure {
+  margin: var(--space-14) 0 0;
+  color: var(--color-red);
+}

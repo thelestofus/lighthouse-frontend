@@ -1,5 +1,5 @@
 {
-  "runId": "491b280e-ff42-48b1-92da-b2a8ea572c81",
+  "runId": "ad16ded2-a194-4c82-a90d-6429a00aa172",
   "referenceDate": "2026-12-10",
   "interval": {
     "from": "2026-01-01",
@@ -15,6 +15,163 @@
   },
   "scopes": {
     "all": {
+      "headline": {
+        "rate": 4.18,
+        "people": 52,
+        "population": 1244,
+        "hoursToClear": 5297.949705,
+        "nonCompliant": 1192,
+        "atRisk": 20,
+        "compliant": 32,
+        "unresolved": 2,
+        "obligations": {
+          "rate": 9.72,
+          "count": 851,
+          "total": 8752,
+          "courseRate": {
+            "from": 0.0,
+            "to": 100.0
+          }
+        }
+      },
+      "status": {
+        "completed": 952,
+        "inProgress": 222,
+        "notStarted": 555,
+        "missingHours": 697
+      },
+      "kpis": [
+        {
+          "key": "req",
+          "kpi": "TRAINING_REQUESTS",
+          "unit": "count",
+          "value": 80.0,
+          "rows": []
+        },
+        {
+          "key": "impl",
+          "kpi": "IMPLEMENTED_TRAININGS",
+          "unit": "count",
+          "value": 0.0,
+          "rows": []
+        },
+        {
+          "key": "rate",
+          "kpi": "IMPLEMENTATION_RATE",
+          "unit": "percent",
+          "value": null,
+          "rows": [
+            {
+              "label": "Numerator",
+              "value": 0,
+              "digits": 0
+            },
+            {
+              "label": "Denominator",
+              "value": 0,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "hours",
+          "kpi": "TOTAL_TRAINING_HOURS",
+          "unit": "hours",
+          "value": 730.21251,
+          "rows": [
+            {
+              "label": "Records with missing hours",
+              "value": 697,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "avg",
+          "kpi": "AVERAGE_TRAINING_HOURS",
+          "unit": "hours",
+          "value": 0.5860453531,
+          "rows": [
+            {
+              "label": "Total hours",
+              "value": 730.21251,
+              "digits": 4
+            },
+            {
+              "label": "Active people",
+              "value": 1246,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "dist",
+          "kpi": "DISTINCT_COURSES",
+          "unit": "count",
+          "value": 372.0,
+          "rows": []
+        },
+        {
+          "key": "part",
+          "kpi": "INDIVIDUAL_PARTICIPATIONS",
+          "unit": "count",
+          "value": 1416.0,
+          "rows": []
+        },
+        {
+          "key": "status",
+          "kpi": "TRAINING_STATUS",
+          "unit": "records",
+          "value": 1729.0,
+          "rows": [
+            {
+              "label": "Completed",
+              "value": 952,
+              "digits": 0
+            },
+            {
+              "label": "In Progress",
+              "value": 222,
+              "digits": 0
+            },
+            {
+              "label": "Not Started",
+              "value": 555,
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "key": "comp",
+          "kpi": "EMPLOYEE_RATE",
+          "unit": "percent",
+          "value": 4.18,
+          "rows": [
+            {
+              "label": "Compliant",
+              "value": 32,
+              "digits": 0
+            },
+            {
+              "label": "At Risk",
+              "value": 20,
+              "digits": 0
+            },
+            {
+              "label": "Non-Compliant",
+              "value": 1192,
+              "digits": 0
+            },
+            {
+              "label": "Unresolved",
+              "value": 2,
+              "digits": 0
+            }
+          ]
+        }
+      ]
+    },
+    "cacib": {
       "headline": {
         "rate": 7.1,
         "people": 13,
@@ -56,8 +213,19 @@
           "key": "rate",
           "kpi": "IMPLEMENTATION_RATE",
           "unit": "percent",
-          "value": 0.0,
-          "rows": []
+          "value": null,
+          "rows": [
+            {
+              "label": "Numerator",
+              "value": 0,
+              "digits": 0
+            },
+            {
+              "label": "Denominator",
+              "value": 0,
+              "digits": 0
+            }
+          ]
         },
         {
           "key": "hours",

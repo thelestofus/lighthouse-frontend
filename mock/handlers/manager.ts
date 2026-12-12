@@ -137,6 +137,14 @@ function person(personId: string): MockReply {
   return { status: 200, body: { personId, profile, headline, recoveryPlan, obligations: obligations.map(toApiObligation) } }
 }
 
+export function openDeadlinesOf(personId: string): Map<string, string> | null {
+  const inTeam = readFixture<TeamFile>('team.json').rows.some((row) => row.id === personId)
+  const record = readFixture<Record<string, PersonFile>>('person-detail.json')[personId]
+  if (!inTeam || !record) return null
+  const open = record.obligations.filter((obligation) => obligation.completedOn === null)
+  return new Map(open.map((obligation) => [obligation.courseId, obligation.dueDate]))
+}
+
 export const managerRoutes: MockRoute[] = [
   { method: 'GET', pattern: '/api/learning/certifications/team', roles: ['manager'], handle: teamCertifications },
   { method: 'GET', pattern: '/api/learning/platform-access/team', roles: ['manager'], handle: teamPlatformAccess },

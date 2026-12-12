@@ -17,10 +17,10 @@ import type {
   TrainingStatusCounts,
 } from './types/training-ops'
 
-const COMPANY_SCOPE_KEY = 'all'
 const FILTER_EXAMPLE = 'CACIB people this year'
 const CACIB = 'CACIB'
 const TRACE_PAGE_SIZE = 10
+const TRACEABLE_KEYS: readonly KpiKey[] = ['hours', 'avg', 'dist', 'part', 'status', 'comp']
 
 interface RawKpi {
   key: KpiKey
@@ -81,7 +81,8 @@ function businessUnitOf(scope: DashboardScope): string | null {
 
 function mapKpi(raw: RawKpi): DashboardKpi {
   const definition = KPI_DEFINITIONS[raw.key]
-  return { key: raw.key, kpi: raw.kpi, title: definition.title, unit: raw.unit, value: raw.value, how: definition.how, rows: raw.rows, source: null, narrative: null }
+  const kpi = TRACEABLE_KEYS.includes(raw.key) ? raw.kpi : undefined
+  return { key: raw.key, kpi, title: definition.title, unit: raw.unit, value: raw.value, how: definition.how, rows: raw.rows, source: null, narrative: null }
 }
 
 function mapStatus(raw: RawStatus | null): TrainingStatusCounts | null {
@@ -94,8 +95,8 @@ function mapScope(raw: RawScope): DashboardScopeData {
 }
 
 export function mapDashboard(raw: RawDashboard, requested: DashboardScope = 'all'): DashboardData {
-  const scope = raw.scopes[requested] ?? raw.scopes[COMPANY_SCOPE_KEY]
-  if (!scope) throw new Error('The dashboard response has no scope')
+  const scope = raw.scopes[requested]
+  if (!scope) throw new Error(`The dashboard response has no ${requested} scope`)
   return {
     referenceDate: raw.referenceDate,
     interval: raw.interval,

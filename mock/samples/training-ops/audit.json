@@ -1,581 +1,337 @@
 {
- "referenceDate": "2026-12-12",
- "entries": [
-  {
-   "id": "ed067810-4172-4048-af29-46c43c1859b5",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "66364b2d-4a7b-4e6f-a116-f4b2da4162de",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8755",
-    "runId": "1cdc83b8-1b81-420d-b4a0-e5b6c3a21a22"
-   }
-  },
-  {
-   "id": "9df9ed96-974a-4b81-9688-59a1bc3d3b13",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "b2f44d65-8ab8-4336-a09c-8f158f6ab762",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "ce465903-5931-4e2b-8d92-baa4f58491d5",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8755",
-    "runId": "33187b4f-57e8-4c9b-815a-69653440b8f9"
-   }
-  },
-  {
-   "id": "617dd510-a27f-4c75-9522-0e937a5d8c0c",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "9142d76b-46d0-4914-891b-4306cccd1d2b",
-   "date": "2026-12-12",
-   "time": "00:14",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8755",
-    "runId": "fa11e0ea-4372-48f7-a0b5-e3854368aa7b"
-   }
-  },
-  {
-   "id": "e03e2f85-0641-4f34-b031-269b05a692b4",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8754",
-    "runId": "e8ae7bfa-2d5d-4b3d-875c-ea2594b9226f"
-   }
-  },
-  {
-   "id": "5db80cfc-7871-4dba-9a84-08e05f9b289d",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8754",
-    "runId": "23f0682d-9c18-47a6-91e8-b1517e5a895b"
-   }
-  },
-  {
-   "id": "8ea32510-f987-45ad-9d0c-b9f5afbd31a3",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8753",
-    "runId": "20368363-a21c-4a05-963a-d111e46b39bf"
-   }
-  },
-  {
-   "id": "9bc1fbb9-6a14-4094-ad64-636406bbf1ac",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8752",
-    "runId": "9982fb8c-731a-486e-93e5-9b8a1d291e87"
-   }
-  },
-  {
-   "id": "e4f9374f-3a3e-44a3-8395-5477c2da357d",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8734",
-    "runId": "a78026c2-ee5c-4f32-b0ca-3b30046fe470"
-   }
-  },
-  {
-   "id": "4926ac7d-2c8d-48c9-bb9b-9758a808504b",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "48532c46-3935-410b-b0f1-cdd784387b33",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "4e914a96-361d-4e6f-826a-b6b31abd8bb2",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8709",
-    "runId": "a76a0823-2372-411d-a4a9-f58178803f47"
-   }
-  },
-  {
-   "id": "4baf9fb0-e2f0-4a97-8fef-d4ea75d795f9",
-   "date": "2026-12-12",
-   "time": "00:13",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "48532c46-3935-410b-b0f1-cdd784387b33",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "ce532fd3-f072-4112-9445-8e22245bc573",
-   "date": "2026-12-12",
-   "time": "00:12",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "48fe9126-2a12-4713-922a-c11c0d5c6491",
-   "date": "2026-12-12",
-   "time": "00:12",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8628",
-    "runId": "77eca74d-d0bb-4a22-a368-f3f6f684a023"
-   }
-  },
-  {
-   "id": "bf3346fb-7853-40aa-8598-bb0bdd8dd65c",
-   "date": "2026-12-12",
-   "time": "00:12",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "520949f7-ece8-4a81-8730-1f23079a28eb",
-   "date": "2026-12-11",
-   "time": "23:54",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "b9641534-41e6-4381-9a6b-4a6745d33a4e",
-   "date": "2026-12-11",
-   "time": "23:54",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8628",
-    "runId": "0e4b1b0f-7033-4822-80d5-893e011c849a"
-   }
-  },
-  {
-   "id": "0787b684-ad8b-4447-8b72-1757f92b3b26",
-   "date": "2026-12-11",
-   "time": "23:54",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "8006ac70-38e8-430c-90fb-f1d11999f0c3",
-   "date": "2026-12-11",
-   "time": "23:37",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IFCAM_SYNC_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "fieldChanges": "2006",
-    "syncId": "59a85292-7cec-451f-9296-5309c52eabd4"
-   }
-  },
-  {
-   "id": "8a19215f-5a28-4c07-ae40-71adbff2c0dd",
-   "date": "2026-12-11",
-   "time": "23:37",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IFCAM_SYNC_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "fieldChanges": "2006",
-    "syncId": "cdc6e4f0-d3d6-4eef-adbd-d46f96eb3ac5"
-   }
-  },
-  {
-   "id": "1bc03fe6-c621-4c71-a2bc-e6a8ef11d4a0",
-   "date": "2026-12-11",
-   "time": "22:57",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "CALCULATION_RUN",
-   "targetType": "SCENARIO",
-   "targetId": "00000000-0000-0000-0000-000000000001",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "obligations": "8628",
-    "runId": "ab05891a-4e42-44a1-879d-672b3dd141c8"
-   }
-  },
-  {
-   "id": "eeb4906a-a81a-4300-9509-d3812d342451",
-   "date": "2026-12-11",
-   "time": "22:48",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "c41edf40-31c4-4241-928a-dc29b234275d",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "af0ba058-011d-49bd-aa02-86313b54c7c9",
-   "date": "2026-12-11",
-   "time": "22:48",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "c41edf40-31c4-4241-928a-dc29b234275d",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "c98387fe-cb3c-4523-abf9-7e7b9a4a9dc4",
-   "date": "2026-12-11",
-   "time": "22:48",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "3baf6406-e77b-4fbb-bc00-81e27bafa6e4",
-   "date": "2026-12-11",
-   "time": "22:48",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "053ffbc6-490f-4f9e-ac65-6e4cfc27f6de",
-   "date": "2026-12-11",
-   "time": "22:43",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_FAILED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-   "outcome": "failure",
-   "before": null,
-   "after": null,
-   "details": {
-    "errorClass": "XmlValueOutOfRangeException"
-   }
-  },
-  {
-   "id": "821f7c2b-b72e-401d-bcb3-de3935c66847",
-   "date": "2026-12-11",
-   "time": "22:43",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "6f95afc5-9a91-4e45-b684-0894da18c04a",
-   "date": "2026-12-11",
-   "time": "22:43",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_FAILED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-   "outcome": "failure",
-   "before": null,
-   "after": null,
-   "details": {
-    "errorClass": "XmlValueOutOfRangeException"
-   }
-  },
-  {
-   "id": "8cd33308-7d19-4a88-9fbe-2b78361d7d5f",
-   "date": "2026-12-11",
-   "time": "22:43",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "20"
-   }
-  },
-  {
-   "id": "85edf40b-2f55-49b5-b9dc-3c51b85ef6b6",
-   "date": "2026-12-11",
-   "time": "22:31",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "c594e425-c130-415d-8c57-457bf043fbc3",
-   "date": "2026-12-11",
-   "time": "22:31",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "3"
-   }
-  },
-  {
-   "id": "f64dd988-2580-4ee4-a148-1b5f7186eea5",
-   "date": "2026-12-11",
-   "time": "22:31",
-   "actor": "compliance",
-   "role": "System",
-   "eventType": "IMPORT_COMPLETED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {}
-  },
-  {
-   "id": "dce51749-be52-4fcc-b832-a42574eedbff",
-   "date": "2026-12-11",
-   "time": "22:31",
-   "actor": "pedro.almeida.training",
-   "role": "Training",
-   "eventType": "IMPORT_REQUESTED",
-   "targetType": "IMPORT_BATCH",
-   "targetId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-   "outcome": "success",
-   "before": null,
-   "after": null,
-   "details": {
-    "filesTotal": "3"
-   }
-  }
- ],
- "page": 0,
- "size": 50,
- "totalItems": 36,
- "totalPages": 1
+  "referenceDate": "2026-12-12",
+  "entries": [
+    {
+      "id": "e56eb712-e4b5-45b1-9728-e15143b1bab4",
+      "date": "2026-12-12",
+      "time": "01:00",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "ad16ded2-a194-4c82-a90d-6429a00aa172"
+      }
+    },
+    {
+      "id": "348d34b2-2361-43e8-818d-9a5aee523212",
+      "date": "2026-12-12",
+      "time": "01:00",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "eb56be85-dd05-4f80-9827-b438b54070cc"
+      }
+    },
+    {
+      "id": "dff78298-2705-4d09-bf88-39574497a15f",
+      "date": "2026-12-12",
+      "time": "00:59",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "551edbd5-4a8a-41e8-92c2-a8c20e8a675b"
+      }
+    },
+    {
+      "id": "7fea0d51-4046-4003-94e3-e957e79cbd9d",
+      "date": "2026-12-12",
+      "time": "00:58",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "08a9821b-6c7e-4cab-be71-74333b180903"
+      }
+    },
+    {
+      "id": "19cc2ec9-2f02-4906-9d9c-21693c0f174d",
+      "date": "2026-12-12",
+      "time": "00:53",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "591b9bea-b2e8-4cae-b9ac-12b274c197a6"
+      }
+    },
+    {
+      "id": "1a79f9f5-f6ff-4fea-90e4-3a85878502b8",
+      "date": "2026-12-12",
+      "time": "00:52",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "8ac2f04d-7558-4b82-a99b-1f069a535f72"
+      }
+    },
+    {
+      "id": "e2a8fcc8-68f6-442a-934a-981fe1e94973",
+      "date": "2026-12-12",
+      "time": "00:35",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "dbba11a1-269d-4ea8-9571-70cbe9997bd6"
+      }
+    },
+    {
+      "id": "caee0fe3-7d15-404d-8f3e-8dc7633d9c56",
+      "date": "2026-12-12",
+      "time": "00:33",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "b409f704-a90d-400b-a9cd-2b0761989761"
+      }
+    },
+    {
+      "id": "3647ea58-f9c1-4050-85c1-9bd49054de49",
+      "date": "2026-12-12",
+      "time": "00:19",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8752",
+        "runId": "7c5370ff-fab4-4e40-b6b0-28f7f34db7f2"
+      }
+    },
+    {
+      "id": "98b22420-7144-4247-a530-3ef207b2b3ba",
+      "date": "2026-12-12",
+      "time": "00:19",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8709",
+        "runId": "5ab53912-1848-494b-b105-57d433fadbe9"
+      }
+    },
+    {
+      "id": "f8e9922d-94c8-4fde-9a44-2b798e18364e",
+      "date": "2026-12-12",
+      "time": "00:18",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "IMPORT_COMPLETED",
+      "event": "import.completed",
+      "targetType": "IMPORT_BATCH",
+      "targetId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": "20261118_Extract_IFCAM - Copia.csv, DetailsColonnes_FichierFluxAnnuaireIFCAM.xlsx, IFCAM_PIFOR_Training_List_2026.xlsx, KLx360_Employee_ 18 Nov 2026 15_15.xlsx, LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv, Pluralsight_CourseSummary_202610.csv, Referencial_IFCAM_Structure_2026.xlsx, generic_KLx_AC_PIFOR_20261106.csv, Certifications.csv, Employee_Contract_History.csv, Employee_Movements.csv, Learning_Path_Assignments.csv, Learning_Paths.csv, PIFOR_Course_Mapping.csv, Platform_Access.csv, Supplementary_Learning_Activity.csv, Training_Approvals.csv, Training_Assignments.csv, Training_Catalogue.csv, Training_Requests.csv",
+      "sourceRow": null,
+      "period": "2026-09-30/2026-10-31, 2026-10-01/2026-10-31",
+      "details": {}
+    },
+    {
+      "id": "c9cda10a-ba9c-46fa-b52e-db059869cb63",
+      "date": "2026-12-12",
+      "time": "00:18",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8628",
+        "runId": "391869dc-87d6-45ef-b6b9-80d3b10cbd65"
+      }
+    },
+    {
+      "id": "6e0ace3c-8eb6-4319-95be-5ebbf4cef398",
+      "date": "2026-12-12",
+      "time": "00:18",
+      "actor": "pedro.almeida.training",
+      "role": "Training",
+      "eventType": "IMPORT_REQUESTED",
+      "event": "import.requested",
+      "targetType": "IMPORT_BATCH",
+      "targetId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": "20261118_Extract_IFCAM - Copia.csv, DetailsColonnes_FichierFluxAnnuaireIFCAM.xlsx, IFCAM_PIFOR_Training_List_2026.xlsx, KLx360_Employee_ 18 Nov 2026 15_15.xlsx, LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv, Pluralsight_CourseSummary_202610.csv, Referencial_IFCAM_Structure_2026.xlsx, generic_KLx_AC_PIFOR_20261106.csv, Certifications.csv, Employee_Contract_History.csv, Employee_Movements.csv, Learning_Path_Assignments.csv, Learning_Paths.csv, PIFOR_Course_Mapping.csv, Platform_Access.csv, Supplementary_Learning_Activity.csv, Training_Approvals.csv, Training_Assignments.csv, Training_Catalogue.csv, Training_Requests.csv",
+      "sourceRow": null,
+      "period": "2026-09-30/2026-10-31, 2026-10-01/2026-10-31",
+      "details": {
+        "filesTotal": "20"
+      }
+    },
+    {
+      "id": "19d7c10e-3e91-4449-ad54-ae351f55a2a4",
+      "date": "2026-12-12",
+      "time": "00:18",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "IMPORT_COMPLETED",
+      "event": "import.completed",
+      "targetType": "IMPORT_BATCH",
+      "targetId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": "20261118_Extract_IFCAM - Copia.csv, DetailsColonnes_FichierFluxAnnuaireIFCAM.xlsx, IFCAM_PIFOR_Training_List_2026.xlsx, KLx360_Employee_ 18 Nov 2026 15_15.xlsx, LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv, Pluralsight_CourseSummary_202610.csv, Referencial_IFCAM_Structure_2026.xlsx, generic_KLx_AC_PIFOR_20261106.csv, Certifications.csv, Employee_Contract_History.csv, Employee_Movements.csv, Learning_Path_Assignments.csv, Learning_Paths.csv, PIFOR_Course_Mapping.csv, Platform_Access.csv, Supplementary_Learning_Activity.csv, Training_Approvals.csv, Training_Assignments.csv, Training_Catalogue.csv, Training_Requests.csv",
+      "sourceRow": null,
+      "period": "2026-09-30/2026-10-31, 2026-10-01/2026-10-31",
+      "details": {}
+    },
+    {
+      "id": "bbe8cb87-2096-4fd6-a1e8-fa408bd43d51",
+      "date": "2026-12-12",
+      "time": "00:18",
+      "actor": "compliance",
+      "role": "System",
+      "eventType": "CALCULATION_RUN",
+      "event": "calculation.run",
+      "targetType": "SCENARIO",
+      "targetId": "00000000-0000-0000-0000-000000000001",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": null,
+      "sourceRow": null,
+      "period": "2026-01-01/2026-12-10",
+      "details": {
+        "obligations": "8628",
+        "runId": "bae602e2-d382-45d3-a147-8035985ce914"
+      }
+    },
+    {
+      "id": "4c47c520-e394-458a-acf1-8a8dfdbce136",
+      "date": "2026-12-12",
+      "time": "00:18",
+      "actor": "pedro.almeida.training",
+      "role": "Training",
+      "eventType": "IMPORT_REQUESTED",
+      "event": "import.requested",
+      "targetType": "IMPORT_BATCH",
+      "targetId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+      "outcome": "success",
+      "before": null,
+      "after": null,
+      "sourceFile": "20261118_Extract_IFCAM - Copia.csv, DetailsColonnes_FichierFluxAnnuaireIFCAM.xlsx, IFCAM_PIFOR_Training_List_2026.xlsx, KLx360_Employee_ 18 Nov 2026 15_15.xlsx, LinkedIn_LearnerDetail_30Sep2026-31Oct2026.csv, Pluralsight_CourseSummary_202610.csv, Referencial_IFCAM_Structure_2026.xlsx, generic_KLx_AC_PIFOR_20261106.csv, Certifications.csv, Employee_Contract_History.csv, Employee_Movements.csv, Learning_Path_Assignments.csv, Learning_Paths.csv, PIFOR_Course_Mapping.csv, Platform_Access.csv, Supplementary_Learning_Activity.csv, Training_Approvals.csv, Training_Assignments.csv, Training_Catalogue.csv, Training_Requests.csv",
+      "sourceRow": null,
+      "period": "2026-09-30/2026-10-31, 2026-10-01/2026-10-31",
+      "details": {
+        "filesTotal": "20"
+      }
+    }
+  ],
+  "page": 0,
+  "size": 100,
+  "totalItems": 16,
+  "totalPages": 1
 }

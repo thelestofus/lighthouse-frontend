@@ -44,7 +44,7 @@ function AttentionCard({ certificate, onUpload }: { certificate: Certificate; on
   )
 }
 
-function CertificationsContent({ data }: { data: CertificationsData }) {
+function CertificationsContent({ data, onRegistered }: { data: CertificationsData; onRegistered: () => void }) {
   const { t } = useI18n()
   const [adding, setAdding] = useState(false)
   const [viewing, setViewing] = useState<Certificate | null>(null)
@@ -74,7 +74,7 @@ function CertificationsContent({ data }: { data: CertificationsData }) {
       <Section title={t('Your certificates')}>
         <CertificationsTable certificates={data.certificates} onViewFile={viewFile} />
       </Section>
-      <AddCertificateModal open={adding} onClose={() => setAdding(false)} preset={data.renewalPreset} certificates={data.certificates} />
+      <AddCertificateModal open={adding} onClose={() => setAdding(false)} preset={data.renewalPreset} certificates={data.certificates} onRegistered={onRegistered} />
       {shownFile && <CertificateFileModal certificate={shownFile} owner={data.owner} open={fileOpen} onClose={() => setFileOpen(false)} />}
     </>
   )
@@ -86,7 +86,7 @@ export default function Certifications() {
   return (
     <Page title={t('Lighthouse · Certifications')} width="wide">
       <AsyncContent resource={certifications} skeleton={<TablePageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-        {(data) => <CertificationsContent data={data} />}
+        {(data) => <CertificationsContent data={data} onRegistered={certifications.reload} />}
       </AsyncContent>
     </Page>
   )

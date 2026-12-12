@@ -1,3 +1,4 @@
+import { openDeadlinesOf } from './manager.ts'
 import type { MockReply, MockRequest, MockRoute } from '../types.ts'
 
 const MIN_KEY = 8
@@ -77,9 +78,15 @@ function parse(body: Buffer): ReminderCommand | null {
   }
 }
 
-function currentDeadlineOf(courseId: string, dueBy: string): string | null {
-  const course = COURSES.find((candidate) => candidate.courseId === courseId)
-  return course && course.deadline <= dueBy ? course.deadline : null
+function currentDeadlineOf(personId: string, courseId: string, dueBy: string): string | null {
+  const deadline = DIRECT_REPORTS.some((person) => person.personId === personId)
+    ? COURSES.find((candidate) => candidate.courseId === courseId)?.deadline
+    : openDeadlinesOf(personId)?.get(courseId)
+  return deadline !== undefined && deadline <= dueBy ? deadline : null
+}
+
+function isDirectReport(personId: string): boolean {
+  return DIRECT_REPORTS.some((person) => person.personId === personId) || openDeadlinesOf(personId) !== null
 }
 
 interface DeadlineDifference {
@@ -92,7 +99,7 @@ interface DeadlineDifference {
 function differencesOf(command: ReminderCommand): DeadlineDifference[] {
   return command.recipients.flatMap((recipient) =>
     recipient.courseIds.flatMap((courseId) => {
-      const currentDeadline = currentDeadlineOf(courseId, command.dueBy)
+      const currentDeadline = currentDeadlineOf(recipient.personId, courseId, command.dueBy)
       const expectedDeadline = recipient.expectedDeadlines[courseId] ?? null
       const changed = currentDeadline === null || (expectedDeadline !== null && expectedDeadline !== currentDeadline)
       return changed ? [{ personId: recipient.personId, courseId, expectedDeadline, currentDeadline }] : []
@@ -116,7 +123,7 @@ export function createReminderRoutes(): MockRoute[] {
     if (replay) return replay
     const command = parse(request.body)
     if (!command) return { status: 400, body: 'The reminder is invalid.' }
-    if (command.recipients.some((recipient) => !DIRECT_REPORTS.some((person) => person.personId === recipient.personId))) return { status: 404, body: 'Person not found.' }
+    if (command.recipients.some((recipient) => !isDirectReport(recipient.personId))) return { status: 404, body: 'Person not found.' }
     const differences = differencesOf(command)
     if (differences.length > 0) return { status: 409, body: 'The deadlines changed since the reminder was prepared.', extensions: { differences } }
     const now = Date.now()

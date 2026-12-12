@@ -66,4 +66,19 @@ describe('manager compliance handlers', () => {
     const sample = JSON.parse(fs.readFileSync('mock/samples/manager/person.json', 'utf8'))
     expect(Object.keys(sample)).toEqual(['personId', 'profile', 'headline', 'recoveryPlan', 'obligations'])
   })
+
+  it('answers the literal team and mine paths before the certification id route', async () => {
+    const base = await start()
+    const manager = { headers: { Authorization: token(['manager']) } }
+    const team = await fetch(`${base}/api/learning/certifications/team`, manager)
+    expect(team.status).toBe(200)
+    const body = (await team.json()) as { items: { id: string; personId: string }[] }
+    expect(body.items.map((item) => item.id)).toContain('CERT055')
+    expect(body.items.find((item) => item.id === 'CERT055')?.personId).toBe('adriana.esteves.00279')
+    const access = await fetch(`${base}/api/learning/platform-access/team`, manager)
+    expect(((await access.json()) as { personId: string }[]).length).toBe(56)
+    const mine = await fetch(`${base}/api/learning/certifications/mine`, { headers: { Authorization: token(['employee']) } })
+    expect(((await mine.json()) as { items: unknown[] }).items.length).toBeGreaterThan(0)
+    expect((await fetch(`${base}/api/learning/certifications/NOPE`, { headers: { Authorization: token(['employee']) } })).status).toBe(404)
+  })
 })

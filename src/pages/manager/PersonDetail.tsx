@@ -267,7 +267,6 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
           person={{ personId: person.id, name: person.name }}
           obligations={record.obligations}
           referenceDate={view.referenceDate}
-          message={message}
           onClose={() => setModal(null)}
           onDone={done}
         />

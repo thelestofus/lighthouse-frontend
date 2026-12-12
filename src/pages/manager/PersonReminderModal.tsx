@@ -10,6 +10,7 @@ import { defaultReminderDueBy, personReminderDraft, reminderCourses } from '../.
 import type { ReminderPerson } from '../../services/person-reminder'
 import type { ReminderDifference } from '../../services/reminder-differences'
 import type { Obligation } from '../../services/types/manager'
+import { reminderMessage } from './reminderMessage'
 import { ReminderProblemText } from './ReminderProblemText'
 import styles from './PersonReminderModal.module.css'
 
@@ -20,19 +21,18 @@ export interface PersonReminderModalProps {
   person: ReminderPerson
   obligations: readonly Obligation[]
   referenceDate: string
-  message: string
   onClose: () => void
   onDone: (toast: string) => void
 }
 
-export function PersonReminderModal({ open, person, obligations, referenceDate, message, onClose, onDone }: PersonReminderModalProps) {
+export function PersonReminderModal({ open, person, obligations, referenceDate, onClose, onDone }: PersonReminderModalProps) {
   const { t, fmt } = useI18n()
   const sender = useReminderSend()
   const [date, setDate] = useState(() => fromIsoDate(defaultReminderDueBy(obligations, referenceDate)))
   const [note, setNote] = useState<string | null>(null)
   const dueBy = toIsoDate(date)
   const courses = reminderCourses(obligations, dueBy)
-  const text = note ?? message
+  const text = note ?? reminderMessage(courses, dueBy, t, fmt)
   const canSend = courses.length > 0 && text.trim() !== ''
   const labelOf = (difference: ReminderDifference) => courses.find((course) => course.courseId === difference.courseId)?.title ?? difference.courseId
 

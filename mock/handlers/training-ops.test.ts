@@ -94,9 +94,9 @@ describe('training operations handlers', () => {
 
   it('pages the audit entries in the real shape', async () => {
     const base = await start()
-    const first = await json<{ referenceDate: string; entries: unknown[]; page: number; totalItems: number; totalPages: number }>(await fetch(`${base}/api/compliance/audit?page=0&size=20`, authorized()))
-    expect(first).toMatchObject({ referenceDate: '2026-12-12', page: 0, totalItems: 36, totalPages: 2 })
-    expect(first.entries).toHaveLength(20)
+    const first = await json<{ referenceDate: string; entries: unknown[]; page: number; totalItems: number; totalPages: number }>(await fetch(`${base}/api/compliance/audit?page=0&size=10`, authorized()))
+    expect(first).toMatchObject({ referenceDate: '2026-12-12', page: 0, totalItems: 16, totalPages: 2 })
+    expect(first.entries).toHaveLength(10)
   })
 
   it('creates a test copy, saves its parameters and restores them, and protects the baseline', async () => {

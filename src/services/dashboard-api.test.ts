@@ -61,6 +61,33 @@ describe('dashboard in api mode', () => {
     expect(data.scope.headline.obligations.courseRate).toBeNull()
   })
 
+  it('keeps the trace key only on the KPIs the service can trace', async () => {
+    stubFetch(sample('dashboard.all.json'))
+    const { getDashboard } = await loadDashboard()
+    const { scope } = await getDashboard('all')
+    expect(scope.kpis.filter((kpi) => kpi.kpi === undefined).map((kpi) => kpi.key)).toEqual(['req', 'impl', 'rate'])
+    expect(scope.kpis.find((kpi) => kpi.key === 'comp')?.kpi).toBe('EMPLOYEE_RATE')
+  })
+
+  it('maps the rate rows and leaves the rate and the count KPIs without invented figures', async () => {
+    stubFetch(sample('dashboard.all.json'))
+    const { getDashboard } = await loadDashboard()
+    const { scope } = await getDashboard('all')
+    expect(scope.kpis[2]).toMatchObject({ key: 'rate', value: null, rows: [{ label: 'Numerator', value: 0, digits: 0 }, { label: 'Denominator', value: 0, digits: 0 }] })
+    expect(scope.kpis[0]).toMatchObject({ key: 'req', value: 80, rows: [] })
+    expect(scope.status?.notCompleted).toBeNull()
+  })
+
+  it('fails when the response lacks the requested scope', async () => {
+    stubFetch(sample('dashboard.CACIB.json'))
+    const { getDashboard } = await loadDashboard()
+    await expect(getDashboard('cacib')).resolves.toMatchObject({ scope: { headline: { rate: 7.1 } } })
+    const body = JSON.parse(sample('dashboard.CACIB.json'))
+    delete body.scopes.cacib
+    stubFetch(JSON.stringify(body))
+    await expect(getDashboard('cacib')).rejects.toThrow('no cacib scope')
+  })
+
   it('maps the records behind a KPI with their source file and row', async () => {
     const spy = stubFetch(sample('trace.TOTAL_TRAINING_HOURS.all.json'))
     const { getKpiTrace, tracesAvailable } = await loadDashboard()

@@ -72,7 +72,8 @@ export function mapAuditEntry(entry: AuditEntryWire, referenceDate: string): Aud
     afterValues: summary.values,
     sourceFile: entry.sourceFile ?? text.source,
     sourceRow: entry.sourceRow ?? (change && change.labels.length > 0 ? change.labels.join(', ') : entry.targetId),
-    period: (entry.period as AuditPeriod | null | undefined) ?? periodOf(entry.date, referenceDate),
+    period: periodOf(entry.date, referenceDate),
+    sourcePeriod: entry.period ?? null,
   }
 }
 

@@ -25,6 +25,7 @@ export function EntryDialog({ entry, open, onClose }: { entry: AuditEntry; open:
           { label: t('Time'), value: moment },
           { label: t('Source file'), value: t(entry.sourceFile) },
           { label: t('Source row'), value: t(entry.sourceRow) },
+          ...(entry.sourcePeriod ? [{ label: t('Source period'), value: entry.sourcePeriod }] : []),
         ]}
       />
       <div className={styles.compare}>

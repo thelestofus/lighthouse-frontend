@@ -6,7 +6,7 @@ import { createMockServer } from '../server'
 let server: Server | null = null
 
 interface DashboardBody {
-  scopes: { all: { headline: { population: number; rate: number } } }
+  scopes: Record<string, { headline: { population: number; rate: number } }>
   businessUnits: unknown[]
 }
 
@@ -43,14 +43,17 @@ describe('dashboard handlers', () => {
     expect(company.scopes.all.headline.population).toBe(1244)
     expect(company.businessUnits).toHaveLength(16)
     const cacib = await json<DashboardBody>(`${base}/api/compliance/dashboard?bu=CACIB`)
-    expect(cacib.scopes.all.headline.rate).toBe(7.1)
+    expect(cacib.scopes.all.headline.rate).toBe(4.18)
+    expect(cacib.scopes.cacib.headline.rate).toBe(7.1)
+    const caa = await json<DashboardBody>(`${base}/api/compliance/dashboard?bu=CAA`)
+    expect(caa.scopes.caa.headline).toMatchObject({ rate: 10.26, population: 78 })
     expect((await fetch(`${base}/api/compliance/dashboard?bu=Nowhere`)).status).toBe(404)
   })
 
   it('serves traces by KPI and scope and answers 404 for an unknown KPI', async () => {
     const base = await start()
     const rate = await json<TraceBody>(`${base}/api/compliance/kpis/COMPLIANCE_RATE/trace?page=0&size=10`)
-    expect(rate).toMatchObject({ kpi: 'COMPLIANCE_RATE', numerator: 855, denominator: 8756 })
+    expect(rate).toMatchObject({ kpi: 'COMPLIANCE_RATE', numerator: 851, denominator: 8752 })
     const unit = await json<TraceBody>(`${base}/api/compliance/kpis/EMPLOYEE_RATE/trace?scopeType=BU&scopeKey=CACIB`)
     expect(unit.denominator).toBe(183)
     const average = await json<TraceBody>(`${base}/api/compliance/kpis/AVERAGE_TRAINING_HOURS/trace`)

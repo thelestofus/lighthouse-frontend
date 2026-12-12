@@ -40,7 +40,7 @@ function posts() {
 
 async function open(obligations: Obligation[]) {
   await renderWithProviders(
-    <PersonReminderModal open person={{ personId: 'p1', name: 'Ana Costa' }} obligations={obligations} referenceDate="2026-12-12" message="Please finish" onClose={onClose} onDone={onDone} />,
+    <PersonReminderModal open person={{ personId: 'p1', name: 'Ana Costa' }} obligations={obligations} referenceDate="2026-12-12" onClose={onClose} onDone={onDone} />,
   )
   return within(await screen.findByRole('dialog', { name: 'Send a reminder' }))
 }
@@ -68,7 +68,7 @@ describe('PersonReminderModal', () => {
     const [, init] = posts()[0] ?? []
     expect(JSON.parse(String(init?.body))).toEqual({
       dueBy: '2026-12-20',
-      message: 'Please finish',
+      message: 'You have two trainings to complete by 20/12/2026: Course A and Course B.',
       recipients: [{ personId: 'p1', courseIds: ['A', 'B'], expectedDeadlines: { A: '2026-11-01', B: '2026-12-20' } }],
     })
     expect(new Headers(init?.headers).get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
@@ -85,6 +85,17 @@ describe('PersonReminderModal', () => {
     await userEvent.click(dialog.getByRole('button', { name: 'Send reminder' }))
     const [, init] = posts()[0] ?? []
     expect(JSON.parse(String(init?.body))).toMatchObject({ dueBy: '2026-12-15', message: 'Finish today', recipients: [{ courseIds: ['A'] }] })
+  })
+
+  it('rebuilds the default message when the date changes the courses, until the text is edited', async () => {
+    const dialog = await open([obligation('A', '2026-11-01'), obligation('B', '2026-12-20')])
+    const message = dialog.getByRole('textbox', { name: 'Message' })
+    expect(message).toHaveValue('You have two trainings to complete by 20/12/2026: Course A and Course B.')
+    fireDate(dialog.getByLabelText('Due by'), '2026-12-15')
+    expect(message).toHaveValue('You have a training to complete by 15/12/2026: Course A.')
+    await userEvent.type(message, ' Thanks')
+    fireDate(dialog.getByLabelText('Due by'), '2026-12-21')
+    expect(message).toHaveValue('You have a training to complete by 15/12/2026: Course A. Thanks')
   })
 
   it('disables the button while the request is pending and sends once', async () => {

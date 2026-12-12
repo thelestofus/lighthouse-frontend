@@ -50,7 +50,3 @@
   gap: var(--space-8);
 }
 
-.failure {
-  margin: var(--space-14) 0 0;
-  color: var(--color-red);
-}

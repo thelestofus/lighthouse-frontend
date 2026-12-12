@@ -17,11 +17,12 @@ import { useLearningAction } from '../../../hooks/useLearningAction'
 import { useI18n } from '../../../i18n/useI18n'
 import { NEW_CERTIFICATE, draftErrors, hasErrors } from '../../../lib/certificateDraft'
 import { toIsoDate } from '../../../lib/dayMonthYear'
-import { EVIDENCE_ACCEPT, evidenceFileProblem } from '../../../lib/evidenceFile'
+import { evidenceFileProblem } from '../../../lib/evidenceFile'
 import type { EvidenceFileProblem } from '../../../lib/evidenceFile'
 import { registerCertification } from '../../../services/certifications'
 import type { CertificateDraft } from '../../../lib/certificateDraft'
 import type { Certificate, RenewalPreset } from '../../../services/types/employee-records'
+import { EvidenceUpload } from './EvidenceUpload'
 import styles from './AddCertificateModal.module.css'
 
 type Step = 'upload' | 'review' | 'done'
@@ -31,6 +32,7 @@ export interface AddCertificateModalProps {
   onClose: () => void
   preset: RenewalPreset
   certificates: readonly Certificate[]
+  onRegistered?: () => void
 }
 
 function AiLabel({ children }: { children: string }) {
@@ -127,44 +129,7 @@ function DoneStep({ draft }: { draft: CertificateDraft }) {
   )
 }
 
-const FILE_PROBLEM_TEXTS: Record<EvidenceFileProblem, string> = {
-  tooLarge: 'The file is larger than 10 MB. Choose a smaller file.',
-  wrongType: 'Choose a PDF, PNG or JPEG file.',
-  empty: 'The file is empty. Choose another file.',
-}
-
-function UploadStep({ onFile, fileProblem }: { onFile: (file: File) => void; fileProblem: EvidenceFileProblem | null }) {
-  const { t } = useI18n()
-  const input = useRef<HTMLInputElement>(null)
-  return (
-    <>
-      <Dropzone text={t('Drop the certificate here')} onDropFile={onFile}>
-        <input
-          ref={input}
-          hidden
-          type="file"
-          accept={EVIDENCE_ACCEPT}
-          aria-label={t('Certificate file')}
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) onFile(file)
-            event.target.value = ''
-          }}
-        />
-        <Button kind="out" onClick={() => input.current?.click()}>
-          {t('Choose a file')}
-        </Button>
-      </Dropzone>
-      {fileProblem && (
-        <p role="alert" className={styles.failure}>
-          {t(FILE_PROBLEM_TEXTS[fileProblem])}
-        </p>
-      )}
-    </>
-  )
-}
-
-export function AddCertificateModal({ open, onClose, preset, certificates }: AddCertificateModalProps) {
+export function AddCertificateModal({ open, onClose, preset, certificates, onRegistered }: AddCertificateModalProps) {
   const { t, fmt } = useI18n()
   const demo = preset.fileName !== ''
   const empty: CertificateDraft = { name: '', issuer: '', obtained: '', expires: '', renews: preset.renews }
@@ -220,6 +185,7 @@ export function AddCertificateModal({ open, onClose, preset, certificates }: Add
     }
   }
   const finish = () => {
+    if (step === 'done') onRegistered?.()
     onClose()
     setStep('upload')
     setTried(false)
@@ -258,7 +224,7 @@ export function AddCertificateModal({ open, onClose, preset, certificates }: Add
             </Button>
           </Dropzone>
         ) : (
-          <UploadStep onFile={choose} fileProblem={fileProblem} />
+          <EvidenceUpload dropText={t('Drop the certificate here')} onFile={choose} fileProblem={fileProblem} />
         ))}
       {step === 'review' && (
         <>

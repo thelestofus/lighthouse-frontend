@@ -111,6 +111,7 @@ export function createMockServer(options: MockOptions = {}): http.Server {
     const custom = (options.routes ?? handlerRoutes)
       .map((candidate) => ({ candidate, params: matchPattern(candidate.pattern, url.pathname) }))
       .filter((match) => match.params !== null)
+      .sort((left, right) => Object.keys(left.params ?? {}).length - Object.keys(right.params ?? {}).length)
     const route = routes.get(url.pathname)
     if (!route && custom.length === 0) {
       sendProblem(response, 404, 'Not Found', 'No mock data for this path.', url.pathname, correlationId)

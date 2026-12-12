@@ -16,6 +16,10 @@ interface TraceSample {
   value: number
 }
 
+function scopeKey(businessUnit: string | null): string {
+  return businessUnit ? businessUnit.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : COMPANY
+}
+
 function readSample<T>(name: string): T | null {
   const file = path.join(SAMPLES, name)
   return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as T) : null
@@ -30,7 +34,7 @@ function dashboard(request: MockRequest): MockReply {
 function activityTrace(kpi: string, businessUnit: string | null): TraceSample | null {
   if (!ACTIVITY_KPIS.includes(kpi)) return null
   const base = readSample<TraceSample>('trace.TOTAL_TRAINING_HOURS.all.json')
-  const value = readSample<DashboardSample>(`dashboard.${businessUnit ?? COMPANY}.json`)?.scopes[COMPANY]?.kpis.find((item) => item.kpi === kpi)?.value
+  const value = readSample<DashboardSample>(`dashboard.${businessUnit ?? COMPANY}.json`)?.scopes[scopeKey(businessUnit)]?.kpis.find((item) => item.kpi === kpi)?.value
   return base && value !== undefined ? { ...base, kpi, value } : null
 }
 

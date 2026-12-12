@@ -318,6 +318,7 @@ export interface AuditEntry {
   sourceFile: string
   sourceRow: string
   period: AuditPeriod
+  sourcePeriod?: string | null
   eventValues?: (string | number)[]
   afterValues?: (string | number)[]
 }

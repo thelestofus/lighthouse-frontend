@@ -112,17 +112,19 @@ describe('imports in api mode', () => {
 describe('audit in api mode', () => {
   it('maps the entries, reading every page', async () => {
     const audit = sample('audit.json') as { referenceDate: string; entries: { id: string }[] }
-    const first = { ...audit, entries: audit.entries.slice(0, 20), page: 0, size: 50, totalPages: 2 }
-    const second = { ...audit, entries: audit.entries.slice(20), page: 1, size: 50, totalPages: 2 }
+    const first = { ...audit, entries: audit.entries.slice(0, 10), page: 0, size: 50, totalPages: 2 }
+    const second = { ...audit, entries: audit.entries.slice(10), page: 1, size: 50, totalPages: 2 }
     const spy = stubFetch({ 'GET /api/compliance/audit?page=0&size=50': { body: first }, 'GET /api/compliance/audit?page=1&size=50': { body: second } })
     const { getAudit } = await load(() => import('./audit'))
     const data = await getAudit()
     expect(calls(spy)).toHaveLength(2)
-    expect(data.entries).toHaveLength(36)
+    expect(data.entries).toHaveLength(16)
     expect(data.referenceDate).toBe('2026-12-12')
-    expect(data.entries[0]).toMatchObject({ eventType: 'Import completed', event: 'Import batch completed', role: 'System', sourceFile: 'Lighthouse, imports', period: 'Last 7 days' })
+    expect(data.entries[0]).toMatchObject({ eventType: 'Calculation run', role: 'System', sourceFile: 'Lighthouse, rules', period: 'Last 7 days', sourcePeriod: '2026-01-01/2026-12-10' })
     const requested = data.entries.find((entry) => entry.eventType === 'Import requested')
-    expect(requested).toMatchObject({ eventValues: [20], role: 'Training', sourceFile: 'Lighthouse, imports' })
+    expect(requested).toMatchObject({ eventValues: [20], role: 'Training', period: 'Last 7 days', sourcePeriod: '2026-09-30/2026-10-31, 2026-10-01/2026-10-31' })
+    expect(requested?.sourceFile).toContain('KLx360_Employee_ 18 Nov 2026 15_15.xlsx')
+    expect(requested?.sourceFile).not.toBe('Lighthouse, imports')
     expect(data.initial.entryId).toBe(data.entries[0].id)
   })
 
@@ -144,7 +146,7 @@ describe('audit in api mode', () => {
     stubFetch({ 'GET /api/compliance/audit?page=0&size=50': { body: { referenceDate: '2026-12-12', entries: [entry], page: 0, size: 50, totalItems: 1, totalPages: 1 } } })
     const { getAudit } = await load(() => import('./audit'))
     const { entries } = await getAudit()
-    expect(entries[0]).toMatchObject({ eventType: 'Rules changed', before: '20', after: '25', sourceRow: 'Short or long course boundary', period: 'Last 7 days' })
+    expect(entries[0]).toMatchObject({ eventType: 'Rules changed', before: '20', after: '25', sourceRow: 'Short or long course boundary', period: 'Last 7 days', sourcePeriod: null })
   })
 })
 

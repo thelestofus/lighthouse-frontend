@@ -69,6 +69,15 @@ describe('reminder handlers', () => {
     expect(body.differences).toEqual([{ personId, courseId: 'C00012', expectedDeadline: '2021-04-01', currentDeadline: '2021-03-17' }])
   })
 
+  it('knows the direct reports and open deadlines of the manager team', async () => {
+    const base = await start()
+    const recipient = { personId: 'duarte.azevedo.01201', courseIds: ['NOPE'], expectedDeadlines: {} }
+    const unknownCourse = await send(base, 'key-00008', command({ recipients: [recipient] }))
+    expect(unknownCourse.status).toBe(409)
+    const body = (await unknownCourse.json()) as { differences: { currentDeadline: string | null }[] }
+    expect(body.differences).toEqual([{ personId: 'duarte.azevedo.01201', courseId: 'NOPE', expectedDeadline: null, currentDeadline: null }])
+  })
+
   it('answers 429 with Retry-After from the sixth reminder in an hour', async () => {
     const base = await start()
     for (let index = 0; index < 5; index++) expect((await send(base, `key-1000${index}`, command())).status).toBe(201)

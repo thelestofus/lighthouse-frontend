@@ -24,6 +24,7 @@ import type { CertificationDetail as CertificationDetailData } from '../../servi
 import { CertificateFileModal } from './certifications/CertificateFileModal'
 import { RenewalModal } from './certifications/RenewalModal'
 import type { RenewalStep } from './certifications/RenewalModal'
+import { RenewalUploadModal } from './certifications/RenewalUploadModal'
 import styles from './CertificationDetail.module.css'
 
 function Block({ title, text }: { title: string; text: string }) {
@@ -170,16 +171,20 @@ export default function CertificationDetail() {
       {detail && (
         <>
           <CertificateFileModal certificate={detail.certificate} owner={detail.owner} open={fileOpen} onClose={() => setFileOpen(false)} />
-          <RenewalModal
-            open={renewOpen}
-            step={step}
-            certificateId={detail.certificate.id}
-            fileName={detail.renewalFileName}
-            onClose={() => setRenewOpen(false)}
-            onChoose={() => setStep('file')}
-            onRemove={() => setStep('pick')}
-            onSend={() => setStep('sent')}
-          />
+          {detail.renewalFileName === '' ? (
+            <RenewalUploadModal open={renewOpen} certificate={detail.certificate} onClose={() => setRenewOpen(false)} onSent={resource.reload} />
+          ) : (
+            <RenewalModal
+              open={renewOpen}
+              step={step}
+              certificateId={detail.certificate.id}
+              fileName={detail.renewalFileName}
+              onClose={() => setRenewOpen(false)}
+              onChoose={() => setStep('file')}
+              onRemove={() => setStep('pick')}
+              onSend={() => setStep('sent')}
+            />
+          )}
         </>
       )}
     </Page>

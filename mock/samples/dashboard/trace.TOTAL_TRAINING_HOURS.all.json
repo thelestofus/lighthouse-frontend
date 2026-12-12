@@ -2,7 +2,7 @@
   "kpi": "TOTAL_TRAINING_HOURS",
   "scopeType": "COMPANY",
   "scopeKey": "ALL",
-  "runId": "491b280e-ff42-48b1-92da-b2a8ea572c81",
+  "runId": "ad16ded2-a194-4c82-a90d-6429a00aa172",
   "value": 730.21251,
   "numerator": null,
   "denominator": null,
@@ -10,7 +10,7 @@
     "items": [
       {
         "type": "ACTIVITY",
-        "id": "5dd3fbaf-7400-4664-8003-0eac25bd9bae",
+        "id": "24e8d9cd-692a-49dd-a92c-cfc8ec21a94c",
         "personId": null,
         "courseId": null,
         "status": "Completed",
@@ -19,78 +19,15 @@
         "date": "2026-01-02",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 2907,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2907,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 2907,
             "outcome": "UNCHANGED"
@@ -99,96 +36,7 @@
       },
       {
         "type": "ACTIVITY",
-        "id": "6028030f-e695-45d7-9bfa-31cc3062a8a4",
-        "personId": null,
-        "courseId": null,
-        "status": "Completed",
-        "inNumerator": null,
-        "hours": 0.283333,
-        "date": "2026-01-02",
-        "sources": [
-          {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "CREATED"
-          },
-          {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1412,
-            "outcome": "UNCHANGED"
-          }
-        ]
-      },
-      {
-        "type": "ACTIVITY",
-        "id": "6b517d42-e81c-4514-88c5-190608cfd569",
+        "id": "fa0a082d-a0fb-43f8-8152-118e834cb9ba",
         "personId": null,
         "courseId": null,
         "status": "In Progress",
@@ -197,78 +45,15 @@
         "date": "2026-01-02",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 3468,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 3468,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 3468,
             "outcome": "UNCHANGED"
@@ -277,7 +62,33 @@
       },
       {
         "type": "ACTIVITY",
-        "id": "1ed56baf-ae4b-4870-a136-068c3c6010aa",
+        "id": "ff2bc551-d019-4daa-8261-5a0699c9fbed",
+        "personId": null,
+        "courseId": null,
+        "status": "Completed",
+        "inNumerator": null,
+        "hours": 0.283333,
+        "date": "2026-01-02",
+        "sources": [
+          {
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
+            "fileName": "20261118_Extract_IFCAM - Copia.csv",
+            "rowNumber": 1412,
+            "outcome": "CREATED"
+          },
+          {
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
+            "fileName": "20261118_Extract_IFCAM - Copia.csv",
+            "rowNumber": 1412,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "ACTIVITY",
+        "id": "964c1d77-a556-43e3-81d7-1c066c66cd53",
         "personId": null,
         "courseId": null,
         "status": "Completed",
@@ -286,78 +97,15 @@
         "date": "2026-01-05",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 2477,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2477,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 2477,
             "outcome": "UNCHANGED"
@@ -366,7 +114,59 @@
       },
       {
         "type": "ACTIVITY",
-        "id": "1692383a-410f-4feb-9bfd-455cd52a3e41",
+        "id": "01f67f34-856c-4774-bc49-bc90945d9845",
+        "personId": null,
+        "courseId": null,
+        "status": "Not Started",
+        "inNumerator": null,
+        "hours": null,
+        "date": "2026-01-13",
+        "sources": [
+          {
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
+            "fileName": "20261118_Extract_IFCAM - Copia.csv",
+            "rowNumber": 3470,
+            "outcome": "CREATED"
+          },
+          {
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
+            "fileName": "20261118_Extract_IFCAM - Copia.csv",
+            "rowNumber": 3470,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "ACTIVITY",
+        "id": "0891a155-acd0-492f-ad91-50c9552bf6df",
+        "personId": null,
+        "courseId": null,
+        "status": "Not Started",
+        "inNumerator": null,
+        "hours": null,
+        "date": "2026-01-13",
+        "sources": [
+          {
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
+            "fileName": "20261118_Extract_IFCAM - Copia.csv",
+            "rowNumber": 539,
+            "outcome": "CREATED"
+          },
+          {
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
+            "fileName": "20261118_Extract_IFCAM - Copia.csv",
+            "rowNumber": 539,
+            "outcome": "UNCHANGED"
+          }
+        ]
+      },
+      {
+        "type": "ACTIVITY",
+        "id": "15fd921c-070b-4cea-bb2f-f9ddedba94ff",
         "personId": null,
         "courseId": null,
         "status": "Completed",
@@ -375,78 +175,15 @@
         "date": "2026-01-13",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 517,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 517,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
             "rowNumber": 517,
             "outcome": "UNCHANGED"
@@ -455,7 +192,7 @@
       },
       {
         "type": "ACTIVITY",
-        "id": "1cfbaee3-be7d-4d1a-be97-f34ffbca0313",
+        "id": "34812c15-2e24-4648-9e43-2f297b7b3ae0",
         "personId": null,
         "courseId": null,
         "status": "Not Started",
@@ -464,87 +201,24 @@
         "date": "2026-01-13",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
+            "rowNumber": 2134,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 980,
+            "rowNumber": 2134,
             "outcome": "UNCHANGED"
           }
         ]
       },
       {
         "type": "ACTIVITY",
-        "id": "44a38ceb-7073-44da-9d00-d609e7318033",
+        "id": "443a60e9-5308-42a6-8d0f-cbd9267403df",
         "personId": null,
         "courseId": null,
         "status": "Not Started",
@@ -553,87 +227,24 @@
         "date": "2026-01-13",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
+            "rowNumber": 78,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 2910,
+            "rowNumber": 78,
             "outcome": "UNCHANGED"
           }
         ]
       },
       {
         "type": "ACTIVITY",
-        "id": "4e9f3f04-684a-4617-9e9f-3ebcef080bce",
+        "id": "6783464c-bb39-40b8-b5b7-574d4b0d84ca",
         "personId": null,
         "courseId": null,
         "status": "Not Started",
@@ -642,258 +253,17 @@
         "date": "2026-01-13",
         "sources": [
           {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
+            "batchId": "d05735a0-8e9e-42ac-a9f7-ae826b7cd22c",
+            "fileId": "616a28c4-fdad-4796-9d47-2307faa8f7ae",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
+            "rowNumber": 2911,
             "outcome": "CREATED"
           },
           {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
+            "batchId": "6e045d73-74a4-47d2-9f79-42a2723e4c83",
+            "fileId": "82c4b304-0af9-4995-a6ce-92c3e7ec3933",
             "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 608,
-            "outcome": "UNCHANGED"
-          }
-        ]
-      },
-      {
-        "type": "ACTIVITY",
-        "id": "65327de4-688c-4187-9be4-8b9cd8ac2785",
-        "personId": null,
-        "courseId": null,
-        "status": "Not Started",
-        "inNumerator": null,
-        "hours": null,
-        "date": "2026-01-13",
-        "sources": [
-          {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "CREATED"
-          },
-          {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 1172,
-            "outcome": "UNCHANGED"
-          }
-        ]
-      },
-      {
-        "type": "ACTIVITY",
-        "id": "6de312b3-fe17-4097-b1f7-1813635a9931",
-        "personId": null,
-        "courseId": null,
-        "status": "Not Started",
-        "inNumerator": null,
-        "hours": null,
-        "date": "2026-01-13",
-        "sources": [
-          {
-            "batchId": "071a1476-8dc3-42c5-afdf-a295f6bc1e20",
-            "fileId": "74496892-07a5-4709-a16b-252ff2a1b760",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "CREATED"
-          },
-          {
-            "batchId": "0a6541b9-9a5b-448c-9a40-d997d9c68dff",
-            "fileId": "5f1d5c5e-cbfe-4db4-b89f-6641fd9c3c1b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "4d92aa70-dcd5-4729-911e-1da72575cc1b",
-            "fileId": "d268e4ea-6257-46f7-a2cd-6754b70570b5",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "b2859c00-34ac-4895-8ba5-2b170986c2f7",
-            "fileId": "1f35758d-2255-4a28-8acc-adc55591e268",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "25d9887f-8ff4-49d4-841a-3045f1929b59",
-            "fileId": "d586df0e-b2bb-4631-a4a4-c3888991f155",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "c41edf40-31c4-4241-928a-dc29b234275d",
-            "fileId": "d1436db1-2fc1-4f19-9771-2d913bfe7f8b",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "ee249ed9-d5cd-428b-b2bc-273570637503",
-            "fileId": "1fb7f308-cd92-4775-9c7c-0a4d1d673c8e",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UPDATED"
-          },
-          {
-            "batchId": "61db1838-795c-4a13-90ee-d226aeb34ed2",
-            "fileId": "5e85fc05-1d1d-4cd9-9a72-c6ae65bd55ea",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "48532c46-3935-410b-b0f1-cdd784387b33",
-            "fileId": "85613aa5-3716-4bcc-9a16-e9504aaf12a1",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "1cd7800a-11a5-4839-af2d-613b1fcbbabd",
-            "fileId": "23fbb155-0af1-4515-9b33-407137f48b3a",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
-            "outcome": "UNCHANGED"
-          },
-          {
-            "batchId": "7932326f-7211-4877-9525-c6fbc4b0bd9c",
-            "fileId": "fe5a9eaa-e9e4-4633-9f64-cc0a622c8c0c",
-            "fileName": "20261118_Extract_IFCAM - Copia.csv",
-            "rowNumber": 77,
+            "rowNumber": 2911,
             "outcome": "UNCHANGED"
           }
         ]

@@ -69,13 +69,18 @@ jobs:
       packages: write
     env:
       IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      LIGHTHOUSE_PUBLIC_URL: https://10.208.1.35
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Build and scan release image
         run: |
-          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$IMAGE" .
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --build-arg VITE_DATA_SOURCE=api \
+            --build-arg VITE_AUTH_MODE=keycloak \
+            --build-arg VITE_KEYCLOAK_URL="$LIGHTHOUSE_PUBLIC_URL" \
+            --tag "$IMAGE" .
           docker save --output "$RUNNER_TEMP/release.tar" "$IMAGE"
           docker run --rm -v "$RUNNER_TEMP/release.tar:/release.tar:ro" \
             aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \

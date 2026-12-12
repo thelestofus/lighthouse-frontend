@@ -21,6 +21,12 @@ async function items(base: string, path: string): Promise<{ id: string; stage?: 
   return ((await (await fetch(`${base}${path}`)).json()) as { items: { id: string; stage?: string }[] }).items
 }
 
+function upload(base: string, fields: Record<string, string>, fileName: string | null): Promise<Response> {
+  const parts = Object.entries(fields).map(([name, value]) => `--B\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`)
+  const file = fileName ? [`--B\r\nContent-Disposition: form-data; name="evidence"; filename="${fileName}"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4 sample\r\n`] : []
+  return fetch(`${base}/api/learning/certifications`, { method: 'POST', headers: { 'Content-Type': 'multipart/form-data; boundary=B' }, body: [...parts, ...file, '--B--\r\n'].join('') })
+}
+
 afterEach(async () => {
   await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()))
   server = null
@@ -81,7 +87,7 @@ describe('employee certifications routes', () => {
   it('registers a certification with its evidence', async () => {
     const base = await start()
     const created = await postCertification(base, VALID, 'proof.txt')
-    expect(created.status).toBe(201)
+    expect(await created.clone().text()).toContain('CRT-MOCK')
     expect(await created.json()).toMatchObject({ name: 'New certificate', state: 'PENDING_VALIDATION', hasEvidenceFile: true, evidenceFileName: 'proof.txt' })
     expect((await items(base, '/api/learning/certifications/mine')).map((certification) => certification.id)).toEqual(['CRT-MOCK0002', 'CERT055'])
   })
@@ -90,5 +96,27 @@ describe('employee certifications routes', () => {
     const base = await start()
     expect((await postCertification(base, VALID, null)).status).toBe(400)
     expect((await fetch(`${base}/api/learning/certifications/NOPE`)).status).toBe(404)
+  })
+
+  it('stores an uploaded evidence file and serves it back', async () => {
+    const base = await start()
+    const created = await upload(base, { name: 'Cert', issuer: 'Issuer', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: 'true' }, 'proof.pdf')
+    expect(created.status).toBe(201)
+    const { id } = (await created.json()) as { id: string }
+    const evidence = await fetch(`${base}/api/learning/certifications/${id}/evidence`)
+    expect(evidence.status).toBe(200)
+    expect(evidence.headers.get('content-type')).toBe('application/pdf')
+    expect(evidence.headers.get('content-disposition')).toContain('proof.pdf')
+    expect(await evidence.text()).toBe('%PDF-1.4 sample')
+    expect((await fetch(`${base}/api/learning/certifications/CERT055/evidence`)).status).toBe(404)
+  })
+
+  it('refuses a certificate without a file and serves the path and platform access', async () => {
+    const base = await start()
+    expect((await upload(base, { name: 'Cert' }, null)).status).toBe(400)
+    const paths = (await (await fetch(`${base}/api/learning/paths/mine`)).json()) as { id: string; status: string }[]
+    expect(paths.map((path) => [path.id, path.status])).toEqual([['LP001', 'IN_PROGRESS']])
+    const access = (await (await fetch(`${base}/api/learning/platform-access/mine`)).json()) as { platforms: { platform: string; state: string }[] }
+    expect(access.platforms.map((item) => [item.platform, item.state])).toEqual([['IFCAM', 'ACTIVE'], ['LinkedIn', 'UNKNOWN'], ['Pluralsight', 'UNKNOWN']])
   })
 })
