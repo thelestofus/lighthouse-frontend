@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { omitFixtures } from './vite.omit-fixtures.ts'
 
 function fixtureRoutesTo(mockUrl: string | undefined): Record<string, string> {
   if (!mockUrl) return {}
@@ -11,7 +12,7 @@ function fixtureRoutesTo(mockUrl: string | undefined): Record<string, string> {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   return {
-    plugins: [react()],
+    plugins: [react(), ...(env.VITE_DATA_SOURCE === 'api' ? [omitFixtures()] : [])],
     build: { chunkSizeWarningLimit: 2000 },
     server: {
       proxy: {

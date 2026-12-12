@@ -167,11 +167,13 @@ function ActivityRows({ activity }: { activity: CourseProviderActivity }) {
         )}
         right={<Muted>{t('Grouping code {0}', extract.groupingCode)}</Muted>}
       />
-      <Item
-        title={t('Supplementary activity')}
-        text={t('1 record, RQ006: Hugo Almeida at 50%, 1 h on 26/11/2026, evidence for request R006.')}
-        right={<Muted>{t('1 record')}</Muted>}
-      />
+      {import.meta.env.VITE_DATA_SOURCE !== 'api' && (
+        <Item
+          title={t('Supplementary activity')}
+          text={t('1 record, RQ006: Hugo Almeida at 50%, 1 h on 26/11/2026, evidence for request R006.')}
+          right={<Muted>{t('1 record')}</Muted>}
+        />
+      )}
       <Item title={t('Session names in IFCAM')} text={`${names}.`} />
     </Rows>
   )

@@ -1,0 +1,6 @@
+[
+ { "role": "Employee", "person": "Demo Employee" },
+ { "role": "Manager", "person": "Demo Manager" },
+ { "role": "Training", "person": "Demo Training" },
+ { "role": "Finance", "person": "Demo Finance" }
+]

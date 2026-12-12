@@ -1,6 +1,6 @@
 import type { StateKey } from '../components/StateBadge/StateBadge'
 import type { FlowState } from '../components/Flow/flowStates'
-import { fromFixture } from './client'
+import { dataSource, fromFixture } from './client'
 
 export type SwatchTone = 'ink' | 'muted' | 'teal' | 'tealHover' | 'navBg' | 'border' | 'line' | 'numUnderline' | 'red' | 'amber' | 'blue'
 export type TypeStyle = 'headline' | 'subline' | 'section' | 'body' | 'small'
@@ -34,5 +34,6 @@ export interface ComponentsShowcase {
 }
 
 export function getComponentsShowcase(): Promise<ComponentsShowcase> {
+  if (dataSource() === 'api') return Promise.reject(new Error('The components showcase is not available with live data'))
   return fromFixture<ComponentsShowcase>(() => import('./fixtures/system/components.json') as Promise<{ default: ComponentsShowcase }>)
 }
