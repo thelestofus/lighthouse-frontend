@@ -16,9 +16,29 @@ function scenarioQuery(params: Record<string, string> = {}): string {
   return query === '' ? '' : `?${query}`
 }
 
+const PEOPLE_PAGE_CAP = 20
+
+export interface PeopleScope {
+  businessUnit: string | null
+  category: string | null
+}
+
+function inCategory(row: UnitPerson, scope: PeopleScope): boolean {
+  return scope.category === null || row.category === scope.category
+}
+
+export async function getPeople(scope: PeopleScope): Promise<UnitPerson[]> {
+  if (dataSource() !== 'api') {
+    const fixture = await peopleFixture()
+    return fixture.rows.filter((row) => (scope.businessUnit === null || row.businessUnit === scope.businessUnit) && inCategory(row, scope))
+  }
+  const query = scenarioQuery(scope.businessUnit === null ? {} : { bu: scope.businessUnit })
+  const rows = await requestWithScenario(() => fetchAllPages<UnitPerson>(`/api/compliance/people${query}`, PEOPLE_PAGE_CAP))
+  return rows.filter((row) => inCategory(row, scope))
+}
+
 export function getUnitPeople(businessUnit: string): Promise<UnitPerson[]> {
-  if (dataSource() === 'api') return requestWithScenario(() => fetchAllPages<UnitPerson>(`/api/compliance/people${scenarioQuery({ bu: businessUnit })}`))
-  return peopleFixture().then((fixture) => fixture.rows.filter((row) => row.businessUnit === businessUnit))
+  return getPeople({ businessUnit, category: null })
 }
 
 const SEARCH_SIZE = 8

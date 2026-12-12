@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { unitsReference } from '../../lib/rate'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
@@ -16,14 +16,19 @@ import { PageHeader } from '../../components/Layout/PageHeader'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { DetailSkeleton } from '../../components/Skeleton/Composed'
+import { prefersReducedMotion } from '../../hooks/motion'
 import { COMPANY_SCOPE } from '../../lib/dashboardScope'
 import { useDashboard } from '../../hooks/useDashboard'
+import { useUnitPeople } from '../../hooks/useUnitPeople'
 import { useI18n } from '../../i18n/useI18n'
 import type { BusinessUnitRow, DashboardData } from '../../services/types/training-ops'
 import { byHoursPerPerson, byRate, unitTotals } from '../../lib/businessUnits'
+import { CONFORMING, UNDETERMINED } from '../../lib/unitPeople'
+import type { PeopleStateFilter } from '../../lib/unitPeople'
 import { DashboardPanels } from './dashboard/DashboardPanels'
 import type { DashboardPanel } from './dashboard/DashboardPanels'
-import { UnitPeopleSection } from './people/UnitPeopleSection'
+import { PeopleSection } from './people/PeopleSection'
+import { STATE_FILTER, usePeopleTable } from './people/usePeopleTable'
 
 function Charts({ data, unit }: { data: DashboardData; unit: BusinessUnitRow }) {
   const { t, fmt } = useI18n()
@@ -56,9 +61,16 @@ function Charts({ data, unit }: { data: DashboardData; unit: BusinessUnitRow }) 
 function Content({ data, unit }: { data: DashboardData; unit: BusinessUnitRow }) {
   const { t, fmt } = useI18n()
   const [panel, setPanel] = useState<DashboardPanel | null>(null)
+  const people = useUnitPeople(unit.name)
+  const peopleTable = usePeopleTable(people.data ?? [], { unitIdOf: () => unit.id, withUnit: false })
+  const peopleRef = useRef<HTMLDivElement>(null)
   const na = t('N/A')
   const nonCompliant = unit.determinable - unit.compliant
   const unknown = unit.activePeople - unit.determinable
+  const showPeople = (filter: PeopleStateFilter) => () => {
+    peopleTable.table.setFilter(STATE_FILTER, filter)
+    peopleRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  }
   return (
     <>
       <Stack gap={32}>
@@ -78,13 +90,21 @@ function Content({ data, unit }: { data: DashboardData; unit: BusinessUnitRow })
           <SplitBar
             label={t('People by compliance')}
             parts={[
-              { key: 'compliant', label: t('Employees compliant'), legend: <StateBadge state="Compliant" label={t('Employees compliant')} />, value: unit.compliant, display: fmt.integer(unit.compliant), tone: 'compliant' },
-              { key: 'nonCompliant', label: t('Non-Compliant'), legend: <StateBadge state="Non-Compliant" />, value: nonCompliant, display: fmt.integer(nonCompliant), tone: 'nonCompliant' },
-              { key: 'unknown', label: t('Not determinable'), legend: <StateBadge state="Unresolved" label={t('Not determinable')} />, value: unknown, display: fmt.integer(unknown), tone: 'unknown' },
+              { key: 'compliant', label: t('Employees compliant'), legend: <StateBadge state="Compliant" label={t('Employees compliant')} />, value: unit.compliant, display: fmt.integer(unit.compliant), tone: 'compliant', onSelect: showPeople(CONFORMING) },
+              { key: 'nonCompliant', label: t('Non-Compliant'), legend: <StateBadge state="Non-Compliant" />, value: nonCompliant, display: fmt.integer(nonCompliant), tone: 'nonCompliant', onSelect: showPeople('Non-Compliant') },
+              { key: 'unknown', label: t('Not determinable'), legend: <StateBadge state="Unresolved" label={t('Not determinable')} />, value: unknown, display: fmt.integer(unknown), tone: 'unknown', onSelect: showPeople(UNDETERMINED) },
             ]}
           />
         </ChartCard>
-        <UnitPeopleSection unit={unit} />
+        <PeopleSection
+          anchorRef={peopleRef}
+          people={people}
+          model={peopleTable}
+          minWidth={720}
+          caption={t('People of {0}', t(unit.name))}
+          note={t('Active people of the business unit. Select a person for their mandatory trainings and where each deadline comes from.')}
+          emptyText={t('No active people in this business unit.')}
+        />
         <Charts data={data} unit={unit} />
       </Stack>
       <DashboardPanels panel={panel} scope={COMPANY_SCOPE} interval={data.interval} referenceDate={data.referenceDate} onClose={() => setPanel(null)} />

@@ -9,9 +9,10 @@ import { Tag } from '../../../components/Tag/Tag'
 import { OkMessage } from '../../../components/Toast/OkMessage'
 import { useI18n } from '../../../i18n/useI18n'
 import { createFormatter } from '../../../lib/format'
+import type { Formatter } from '../../../lib/format'
 import type { ImportUpload } from '../../../hooks/useImportUpload'
 import { ApiError } from '../../../services/api'
-import type { ImportDiagnostic, ImportFile, ImportProgress } from '../../../services/types/training-ops'
+import type { ImportDiagnostic, ImportFile, ImportProgress, UnmatchedActivity } from '../../../services/types/training-ops'
 import styles from './Imports.module.css'
 
 const ENGLISH = createFormatter('en')
@@ -64,8 +65,19 @@ function Detail({ label, children }: { label: string; children: string }) {
   )
 }
 
+function activityFacts(activity: UnmatchedActivity | undefined, t: (key: string, ...values: (string | number)[]) => string, fmt: Formatter) {
+  if (activity === undefined) return []
+  const course = [activity.courseId, activity.course].filter((part): part is string => part !== null && part !== '').join(' · ')
+  return [
+    { label: t('Course'), value: course === '' ? t('missing') : course },
+    { label: t('Activity date'), value: activity.date === null ? t('missing') : fmt.date(activity.date) },
+    { label: t('Hours'), value: activity.hours === null ? t('Hours missing') : fmt.duration(activity.hours) },
+    { label: t('Completed'), value: activity.completed ? t('Yes') : t('No') },
+  ]
+}
+
 export function DiagnosticDialog({ item, open, onClose }: { item: ImportDiagnostic; open: boolean; onClose: () => void }) {
-  const { t } = useI18n()
+  const { t, fmt } = useI18n()
   return (
     <Modal open={open} onClose={onClose} title={t(item.type)} width={580} footer={<Button onClick={onClose}>{t('Close')}</Button>}>
       <div className={styles.tags}>
@@ -75,7 +87,8 @@ export function DiagnosticDialog({ item, open, onClose }: { item: ImportDiagnost
         items={[
           { label: t('File'), value: t(item.file) },
           { label: t('Row'), value: item.row ?? t('missing') },
-          { label: t('Raw value'), value: t(item.raw) },
+          { label: t('Raw value'), value: t(item.raw, ...(item.rawValues ?? [])) },
+          ...activityFacts(item.activity, t, fmt),
         ]}
       />
       <Detail label={t('Rule applied')}>{t(item.rule)}</Detail>

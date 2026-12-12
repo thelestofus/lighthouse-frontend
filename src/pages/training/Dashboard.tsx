@@ -13,6 +13,8 @@ import { DashboardCharts } from './dashboard/DashboardCharts'
 import { DashboardFilter } from './dashboard/DashboardFilter'
 import { DashboardHeadline } from './dashboard/DashboardHeadline'
 import { DashboardPanels } from './dashboard/DashboardPanels'
+import { DashboardPeople } from './dashboard/DashboardPeople'
+import { useDashboardPeople } from './dashboard/useDashboardPeople'
 import type { DashboardPanel } from './dashboard/DashboardPanels'
 import { DashboardTiles } from './dashboard/DashboardTiles'
 
@@ -29,12 +31,14 @@ function DashboardSkeleton() {
 
 function DashboardContent({ data, scope, onScope }: { data: DashboardData; scope: DashboardScope; onScope: (scope: DashboardScope) => void }) {
   const [panel, setPanel] = useState<DashboardPanel | null>(null)
+  const people = useDashboardPeople(scope, data.businessUnits)
   const current = data.scope
   return (
     <>
       <Stack gap={36}>
         <DashboardFilter data={data} scope={scope} onScope={onScope} />
-        <DashboardHeadline headline={current.headline} scope={scope} />
+        <DashboardHeadline headline={current.headline} scope={scope} onSelect={people.available ? people.show : undefined} />
+        <DashboardPeople people={people} />
         <DashboardTiles
           kpis={current.kpis}
           status={current.status}

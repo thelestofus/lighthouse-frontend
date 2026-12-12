@@ -51,6 +51,20 @@ export interface ImportDiagnosticWire {
   detail: string
 }
 
+export interface UnmatchedRowWire {
+  fileId: string
+  fileName: string
+  rowNumber: number
+  status: 'UNRESOLVED' | 'CONFLICT'
+  provider: string
+  sourceEmail: string | null
+  contentId: string | null
+  contentName: string | null
+  activityDate: string | null
+  observedHours: number | null
+  completed: boolean
+}
+
 export interface AuditEntryWire {
   id: string
   date: string

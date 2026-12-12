@@ -69,6 +69,25 @@ describe('AI usage and cost', () => {
     expect(screen.getByText('Who on my team is overdue?')).toBeInTheDocument()
   })
 
+  it('asks for a custom period between two dates and explains an invalid one', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Usage />, { role: 'Admin' })
+    await screen.findByText('50% read from the cache')
+    await user.click(screen.getByRole('button', { name: 'Custom period' }))
+    expect(screen.getByRole('button', { name: 'Custom period' })).toHaveAttribute('aria-pressed', 'true')
+    const from = screen.getByLabelText('From')
+    const to = screen.getByLabelText('to')
+    expect(from).toHaveValue('2026-12-06')
+    expect(to).toHaveValue('2026-12-12')
+    await user.clear(from)
+    await user.type(from, '2026-11-02')
+    expect(service.aiUsage).toHaveBeenLastCalledWith('2026-11-02', '2026-12-12')
+    await user.clear(from)
+    await user.type(from, '2026-08-01')
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a period of up to 92 days.')
+    expect(service.aiUsage).toHaveBeenLastCalledWith('2026-11-02', '2026-12-12')
+  })
+
   it('reloads the report for another period', async () => {
     await renderWithProviders(<Usage />, { role: 'Admin' })
     await screen.findByText('50% read from the cache')
