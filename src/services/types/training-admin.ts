@@ -1,5 +1,6 @@
 import type { StateKey } from '../../components/StateBadge/StateBadge'
-import type { ApprovalRole, RequestStep } from './manager'
+import type { CertificationRequestLink } from './employee-records'
+import type { ApprovalRole, CertificationRef, RequestStep } from './manager'
 
 export type RequestStatus =
   | 'Waiting for Manager'
@@ -27,6 +28,7 @@ export interface TrainingRequestRecord {
   businessUnit: string
   course: string
   courseId: string
+  certification?: CertificationRef | null
   costEur: number
   sent: string
   waitingSince: string | null
@@ -117,6 +119,7 @@ export interface TrainingRequestDetail {
   referenceDate: string
   reviewer: string
   request: TrainingApprovalRow
+  personId: string | null
   hasRecord: boolean
   justification: string | null
   catalogueCostEur: number | null
@@ -188,7 +191,7 @@ export interface CatalogueAdmin {
 
 export type DescriptionStatus = 'review' | 'approved' | 'none'
 
-export type DescriptionSource = 'ai' | 'human'
+export type DescriptionSource = 'ai' | 'model' | 'human'
 
 export interface CourseDescription {
   text: string
@@ -196,21 +199,26 @@ export interface CourseDescription {
   source: DescriptionSource
 }
 
-export interface CourseObligations {
-  code: string
+export interface CourseObligationCounts {
   total: number
   completed: number
   compliant: number
   atRisk: number
   nonCompliant: number
+}
+
+export interface CourseObligations extends CourseObligationCounts {
+  code: string
   groups: string[]
   unresolvedEmployees: number
   initialDeadlineDays: number
 }
 
-export interface CourseObligationsView extends CourseObligations {
+export interface CourseObligationsView extends CourseObligationCounts {
+  referenceDate: string
+  pifor?: CourseObligations
   countedAsCompliant: number
-  ratePercent: number
+  ratePercent: number | null
 }
 
 export interface CourseUsage {
@@ -230,6 +238,27 @@ export interface CourseProviderActivity {
   }
   supplementary: { records: number; id: string; person: string; percent: number; hours: number; date: string; requestId: string }
   sessions: { name: string; count: number }[]
+}
+
+export interface CourseUsageTotals {
+  voluntary: number
+  recommended: number
+  mandatory: number
+  requests: number
+  paths: string[]
+}
+
+export interface CourseActivityTotal {
+  provider: 'IFCAM' | 'LINKEDIN_LEARNING' | 'PLURALSIGHT' | 'SUPPLEMENTARY'
+  records: number
+  completed: number
+}
+
+export interface CourseRecords {
+  obligations: (CourseObligationCounts & { referenceDate: string }) | null
+  piforCodes: string[]
+  importedVoluntary: number
+  activity: CourseActivityTotal[]
 }
 
 export interface CourseAdminExtras {
@@ -268,8 +297,8 @@ export interface CourseAdminDetail {
   warningWindow: WarningWindow
   description: CourseDescription | null
   obligations: CourseObligationsView | null
-  usage: CourseUsage | null
-  activity: CourseProviderActivity | null
+  usage: CourseUsage | (CourseUsageTotals & Pick<CourseRecords, 'piforCodes' | 'importedVoluntary'>) | null
+  activity: CourseProviderActivity | CourseActivityTotal[] | null
   history: CourseHistoryEntry[]
   version: number | null
 }
@@ -448,6 +477,7 @@ export interface CertificationReview {
   reviewer: string
   certificate: CertificateRow
   cost: number
+  request?: CertificationRequestLink | null
   windowDays: number
   evidenceReference: string | null
   checks: DocumentCheck[] | null

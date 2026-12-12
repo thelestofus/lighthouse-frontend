@@ -19,16 +19,20 @@ function assertApiPath(path: string): void {
   if (!API_PREFIXES.some((prefix) => path.startsWith(prefix))) throw new Error(`Not an API path: ${path}`)
 }
 
-function timedOut(path: string, correlationId: string): ApiError {
+export function statusError(status: number, title: string, path: string, correlationId: string): ApiError {
   return new ApiError({
-    status: 504,
-    title: 'The service did not answer in time',
+    status,
+    title,
     detail: '',
     instance: path,
     correlationId,
     fieldErrors: [],
     retryAfterSeconds: null,
   })
+}
+
+export function timedOut(path: string, correlationId: string): ApiError {
+  return statusError(504, 'The service did not answer in time', path, correlationId)
 }
 
 async function send(path: string, request: ApiRequest, token: string | null, correlationId: string): Promise<Response> {

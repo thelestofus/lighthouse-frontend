@@ -27,6 +27,21 @@ export interface ApiReminderProposal {
   message: string
 }
 
+export interface ApiDecisionRequest {
+  requestId: string
+  personName: string
+  courseTitle: string
+  costEur: number
+  stage: string
+  version: number
+}
+
+export interface ApiDecisionsProposal {
+  type: 'REQUEST_DECISIONS'
+  stage: 'MANAGER' | 'TRAINING' | 'FINANCE'
+  requests: ApiDecisionRequest[]
+}
+
 export interface ApiOtherProposal {
   type: 'ACCEPT_RECOMMENDATIONS' | 'CERTIFICATION_REVIEW' | 'PAID_REQUEST_REVIEW'
 }
@@ -37,7 +52,13 @@ export interface ApiAssistantAnswer {
   answer: string
   evidence: ApiEvidenceRef[]
   dataAsOf: string | null
-  proposal?: ApiReminderProposal | ApiOtherProposal
+  followUps?: string[]
+  proposal?: ApiReminderProposal | ApiDecisionsProposal | ApiOtherProposal
+}
+
+export interface ApiAskedAnswer extends ApiAssistantAnswer {
+  conversationId: string
+  turnId?: string
 }
 
 export interface AskEvidence {
@@ -63,9 +84,35 @@ export interface ReminderDraft {
   recipients: ReminderRecipient[]
 }
 
+export interface DecisionRequest {
+  requestId: string
+  personName: string
+  courseTitle: string
+  costEur: number
+  target: { stage: string; version: number }
+}
+
 export interface AskReply {
   paragraphs: string[]
   evidence: AskEvidence[]
   dataAsOf: string | null
   reminder: ReminderDraft | null
+  decisions: DecisionRequest[]
+  followUps: string[]
+}
+
+export interface AskedReply {
+  reply: AskReply
+  conversationId: string
+  turnId: string | null
+}
+
+export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'other'
+
+export type AskOutcome = 'success' | 'rejected' | 'failed'
+
+export interface AskProgress {
+  activity: AskActivity
+  outcome: AskOutcome
+  elapsedMs: number
 }

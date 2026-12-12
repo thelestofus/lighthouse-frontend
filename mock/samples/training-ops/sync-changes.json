@@ -1,0 +1,26 @@
+[
+ {
+  "changeOrder": 1,
+  "externalId": "I9000002",
+  "action": "Modified",
+  "field": "ManagerExternalId#",
+  "before": "I9000011",
+  "after": "I9000027",
+  "cause": "M003",
+  "movementId": "M003",
+  "sourceFile": "Employee_Movements.csv",
+  "sourceRow": 4
+ },
+ {
+  "changeOrder": 2,
+  "externalId": "I9000001",
+  "action": "Modified",
+  "field": "PositionTitle",
+  "before": "Consultant",
+  "after": "Developer Backend",
+  "cause": "HR_REFRESH",
+  "movementId": null,
+  "sourceFile": null,
+  "sourceRow": null
+ }
+]

@@ -72,7 +72,6 @@ export interface ManagerActions {
   referenceDate: string
   recommendable: CourseOption[]
   assignable: CourseOption[]
-  teamReminderMessage: string
 }
 
 export interface QuoteDocument {
@@ -176,7 +175,7 @@ export interface PersonDetailRecord {
   recoveryPlan: RecoveryStep[]
   obligations: Obligation[]
   certifications: PersonCertification[]
-  recommendations: string[]
+  recommendations: PersonRecommendation[]
   request: PersonRequest | null
   platformAccess: PlatformAccess[]
   platformNote?: string | null
@@ -211,7 +210,18 @@ export interface ApiTeamResponse extends Omit<TeamData, 'summary'> {
   summary: Pick<TeamSummary, 'totalOverdueHours' | 'obligationsWithoutDuration'> & Partial<TeamSummary>
 }
 
-export type PersonDetailRecords = Record<string, PersonDetailRecord>
+export interface PersonRecommendation {
+  id: string
+  courseId: string | null
+  title: string
+  provider: string | null
+  accepted: boolean
+  recommendedOn: string | null
+}
+
+export type PersonDetailFixture = Omit<PersonDetailRecord, 'recommendations'> & { recommendations: string[] }
+
+export type PersonDetailRecords = Record<string, PersonDetailFixture>
 
 export interface DirectReportDetail {
   kind: 'direct-report'
@@ -224,7 +234,6 @@ export interface DirectReportDetail {
 export interface OutsideTeamNotice {
   kind: 'outside-team'
   personId: string
-  personName: string
   manager: string
   directReports: number
 }
@@ -241,11 +250,17 @@ export interface LastDecision {
   date: string
 }
 
+export interface CertificationRef {
+  id: string
+  name: string
+}
+
 export interface ApprovalRow {
   id: string
   type: RequestType
   person: string
   subject: string
+  certification?: CertificationRef | null
   provider: string
   durationHours: number | null
   renews: string | null
@@ -311,7 +326,3 @@ export interface ApprovalDetailView {
   decisions: LastDecision[]
 }
 
-export interface OutsideSample {
-  id: string
-  name: string
-}

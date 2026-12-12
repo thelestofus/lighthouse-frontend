@@ -63,6 +63,5 @@
       "provider": "IFCAM",
       "durationHours": 0.3333
     }
-  ],
-  "teamReminderMessage": "You have overdue training. Your fastest way back to compliance is in Lighthouse, under Home."
+  ]
 }

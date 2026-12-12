@@ -1,26 +1,8 @@
 import type { StateKey } from '../components/StateBadge/StateBadge'
 import { apiFetch, apiJson, UPLOAD_TIMEOUT_MS } from './api'
-import type { Certificate, CertificationDetail, CertificationsData, HistoryEvent } from './types/employee-records'
-
-type ApiCertificationState = 'PENDING_VALIDATION' | 'VALIDATED' | 'REJECTED' | 'EXPIRED'
-
-export interface ApiCertification {
-  id: string
-  person: string
-  name: string
-  issuer: string
-  obtainedDate: string
-  expirationDate: string
-  roleRelevant: boolean
-  costEur: number
-  state: ApiCertificationState
-  evidenceReference: string | null
-  hasEvidenceFile: boolean
-  evidenceFileName: string | null
-  renewsCertificationId: string | null
-  decidedAt: string | null
-  createdAt: string
-}
+import { ROLES } from './finance-api'
+import type { Certificate, CertificationDetail, CertificationRequestLink, CertificationsData, HistoryEvent } from './types/employee-records'
+import type { ApiCertification, ApiCertificationState, ApiRequestState } from './types/learning-api'
 
 interface ApiPage<T> {
   items: T[]
@@ -33,6 +15,9 @@ export interface NewCertificationInput {
   expirationDate: string
   roleRelevant: boolean
   renewsCertificationId: string | null
+  paid: boolean
+  costEur: number | null
+  justification: string | null
 }
 
 const STATES: Readonly<Record<ApiCertificationState, readonly [StateKey, string]>> = {
@@ -40,6 +25,12 @@ const STATES: Readonly<Record<ApiCertificationState, readonly [StateKey, string]
   VALIDATED: ['Approved', 'Validated'],
   REJECTED: ['Rejected', 'Rejected'],
   EXPIRED: ['Non-Compliant', 'Expired'],
+}
+const REQUEST_STATES: Readonly<Record<ApiRequestState, readonly [StateKey, string]>> = {
+  PENDING: ['Pending', 'Pending'],
+  APPROVED: ['Approved', 'Approved'],
+  REJECTED: ['Rejected', 'Rejected'],
+  IMPLEMENTED: ['Approved', 'Implemented'],
 }
 const WARNING_WINDOW_DAYS = 60
 const MS_PER_DAY = 86_400_000
@@ -62,6 +53,12 @@ function evidenceOf(certification: ApiCertification): string {
   return certification.evidenceReference ?? certification.evidenceFileName ?? ''
 }
 
+export function requestLinkOf(certification: ApiCertification): CertificationRequestLink | null {
+  if (!certification.requestId || !certification.requestState) return null
+  const [state, stateLabel] = REQUEST_STATES[certification.requestState]
+  return { id: certification.requestId, state, stateLabel, stage: certification.requestStage ? ROLES[certification.requestStage] : null }
+}
+
 export function mapCertificate(certification: ApiCertification, today: string): Certificate {
   const [state, validationLabel] = STATES[certification.state]
   return {
@@ -77,6 +74,10 @@ export function mapCertificate(certification: ApiCertification, today: string): 
     roleRelevant: certification.roleRelevant,
     costEur: certification.costEur,
     hasEvidenceFile: certification.hasEvidenceFile,
+    validatedOn: certification.validatedOn ?? null,
+    request: requestLinkOf(certification),
+    renews: certification.renewsCertificationId,
+    renewedBy: certification.renewedBy ?? null,
   }
 }
 
@@ -109,7 +110,7 @@ export function mapCertificationDetail(certification: ApiCertification, today: s
     warningWindowDays: WARNING_WINDOW_DAYS,
     warningWindowStartsOn: warningWindowStart(certification.expirationDate),
     renews: certification.renewsCertificationId,
-    renewedBy: null,
+    renewedBy: certification.renewedBy ?? null,
     renewalFileName: '',
     history: [decisionEvent(certification), registered],
   }
@@ -132,6 +133,9 @@ export function postCertification(input: NewCertificationInput, evidence: File, 
   form.set('expirationDate', input.expirationDate)
   form.set('roleRelevant', String(input.roleRelevant))
   if (input.renewsCertificationId) form.set('renewsCertificationId', input.renewsCertificationId)
+  form.set('paid', String(input.paid))
+  if (input.paid && input.costEur !== null) form.set('costEur', String(input.costEur))
+  if (input.paid && input.justification) form.set('justification', input.justification)
   form.set('evidence', evidence)
   return apiFetch('/api/learning/certifications', { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey }, body: form, timeoutMs: UPLOAD_TIMEOUT_MS })
 }

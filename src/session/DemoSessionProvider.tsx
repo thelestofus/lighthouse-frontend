@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useSelectionOwner } from '../hooks/useSelectionOwner'
 import { demoSession, isRole } from '../services/session'
 import type { Role } from '../services/session'
 import { DEFAULT_DEMO_ROLE, SessionContext } from './types'
@@ -16,6 +17,7 @@ function storedRole(): Role | null {
 export function DemoSessionProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<Role | null>(storedRole)
   const { theme, setTheme } = useTheme()
+  useSelectionOwner(role ? demoSession(role).person : null)
 
   const signIn = useCallback((next: Role = DEFAULT_DEMO_ROLE) => {
     window.localStorage.setItem(SESSION_KEY, next)

@@ -7,6 +7,7 @@ import { Card } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
+import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useRequests } from '../../hooks/useRequests'
@@ -27,7 +28,9 @@ function InProgress({ request }: { request: EmployeeRequest }) {
       <div className={styles.cardTop}>
         <div className={styles.cardMain}>
           <div className={styles.cardKicker}>{t('In progress · {0} · sent {1}', request.id, fmt.date(request.sentOn))}</div>
-          <div className={styles.cardTitle}>{request.course}</div>
+          <div className={styles.cardTitle}>
+            <RequestSubject title={request.course} certification={request.certification} />
+          </div>
           <div className={styles.cardMeta}>{meta}</div>
         </div>
         <div className={styles.cardSide}>

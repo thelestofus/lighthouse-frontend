@@ -3,18 +3,23 @@ import { Lines } from '../../../components/Layout/Blocks'
 import { Skeleton } from '../../../components/Skeleton/Skeleton'
 import { TableSkeleton } from '../../../components/Skeleton/Composed'
 import { useKpiTrace } from '../../../hooks/useKpiTrace'
+import type { TraceScope } from '../../../lib/dashboardScope'
 import { useI18n } from '../../../i18n/useI18n'
-import type { KpiTrace, TraceRecord } from '../../../services/types/training-ops'
+import type { DateRange, KpiTrace, TraceRecord } from '../../../services/types/training-ops'
 import styles from './Dashboard.module.css'
 
 function RecordRow({ record }: { record: TraceRecord }) {
   const { t, fmt } = useI18n()
   const heading = [record.courseId, record.date ? fmt.date(record.date) : null, t(record.status)].filter(Boolean).join(' · ')
-  const source = record.sources[0]
   return (
     <li className={styles.traceRow}>
-      <div>{`${heading}${record.hours === null ? '' : ` · ${fmt.hours(record.hours)}`}`}</div>
-      {source && <div className={styles.traceSource}>{t('{0}, row {1}', source.fileName, fmt.plain(source.rowNumber))}</div>}
+      <div>{`${heading} · ${record.hours === null ? t('Hours missing') : fmt.duration(record.hours)}`}</div>
+      {record.inNumerator !== null && <div className={styles.traceSource}>{record.inNumerator ? t('Counts in the numerator') : t('Does not count in the numerator')}</div>}
+      {record.sources.map((source) => (
+        <div key={`${source.fileName}:${source.rowNumber}`} className={styles.traceSource}>
+          {t('{0}, row {1}', source.fileName, fmt.plain(source.rowNumber))}
+        </div>
+      ))}
     </li>
   )
 }
@@ -32,6 +37,9 @@ function TraceBody({ trace }: { trace: KpiTrace }) {
     <div className={styles.trace}>
       <div className={styles.traceTitle}>{t('Records behind this number')}</div>
       {totals.length > 0 && <Lines items={totals} />}
+      {trace.numerator !== null && trace.denominator !== null && (
+        <div className={styles.traceSource}>{t('{0} of {1} records count in the numerator', fmt.integer(trace.numerator), fmt.integer(trace.denominator))}</div>
+      )}
       <ul className={styles.traceList}>
         {trace.records.map((record) => (
           <RecordRow key={record.id} record={record} />
@@ -42,9 +50,9 @@ function TraceBody({ trace }: { trace: KpiTrace }) {
   )
 }
 
-export function KpiTraceSection({ kpi, businessUnit }: { kpi: string; businessUnit: string | null }) {
+export function KpiTraceSection({ kpi, scope, period = null }: { kpi: string; scope: TraceScope | null; period?: DateRange | null }) {
   const { t } = useI18n()
-  const trace = useKpiTrace(kpi, businessUnit)
+  const trace = useKpiTrace(kpi, scope, period)
   return (
     <AsyncContent
       resource={trace}

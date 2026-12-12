@@ -85,7 +85,7 @@ describe('finance services in api mode', () => {
   it('maps pending and decided requests to rows, inbox and decided totals', async () => {
     const data = await getFinanceApprovals()
     expect(data.inbox).toEqual({ waitingForFinance: 1, paidWithTraining: null, paidWithManagers: null })
-    expect(data.pending[0]).toEqual({ id: 'REQ-1', person: 'Ana Costa', businessUnit: 'LCL', course: 'Paid course', cost: { amount: 150, currency: 'EUR' }, reachedFinance: '2026-12-05', decided: null, decision: 'Pending' })
+    expect(data.pending[0]).toEqual({ id: 'REQ-1', person: 'Ana Costa', businessUnit: 'LCL', course: 'Paid course', certification: null, cost: { amount: 150, currency: 'EUR' }, reachedFinance: '2026-12-05', decided: null, decision: 'Pending' })
     expect(data.rows[0]).toMatchObject({ id: 'REQ-2', reachedFinance: '2026-12-04', decided: '2026-12-07', decision: 'Approved' })
     expect(data.decidedApproved).toBe(1)
     expect(data.decidedDates).toEqual(['2026-12-07'])

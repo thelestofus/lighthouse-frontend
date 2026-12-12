@@ -30,8 +30,10 @@ export interface LearningRequest {
   personId: string
   person: string
   businessUnit: string
-  courseId: string
-  course: string
+  courseId: string | null
+  course: string | null
+  certificationId?: string
+  certificationName?: string
   provider: string
   durationHours: number | null
   costEur: number

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../../test/render'
@@ -45,5 +45,33 @@ describe('Imports', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Start import' }))
     expect(within(dialog).getByText('Import finished')).toBeInTheDocument()
     expect(within(dialog).getByText(/Nothing new was added/)).toBeInTheDocument()
+  })
+
+  it('lists the chosen files and forgets them when the dialog closes', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })
+    await user.click(await screen.findByRole('button', { name: 'Import files' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Import files' })
+    expect(within(dialog).getByRole('button', { name: 'Choose files' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('list', { name: 'Files to import' })).not.toBeInTheDocument()
+    const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')
+    if (!input) throw new Error('file input missing')
+    await user.upload(input, [new File(['a'], 'Certifications.csv', { type: 'text/csv' }), new File(['b'], 'Training_Approvals.xlsx')])
+    const chosen = within(dialog).getByRole('list', { name: 'Files to import' })
+    expect(within(chosen).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Certifications.csv', 'Training_Approvals.xlsx'])
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Import files' }))
+    const reopened = await screen.findByRole('dialog', { name: 'Import files' })
+    expect(within(reopened).queryByRole('list', { name: 'Files to import' })).not.toBeInTheDocument()
+  })
+
+  it('lists files dropped on the drop zone', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })
+    await user.click(await screen.findByRole('button', { name: 'Import files' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Import files' })
+    fireEvent.drop(within(dialog).getByText('Drop the files here'), { dataTransfer: { files: [new File(['a'], 'Certifications.csv')] } })
+    const chosen = within(dialog).getByRole('list', { name: 'Files to import' })
+    expect(within(chosen).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Certifications.csv'])
   })
 })

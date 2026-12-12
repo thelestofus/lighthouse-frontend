@@ -9,6 +9,7 @@
   --color-border-strong: #c3d7dc;
   --color-field-border: #b7ced4;
   --color-teal: #007c89;
+  --color-focus-ring: #007c8940;
   --color-teal-hover: #00626d;
   --color-link-hover: #00626d;
   --color-logo: #007c89;
@@ -205,6 +206,7 @@
   --z-modal: 50;
   --z-toast: 60;
   --z-sticky: 30;
+  --z-voice: 70;
 
   --dur-fast: 150ms;
   --dur-base: 200ms;
@@ -232,6 +234,7 @@
   --color-border-strong: #3a525d;
   --color-field-border: #3f5862;
   --color-link-hover: #5cc4cf;
+  --color-focus-ring: #5cc4cf4d;
   --color-logo: #5cc4cf;
   --color-red: #ff8a9e;
   --color-amber: #e9b04f;

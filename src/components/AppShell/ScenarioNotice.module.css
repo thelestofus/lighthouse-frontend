@@ -1,0 +1,11 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-blue);
+  border-radius: var(--radius-12);
+  color: var(--color-blue);
+  font-weight: var(--weight-semibold);
+}

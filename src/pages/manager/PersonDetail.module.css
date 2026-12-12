@@ -130,13 +130,27 @@
   border-radius: var(--radius-12);
 }
 
-.noticeName {
-  font-weight: var(--weight-semibold);
-}
-
 .tabbed {
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
   min-width: 0;
+}
+
+.recommendations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.recommendations > .planList {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-12);
+  overflow: hidden;
+}
+
+.accepted {
+  flex: none;
+  color: var(--color-teal);
+  font-weight: var(--weight-semibold);
 }

@@ -1,6 +1,7 @@
 import { dayOf, fetchAllPages, todayIso } from './api-pages'
 import { ROLES } from './finance-api'
 import { daysBetween, stateKeyOf } from './training-approvals'
+import { certificationRefOf, subjectOf } from './request-subject'
 import { statusOf } from './training-request-api'
 import type { ApiLearningRequest, ApiRequestDecision } from './types/learning-api'
 import type { ApprovalDetailRecord, ApprovalDetailView, ApprovalRow, ApprovalsData, LastDecision, TeamRow } from './types/manager'
@@ -25,9 +26,10 @@ export function approvalRowFromApi(request: ApiLearningRequest, referenceDate: s
   const status = statusOf(request)
   return {
     id: request.id,
-    type: 'Course',
+    type: request.certificationId ? 'Certification' : 'Course',
     person: request.person,
-    subject: request.course,
+    subject: subjectOf(request),
+    certification: certificationRefOf(request),
     provider: request.provider,
     durationHours: request.durationHours,
     renews: null,
@@ -56,7 +58,7 @@ function recordFromApi(request: ApiLearningRequest, referenceDate: string): Appr
   return {
     requestId: request.id,
     personId: request.personId,
-    courseId: request.courseId,
+    courseId: request.courseId ?? '',
     catalogueCost: null,
     costCentre: null,
     waitingSince: dayOf(request.waitingSince) ?? request.sent,

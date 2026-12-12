@@ -1,11 +1,12 @@
 import { UPLOAD_TIMEOUT_MS, apiFetch, apiJson } from './api'
 import { causeText, downloadSpecs, exceptionText } from './sync-text'
-import type { IfcamChangeWire, IfcamExceptionWire, IfcamSyncDetailWire, IfcamSyncSummaryWire } from './types/compliance-api'
-import type { FieldChange, SyncCause, SyncData, SyncException, SyncResult } from './types/training-ops'
+import type { IfcamChangeTraceWire, IfcamChangeWire, IfcamExceptionWire, IfcamSyncDetailWire, IfcamSyncSummaryWire, Page } from './types/compliance-api'
+import type { ChangeTrace, ChangeTraceFilter, ChangeTracePage, FieldChange, SyncCause, SyncData, SyncException, SyncResult } from './types/training-ops'
 
 const BASE = '/api/compliance/ifcam/syncs'
 const WHOLE_RECORD = 'Whole record'
 const ALL_FIELDS = '*'
+const CHANGES_PAGE_SIZE = 10
 
 export type SyncFile = 'directory' | 'changeReport'
 
@@ -33,6 +34,25 @@ export function mapChanges(changes: readonly IfcamChangeWire[]): FieldChange[] {
     rule: 'N/A',
     cause: causeText(change.cause).title,
   }))
+}
+
+function mapChangeTrace(change: IfcamChangeTraceWire): ChangeTrace {
+  return {
+    id: `c${change.changeOrder}`,
+    externalId: change.externalId,
+    type: change.action,
+    field: change.field === ALL_FIELDS ? WHOLE_RECORD : change.field,
+    before: change.before,
+    after: change.after,
+    cause: causeText(change.cause).title,
+    movementId: change.movementId,
+    sourceFile: change.sourceFile,
+    sourceRow: change.sourceRow,
+  }
+}
+
+export function mapChangePage(page: Page<IfcamChangeTraceWire>): ChangeTracePage {
+  return { items: page.items.map(mapChangeTrace), page: page.page, totalPages: page.totalPages, total: page.totalItems }
 }
 
 export function mapExceptions(list: readonly IfcamExceptionWire[]): SyncException[] {
@@ -88,4 +108,13 @@ export async function runIfcamSync(): Promise<SyncData> {
 export async function fetchSyncFile(syncId: string, file: SyncFile): Promise<{ blob: Blob; name: string }> {
   const response = await apiFetch(`${BASE}/${encodeURIComponent(syncId)}/${FILE_NAMES[file]}`)
   return { blob: await response.blob(), name: FILE_NAMES[file] }
+}
+
+export async function fetchSyncChanges(syncId: string, filter: ChangeTraceFilter, page: number): Promise<ChangeTracePage> {
+  const params = new URLSearchParams()
+  if (filter.externalId) params.set('externalId', filter.externalId)
+  if (filter.field) params.set('field', filter.field)
+  params.set('page', String(page))
+  params.set('size', String(CHANGES_PAGE_SIZE))
+  return mapChangePage(await apiJson<Page<IfcamChangeTraceWire>>(`${BASE}/${encodeURIComponent(syncId)}/changes?${params}`))
 }

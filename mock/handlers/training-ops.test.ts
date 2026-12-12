@@ -104,11 +104,14 @@ describe('training operations handlers', () => {
     const url = `${base}/api/compliance/scenarios`
     const baseline = (await json<{ id: string; kind: string }[]>(await fetch(url, authorized())))[0]
     expect(baseline.kind).toBe('BASELINE')
-    const copy = await json<{ id: string; kind: string; parameters: { shortCourseMaxHours: number } }>(await fetch(url, jsonBody({ name: 'Test copy' }, 'POST')))
+    const copy = await json<{ id: string; kind: string; parametersChangedBy: string | null; parametersChangedAt: string | null; parameters: { shortCourseMaxHours: number } }>(await fetch(url, jsonBody({ name: 'Test copy' }, 'POST')))
     expect(copy.kind).toBe('SIMULATION')
+    expect([copy.parametersChangedBy, copy.parametersChangedAt]).toEqual([null, null])
     const parameters = { ...copy.parameters, shortCourseMaxHours: 25 }
     const saved = await json<typeof copy>(await fetch(`${url}/${copy.id}/parameters`, jsonBody(parameters, 'PUT')))
     expect(saved.parameters.shortCourseMaxHours).toBe(25)
+    expect(saved.parametersChangedBy).toBe('training.demo')
+    expect(saved.parametersChangedAt).not.toBeNull()
     expect((await fetch(`${url}/${copy.id}/recalculate`, jsonBody({}, 'POST'))).status).toBe(200)
     const restored = await json<typeof copy>(await fetch(`${url}/${copy.id}/reset`, jsonBody({}, 'POST')))
     expect(restored.parameters.shortCourseMaxHours).toBe(20)
@@ -130,6 +133,21 @@ describe('training operations handlers', () => {
     expect(Buffer.from(await report.arrayBuffer()).toString('utf8')).toMatch(/^\uFEFFExternalId,Action,Field,Before,After\r\n/)
     const directory = await fetch(`${url}/${summary.id}/directory.csv`, authorized())
     expect(Buffer.from(await directory.arrayBuffer()).toString('utf8')).toMatch(/^\uFEFFExternalId;Login;LastName;FirstName\r\n/)
+  })
+
+  it('serves the traced changes with one movement change and one HR-only change, filtered and paged', async () => {
+    const base = await start()
+    const url = `${base}/api/compliance/ifcam/syncs`
+    const summary = await json<{ id: string }>(await fetch(url, jsonBody({}, 'POST')))
+    const all = await json<{ items: { movementId: string | null; sourceFile: string | null; sourceRow: number | null }[]; totalItems: number }>(await fetch(`${url}/${summary.id}/changes`, authorized()))
+    expect(all.totalItems).toBe(2)
+    expect(all.items.map((item) => [item.movementId, item.sourceFile, item.sourceRow])).toEqual([
+      ['M003', 'Employee_Movements.csv', 4],
+      [null, null, null],
+    ])
+    const filtered = await json<{ items: { externalId: string }[] }>(await fetch(`${url}/${summary.id}/changes?externalId=I9000001&field=PositionTitle`, authorized()))
+    expect(filtered.items.map((item) => item.externalId)).toEqual(['I9000001'])
+    expect((await fetch(`${url}/00000000-0000-0000-0000-0000000000aa/changes`, authorized())).status).toBe(404)
   })
 
   it('refuses unknown sync runs and other roles', async () => {

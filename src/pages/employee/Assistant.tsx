@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
@@ -95,7 +95,9 @@ function normalize(text: string): string {
   return text.trim().replace(/[?\s]+$/, '').toLowerCase()
 }
 
-function AssistantContent({ view, topic, typed, onSelect }: { view: AssistantView; topic: AssistantTopicKey; typed: string | null; onSelect: (key: AssistantTopicKey) => void }) {
+type Exchange = { id: number; topic: AssistantTopicKey; typed: string | null }
+
+function AssistantContent({ view, asked, onSelect }: { view: AssistantView; asked: readonly Exchange[]; onSelect: (key: AssistantTopicKey) => void }) {
   const { t, fmt } = useI18n()
   const [planned, setPlanned] = useState(view.initial.planned)
   const [planOpen, setPlanOpen] = useState(false)
@@ -103,7 +105,8 @@ function AssistantContent({ view, topic, typed, onSelect }: { view: AssistantVie
   const [shownId, setShownId] = useState<string | null>(null)
   if (panelId && panelId !== shownId) setShownId(panelId)
   const render = useRenderValue(setPanelId)
-  const answer = view.answers[topic]
+  const exchanges: Exchange[] = [{ id: 0, topic: view.initial.topic, typed: null }, ...asked]
+  const last = exchanges[exchanges.length - 1] ?? exchanges[0]
   const evidence = view.evidence.find((item) => item.id === shownId)
 
   return (
@@ -118,12 +121,17 @@ function AssistantContent({ view, topic, typed, onSelect }: { view: AssistantVie
         </ul>
       </div>
       <div className={styles.conversation}>
-        <div className={styles.conversation}>
-          <div className={styles.bubble}>{typed ?? t(answer.question)}</div>
-          <AIAnswer paragraphs={[]} blocks={answer.blocks.map((block, index) => <AnswerBlock key={index} block={block} render={render} />)} trace={answer.trace.map((step) => t(step))} scope={render(answer.scope)} />
-        </div>
-        {topic === 'why' && <PlanCard planned={planned} count={view.plan.courseIds.length} onConfirm={() => setPlanOpen(true)} />}
-        <Chips view={view} topic={typed === null ? topic : null} onSelect={onSelect} />
+        {exchanges.map((exchange) => {
+          const answer = view.answers[exchange.topic]
+          return (
+            <div key={exchange.id} className={styles.conversation}>
+              <div className={styles.bubble}>{exchange.typed ?? t(answer.question)}</div>
+              <AIAnswer paragraphs={[]} blocks={answer.blocks.map((block, index) => <AnswerBlock key={index} block={block} render={render} />)} trace={answer.trace.map((step) => t(step))} scope={render(answer.scope)} />
+            </div>
+          )
+        })}
+        {last.topic === 'why' && <PlanCard planned={planned} count={view.plan.courseIds.length} onConfirm={() => setPlanOpen(true)} />}
+        <Chips view={view} topic={last.typed === null ? last.topic : null} onSelect={onSelect} />
       </div>
       <Drawer open={panelId !== null} onClose={() => setPanelId(null)} title={t('Where this comes from')}>
         {evidence && <EvidenceBody evidence={evidence} />}
@@ -146,13 +154,14 @@ function AssistantContent({ view, topic, typed, onSelect }: { view: AssistantVie
 function FixtureAssistant() {
   const { t } = useI18n()
   const resource = useAssistant()
-  const [chosen, setChosen] = useState<AssistantTopicKey | null>(null)
-  const [typed, setTyped] = useState<string | null>(null)
+  const nextId = useRef(1)
+  const [asked, setAsked] = useState<Exchange[]>([])
 
-  const select = (key: AssistantTopicKey) => {
-    setTyped(null)
-    setChosen(key)
+  const add = (topic: AssistantTopicKey, typed: string | null) => {
+    const id = nextId.current++
+    setAsked((current) => [...current, { id, topic, typed }])
   }
+  const select = (key: AssistantTopicKey) => add(key, null)
   const ask = (text: string) => {
     const question = normalize(text)
     if (question === '' || !resource.data) return
@@ -161,14 +170,13 @@ function FixtureAssistant() {
       select(chip.key)
       return
     }
-    setTyped(text.trim())
-    setChosen('na')
+    add('na', text.trim())
   }
 
   return (
     <Page title={t('Lighthouse · Assistant')}>
       <AsyncContent resource={resource} skeleton={<AssistantSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-        {(view) => <AssistantContent view={view} topic={chosen ?? view.initial.topic} typed={typed} onSelect={select} />}
+        {(view) => <AssistantContent view={view} asked={asked} onSelect={select} />}
       </AsyncContent>
       <Composer placeholder={t('Ask anything about your training')} onSubmit={ask} />
     </Page>

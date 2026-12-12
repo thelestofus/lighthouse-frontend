@@ -1,5 +1,8 @@
+import { COMPANY_SCOPE, scopeKey } from '../lib/dashboardScope'
+import type { TraceScope } from '../lib/dashboardScope'
 import { apiJson } from './api'
 import { KPI_DEFINITIONS } from './dashboard-kpis'
+import { requestWithScenario, withScenario } from './scenario-selection'
 import type {
   BusinessUnitRow,
   ComplianceHeadline,
@@ -18,7 +21,7 @@ import type {
 } from './types/training-ops'
 
 const FILTER_EXAMPLE = 'CACIB people this year'
-const CACIB = 'CACIB'
+const UNKNOWN_UNIT = 'Unknown'
 const TRACE_PAGE_SIZE = 10
 const TRACEABLE_KEYS: readonly KpiKey[] = ['hours', 'avg', 'dist', 'part', 'status', 'comp']
 
@@ -46,6 +49,7 @@ interface RawScope {
 interface RawDashboard {
   referenceDate: string
   interval: DateRange
+  reportingInterval?: DateRange
   coverage: DashboardCoverage
   scopes: Record<string, RawScope>
   businessUnits: BusinessUnitRow[]
@@ -75,10 +79,6 @@ interface RawTrace {
   records: { items: RawTraceRecord[]; totalItems: number }
 }
 
-function businessUnitOf(scope: DashboardScope): string | null {
-  return scope === 'cacib' ? CACIB : null
-}
-
 function mapKpi(raw: RawKpi): DashboardKpi {
   const definition = KPI_DEFINITIONS[raw.key]
   const kpi = TRACEABLE_KEYS.includes(raw.key) ? raw.kpi : undefined
@@ -94,23 +94,37 @@ function mapScope(raw: RawScope): DashboardScopeData {
   return { headline: raw.headline, status: mapStatus(raw.status), kpis: raw.kpis.map(mapKpi) }
 }
 
-export function mapDashboard(raw: RawDashboard, requested: DashboardScope = 'all'): DashboardData {
-  const scope = raw.scopes[requested]
-  if (!scope) throw new Error(`The dashboard response has no ${requested} scope`)
+export function mapDashboard(raw: RawDashboard, requested: DashboardScope = COMPANY_SCOPE): DashboardData {
+  const key = scopeKey(requested)
+  const scope = raw.scopes[key]
+  if (!scope) throw new Error(`The dashboard response has no ${key} scope`)
   return {
     referenceDate: raw.referenceDate,
     interval: raw.interval,
+    reportingInterval: raw.reportingInterval ?? raw.interval,
     coverage: raw.coverage,
     filterExample: FILTER_EXAMPLE,
     scope: mapScope(scope),
     businessUnits: raw.businessUnits,
+    filterable: { businessUnits: raw.businessUnits.map((unit) => unit.name).filter((name) => name !== UNKNOWN_UNIT), population: true, period: true },
   }
 }
 
-export async function fetchDashboard(scope: DashboardScope): Promise<DashboardData> {
-  const businessUnit = businessUnitOf(scope)
-  const query = businessUnit ? `?${new URLSearchParams({ bu: businessUnit })}` : ''
+async function requestDashboard(scope: DashboardScope): Promise<DashboardData> {
+  const params = withScenario(new URLSearchParams())
+  if (scope.personId !== undefined) params.set('personId', scope.personId)
+  if (scope.businessUnit !== null) params.set('bu', scope.businessUnit)
+  if (scope.category !== null) params.set('category', scope.category)
+  if (scope.period !== null) {
+    params.set('from', scope.period.from)
+    params.set('to', scope.period.to)
+  }
+  const query = params.size > 0 ? `?${params}` : ''
   return mapDashboard(await apiJson<RawDashboard>(`/api/compliance/dashboard${query}`), scope)
+}
+
+export function fetchDashboard(scope: DashboardScope): Promise<DashboardData> {
+  return requestWithScenario(() => requestDashboard(scope))
 }
 
 function mapRecord(raw: RawTraceRecord): TraceRecord {
@@ -137,11 +151,20 @@ export function mapTrace(raw: RawTrace): KpiTrace {
   }
 }
 
-export async function fetchKpiTrace(kpi: string, businessUnit: string | null): Promise<KpiTrace> {
-  const params = new URLSearchParams({ page: '0', size: String(TRACE_PAGE_SIZE) })
-  if (businessUnit) {
-    params.set('scopeType', 'BU')
-    params.set('scopeKey', businessUnit)
+async function requestKpiTrace(kpi: string, scope: TraceScope | null, period: DateRange | null): Promise<KpiTrace> {
+  const params = withScenario(new URLSearchParams({ page: '0', size: String(TRACE_PAGE_SIZE) }))
+  if (scope?.type === 'PERSON') params.set('personId', scope.key)
+  else if (scope) {
+    params.set('scopeType', scope.type)
+    params.set('scopeKey', scope.key)
+  }
+  if (period) {
+    params.set('from', period.from)
+    params.set('to', period.to)
   }
   return mapTrace(await apiJson<RawTrace>(`/api/compliance/kpis/${encodeURIComponent(kpi)}/trace?${params}`))
+}
+
+export function fetchKpiTrace(kpi: string, scope: TraceScope | null, period: DateRange | null = null): Promise<KpiTrace> {
+  return requestWithScenario(() => requestKpiTrace(kpi, scope, period))
 }

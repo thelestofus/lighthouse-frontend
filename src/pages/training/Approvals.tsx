@@ -7,6 +7,7 @@ import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../co
 import type { Column, FilterControl } from '../../components/DataTable'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
+import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useTrainingApprovals } from '../../hooks/useTrainingApprovals'
@@ -39,7 +40,17 @@ function useColumns(): Column<TrainingApprovalRow>[] {
       ),
       sortValue: (row) => row.person.toLowerCase(),
     },
-    { id: 'course', label: t('Course'), width: 29, render: (row) => <span className={styles.course}>{row.course}</span>, sortValue: (row) => row.course.toLowerCase() },
+    {
+      id: 'course',
+      label: t('Course or certification'),
+      width: 29,
+      render: (row) => (
+        <span className={styles.course}>
+          <RequestSubject title={row.course} certification={row.certification} certificationPath={paths.training.certification} />
+        </span>
+      ),
+      sortValue: (row) => row.course.toLowerCase(),
+    },
     { id: 'cost', label: t('Cost'), width: 7, align: 'right', numeric: true, render: (row) => fmt.money(row.costEur, 'EUR'), sortValue: (row) => row.costEur },
     { id: 'sent', label: t('Sent'), width: 9, numeric: true, render: (row) => <CellMuted>{fmt.date(row.sent)}</CellMuted>, sortValue: (row) => dateKey(row.sent) },
     {

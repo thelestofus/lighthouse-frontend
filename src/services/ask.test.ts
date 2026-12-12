@@ -18,6 +18,7 @@ const base = {
   answer: 'First line.\n\nSecond line.',
   evidence: [{ label: 'Obligations', view: 'obligations', rowIds: ['1'], sourceRefs: ['HR.csv:3', 'HR.csv:4'] }],
   dataAsOf: '2026-12-10T00:00:00Z',
+  conversationId: 'c1',
 }
 
 beforeEach(() => {
@@ -30,18 +31,39 @@ afterEach(() => {
 })
 
 describe('askAssistant', () => {
+  it('sends the scenario id only when one is given', async () => {
+    fetchMock.mockImplementation(async () => json(base))
+    await askAssistant('How many?', null, () => undefined, 'copy-2')
+    await askAssistant('How many?', 'c1', () => undefined, null)
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'How many?', scenarioId: 'copy-2' })
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({ question: 'How many?', conversationId: 'c1' })
+  })
+
+  it('keeps the turn id of the answer so it can be rated, and null when the server sends none', async () => {
+    fetchMock.mockResolvedValueOnce(json({ ...base, turnId: 't9' }))
+    expect((await askAssistant('How many?', null)).turnId).toBe('t9')
+    fetchMock.mockResolvedValueOnce(json(base))
+    expect((await askAssistant('How many?', null)).turnId).toBeNull()
+  })
+
   it('posts the question and maps answer, evidence and data date', async () => {
     fetchMock.mockResolvedValue(json(base))
-    const reply = await askAssistant('How many?')
+    const { reply, conversationId } = await askAssistant('How many?', null)
+    expect(conversationId).toBe('c1')
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/learning/assistant/questions')
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'How many?' })
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
-    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null })
+    expect(reply).toEqual({ paragraphs: ['First line.', 'Second line.'], evidence: [{ label: 'Obligations', sources: ['HR.csv:3', 'HR.csv:4'] }], dataAsOf: '2026-12-10', reminder: null, decisions: [], followUps: [] })
   })
 
   it('keeps a missing data date empty and ignores proposals other than reminders', async () => {
     fetchMock.mockResolvedValue(json({ ...base, dataAsOf: null, proposal: { type: 'CERTIFICATION_REVIEW' } }))
-    expect(await askAssistant('q')).toMatchObject({ dataAsOf: null, reminder: null })
+    expect((await askAssistant('q', null)).reply).toMatchObject({ dataAsOf: null, reminder: null, decisions: [] })
+  })
+
+  it('keeps up to three non-empty follow-up questions', async () => {
+    fetchMock.mockResolvedValueOnce(json({ ...base, followUps: [' Which are free? ', '', 3, 'Who is late?', 'When?', 'Extra'] }))
+    expect((await askAssistant('q', null)).reply.followUps).toEqual(['Which are free?', 'Who is late?', 'When?'])
   })
 
   it('maps a reminder proposal to a draft with courses and deadlines', async () => {
@@ -52,18 +74,30 @@ describe('askAssistant', () => {
       recipients: [{ personId: 'p1', displayName: 'Ana', courses: [{ obligationId: 'o', courseId: 'C1', title: 'Course', deadline: '2026-12-01', state: 'Non-Compliant', version: 1 }] }],
     }
     fetchMock.mockResolvedValue(json({ ...base, proposal }))
-    expect((await askAssistant('remind')).reminder).toEqual({
+    expect((await askAssistant('remind', null)).reply.reminder).toEqual({
       dueBy: '2026-12-18',
       message: 'Hello',
       recipients: [{ personId: 'p1', name: 'Ana', courses: [{ courseId: 'C1', title: 'Course', deadline: '2026-12-01' }] }],
     })
   })
 
+  it('sends the conversation id of an ongoing conversation', async () => {
+    fetchMock.mockResolvedValue(json(base))
+    await askAssistant('Next?', 'c1')
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ question: 'Next?', conversationId: 'c1' })
+  })
+
+  it('maps a request decisions proposal to rows with their stage and version', async () => {
+    const proposal = { type: 'REQUEST_DECISIONS', stage: 'TRAINING', requests: [{ requestId: 'R1', personName: 'Ana', courseTitle: 'Ethics', costEur: 120, stage: 'TRAINING', version: 4 }] }
+    fetchMock.mockResolvedValue(json({ ...base, proposal }))
+    expect((await askAssistant('approve', null)).reply.decisions).toEqual([{ requestId: 'R1', personName: 'Ana', courseTitle: 'Ethics', costEur: 120, target: { stage: 'TRAINING', version: 4 } }])
+  })
+
   it('rejects with the status of a 429 and a 503', async () => {
     fetchMock.mockResolvedValueOnce(json({ title: 'Too Many Requests' }, 429, { 'Retry-After': '7' }))
-    await expect(askAssistant('q')).rejects.toMatchObject({ status: 429, retryAfterSeconds: 7 })
+    await expect(askAssistant('q', null)).rejects.toMatchObject({ status: 429, retryAfterSeconds: 7 })
     fetchMock.mockResolvedValueOnce(json({ title: 'Service Unavailable' }, 503))
-    await expect(askAssistant('q')).rejects.toBeInstanceOf(ApiError)
+    await expect(askAssistant('q', null)).rejects.toBeInstanceOf(ApiError)
   })
 })
 

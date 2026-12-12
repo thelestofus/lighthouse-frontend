@@ -1,4 +1,5 @@
 import type { StateKey } from '../../components/StateBadge/StateBadge'
+import type { CertificationRef } from './manager'
 
 export type ProviderKey = string
 
@@ -26,6 +27,14 @@ export interface CatalogueCourse {
   category: string
   durationHours: number | null
   costEur: number
+  obligation?: EmployeeCourseObligation
+}
+
+export interface EmployeeCourseObligation {
+  due: string | null
+  state: StateKey | null
+  trainingStatus: StateKey | null
+  completedOn: string | null
 }
 
 export interface CourseSuggestion {
@@ -120,9 +129,11 @@ export interface CourseDetailFixture {
 
 export interface CourseDetail {
   course: CourseFacts
+  catalogueDescription: string | null
   record: CoursePersonalRecord | null
   similar: CatalogueCourse[]
   requestable: boolean
+  enrolment: 'available' | 'enrolled' | null
 }
 
 export type StepRole = 'Manager' | 'Training' | 'Finance'
@@ -139,6 +150,7 @@ export interface EmployeeRequest {
   id: string
   courseId: string
   course: string
+  certification?: CertificationRef | null
   costEur: number
   sentOn: string
   currentStep: StepRole | null
@@ -205,6 +217,13 @@ export interface RequestDetail {
   cancellation: RequestCancellation | null
 }
 
+export interface CertificationRequestLink {
+  id: string
+  state: StateKey
+  stateLabel: string
+  stage: string | null
+}
+
 export interface Certificate {
   id: string
   name: string
@@ -218,6 +237,10 @@ export interface Certificate {
   roleRelevant: boolean
   costEur: number
   hasEvidenceFile?: boolean
+  validatedOn?: string | null
+  request?: CertificationRequestLink | null
+  renews?: string | null
+  renewedBy?: string | null
 }
 
 export interface RenewalPreset {

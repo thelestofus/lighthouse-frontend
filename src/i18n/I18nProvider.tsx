@@ -1,26 +1,16 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createFormatter } from '../lib/format'
-import type { Formatter } from '../lib/format'
 import { cachedDictionary, loadDictionary } from './dictionaries'
 import type { Dictionary } from './dictionaries'
+import { I18nContext } from './context'
+import type { I18n } from './context'
 import { HTML_LANG, isLang } from './languages'
 import type { Lang } from './languages'
 import { fillTemplate, richTemplate, translateTemplate } from './translate'
 import type { TextValue } from './translate'
 
 const STORAGE_KEY = 'lighthouse.lang'
-
-export interface I18n {
-  lang: Lang
-  pending: boolean
-  setLang: (lang: Lang) => void
-  t: (key: string, ...values: TextValue[]) => string
-  tr: (key: string, ...values: ReactNode[]) => ReactNode
-  fmt: Formatter
-}
-
-export const I18nContext = createContext<I18n | null>(null)
 
 function storedLang(): Lang {
   const value = window.localStorage.getItem(STORAGE_KEY)

@@ -93,8 +93,11 @@ export interface ScenarioParametersWire {
 export interface ScenarioWire {
   id: string
   name: string
-  kind: string
+  kind: 'BASELINE' | 'SIMULATION'
   parameters: ScenarioParametersWire
+  currentRun: { rates: { employee: { value: number } } } | null
+  parametersChangedBy: string | null
+  parametersChangedAt: string | null
 }
 
 export interface IfcamSyncSummaryWire {
@@ -126,6 +129,19 @@ export interface IfcamChangeWire {
   cause: string
 }
 
+export interface IfcamChangeTraceWire {
+  changeOrder: number
+  externalId: string
+  action: 'Added' | 'Removed' | 'Modified'
+  field: string
+  before: string
+  after: string
+  cause: string
+  movementId: string | null
+  sourceFile: string | null
+  sourceRow: number | null
+}
+
 export interface IfcamExceptionWire {
   externalId: string
   code: string
@@ -137,4 +153,52 @@ export interface IfcamSyncDetailWire {
   summary: IfcamSyncSummaryWire
   changes: IfcamChangeWire[]
   exceptionList: IfcamExceptionWire[]
+}
+
+export interface PlatformActivityWire {
+  provider: string
+  records: number
+  lastActivityOn: string | null
+  hours: number | null
+}
+
+export type RunResultWire = 'PASSED' | 'FAILED' | 'NOT_EXECUTED'
+
+export interface AcceptanceCaseResultWire {
+  caseId: string
+  role: string
+  result: RunResultWire
+  observed: string
+  evidence: string
+}
+
+export interface AcceptanceRunWire {
+  runId: string
+  executedAt: string
+  environment: string
+  recordedBy: string
+  cases: AcceptanceCaseResultWire[]
+}
+
+export interface AiQualityItemWire {
+  position: number
+  role: string
+  language: string
+  question: string
+  metric: string
+  scope: string
+  expected: string
+  actual: string
+  matched: boolean | null
+  evidence: string
+}
+
+export interface AiQualityRunWire {
+  runId: string
+  executedAt: string
+  mode: string
+  environment: string
+  recordedBy: string
+  items: AiQualityItemWire[]
+  counts: { total: number; matched: number; mismatched: number; notExecuted: number }
 }

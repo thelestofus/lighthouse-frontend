@@ -9,7 +9,7 @@ Files: `src/services/{my-training,notifications,assistant}.ts`, `src/services/ty
 - A plain string in a `Value` is verbatim data (course title, person, id, code): never translate it.
 - `{ type: 'label', value }` is an English text key: render with `t(value)`.
 - `{ type: 'template', template, values }`: render with `t(template, ...values.map(render))`; use `tr` when a value is an `evidence` link (a `NumButton` that opens the evidence panel `evidenceId`).
-- Scalars: `date` is `fmt.date`, `duration` is `fmt.duration`, `hours` is `fmt.hours(hours, digits)`, `percent` is `fmt.percent(value, 0)` (the board shows `60%`), `integer` is `fmt.integer`.
+- Scalars: `date` is `fmt.date`, `duration` is `fmt.duration`, `hours` is `fmt.duration(hours)` (digits ignored), `percent` is `fmt.percent(value, 0)` (the board shows `60%`), `integer` is `fmt.integer`.
 - Texts typed `string[]` (`Evidence.sources`, `AssistantAnswer.trace`), `note.text`, `note.lead` and `chips[].label` are English keys: render with `t()`.
 - `Evidence.referenceDate` renders as `t('Reference date {0}', fmt.date(referenceDate))`, appended as the last source line.
 - Evidence long prose (`how`) keeps the literal sentence of the board (dates baked in) because those keys exist in the locales; dates there are identical in every language.

@@ -23,6 +23,13 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Approvals', to: paths.manager.approvals, icon: 'inbox' },
     { label: 'Ask Lighthouse', to: paths.manager.assistant, icon: 'spark' },
   ],
+  Admin: [
+    { label: 'Users', to: paths.admin.users, icon: 'users', end: true },
+    { label: 'AI settings', to: paths.admin.policy, icon: 'sliders' },
+    { label: 'AI prompt', to: paths.admin.prompt, icon: 'book' },
+    { label: 'AI usage and cost', to: paths.admin.usage, icon: 'chart' },
+    { label: 'AI quality', to: paths.admin.quality, icon: 'shield' },
+  ],
   Training: [
     { label: 'Dashboard', to: paths.training.dashboard, icon: 'chart', end: true },
     { label: 'Business units', to: paths.training.businessUnits, icon: 'users' },
@@ -33,7 +40,6 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Imports', to: paths.training.imports, icon: 'upload' },
     { label: 'Rules', to: paths.training.rules, icon: 'sliders' },
     { label: 'Audit trail', to: paths.training.audit, icon: 'list' },
-    { label: 'AI quality', to: paths.training.quality, icon: 'shield' },
     { label: 'Acceptance', to: paths.training.acceptance, icon: 'board' },
     { label: 'Ask Lighthouse', to: paths.training.assistant, icon: 'spark' },
   ],

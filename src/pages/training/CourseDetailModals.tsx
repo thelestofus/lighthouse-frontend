@@ -56,7 +56,7 @@ function DeactivateModal({ detail, state }: ModalsProps) {
   const { t, fmt } = useI18n()
   const { course, obligations } = detail
   const total = fmt.integer(obligations?.total ?? 0)
-  const code = obligations?.code ?? ''
+  const code = obligations?.pifor?.code
   const done = !state.active
   const confirm = (
     <Button kind="danger" busy={state.busy} onClick={state.deactivate}>
@@ -71,7 +71,7 @@ function DeactivateModal({ detail, state }: ModalsProps) {
         <div className={styles.dialogBody}>
           <p className={styles.paragraph}>{t('Nothing is deleted and you can activate it again.')}</p>
           <div className={styles.columns}>
-            <Bullets title={t('Stops now')} items={[t('New enrolments'), t('New assignments, including PIFOR {0} for people who join a training group', code)]} />
+            <Bullets title={t('Stops now')} items={[t('New enrolments'), code ? t('New assignments, including PIFOR {0} for people who join a training group', code) : t('Assignments')]} />
             <Bullets
               title={t('Stays in force')}
               items={[t('{0} existing obligations, with their target dates and compliance impact', total), t('Completion: people can still complete it and evidence is still recorded'), t('History and reports')]}
@@ -99,7 +99,7 @@ function ActivateModal({ detail, state }: ModalsProps) {
         <Outcome state="Active" label={t('Active again')} text={t('New enrolments and assignments are open again from {0}.', fmt.date(detail.referenceDate))} />
       ) : (
         <>
-          <p className={styles.paragraph}>{t('People can enrol in it and be assigned it again, including PIFOR {0} for people who join a training group.', detail.obligations?.code ?? '')}</p>
+          <p className={styles.paragraph}>{t('New enrolments and assignments are open again from {0}.', fmt.date(detail.referenceDate))}</p>
           {state.problem && <CourseProblemText problem={state.problem} adding={false} />}
         </>
       )}
@@ -110,7 +110,11 @@ function ActivateModal({ detail, state }: ModalsProps) {
 function ApproveModal({ state }: { state: CourseAdminState }) {
   const { t } = useI18n()
   const done = state.description?.status === 'approved'
-  const confirm = <Button onClick={state.approveDescription}>{t('Approve')}</Button>
+  const confirm = (
+    <Button onClick={state.approveDescription} busy={state.busy}>
+      {t('Approve')}
+    </Button>
+  )
   const text = state.description?.text ?? ''
   const shown = state.description?.source === 'ai' ? t(text) : text
   return (
@@ -121,6 +125,7 @@ function ApproveModal({ state }: { state: CourseAdminState }) {
         <div className={styles.dialogBody}>
           <p className={styles.paragraph}>{t('Employees will see this text in the catalogue.')}</p>
           <blockquote className={styles.quote}>{shown}</blockquote>
+          {state.problem && <CourseProblemText problem={state.problem} adding={false} />}
         </div>
       )}
     </Modal>
@@ -129,7 +134,11 @@ function ApproveModal({ state }: { state: CourseAdminState }) {
 
 function EditDescriptionModal({ state }: { state: CourseAdminState }) {
   const { t } = useI18n()
-  const confirm = <Button onClick={state.saveDescription}>{t('Save')}</Button>
+  const confirm = (
+    <Button onClick={state.saveDescription} busy={state.busy}>
+      {t('Save')}
+    </Button>
+  )
   const removed = state.description?.status === 'none'
   return (
     <Modal open={state.modal === 'desc'} onClose={state.close} title={t('Edit the description')} width={640} footer={<Footer done={state.draftSaved} confirm={confirm} state={state} />}>
@@ -140,7 +149,10 @@ function EditDescriptionModal({ state }: { state: CourseAdminState }) {
           <Outcome state="Approved" label={t('Description saved')} text={t('Employees see the new text from now.')} />
         )
       ) : (
-        <TextArea label={t('Description')} rows={5} value={state.draft} onChange={(event) => state.setDraft(event.target.value)} note={t('Leave it empty to show no description.')} />
+        <>
+          <TextArea label={t('Description')} rows={5} value={state.draft} onChange={(event) => state.setDraft(event.target.value)} note={t('Leave it empty to show no description.')} />
+          {state.problem && <CourseProblemText problem={state.problem} adding={false} />}
+        </>
       )}
     </Modal>
   )

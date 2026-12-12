@@ -22,6 +22,7 @@ export interface ApiErrorDetails {
   correlationId: string
   fieldErrors: FieldError[]
   retryAfterSeconds: number | null
+  problemType?: string
   extensions?: Readonly<Record<string, unknown>>
 }
 
@@ -45,6 +46,7 @@ export class ApiError extends Error {
   readonly correlationId: string
   readonly fieldErrors: FieldError[]
   readonly retryAfterSeconds: number | null
+  readonly problemType: string
   readonly extensions: Readonly<Record<string, unknown>>
 
   constructor(details: ApiErrorDetails) {
@@ -57,6 +59,7 @@ export class ApiError extends Error {
     this.correlationId = details.correlationId
     this.fieldErrors = details.fieldErrors
     this.retryAfterSeconds = details.retryAfterSeconds
+    this.problemType = details.problemType ?? ''
     this.extensions = details.extensions ?? {}
   }
 
@@ -82,6 +85,10 @@ function fieldErrors(value: unknown): FieldError[] {
     const record: Record<string, unknown> = { ...entry }
     return [{ field: text(record.field), message: text(record.message) || text(record.reason) }]
   })
+}
+
+function problemTypeOf(value: unknown): string {
+  return text(value).split('/').at(-1) ?? ''
 }
 
 function retryAfter(header: string | null): number | null {
@@ -113,6 +120,7 @@ export async function apiErrorFrom(response: Response, fallbackCorrelationId: st
     correlationId: text(body.correlationId) || response.headers.get('X-Correlation-Id') || fallbackCorrelationId,
     fieldErrors: fieldErrors(body.errors),
     retryAfterSeconds: retryAfter(response.headers.get('Retry-After')),
+    problemType: problemTypeOf(body.type),
     extensions: extensionsOf(body),
   })
 }

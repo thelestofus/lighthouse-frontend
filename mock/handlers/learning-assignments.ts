@@ -164,4 +164,6 @@ export function createAssignmentRoutes(assignments: MockAssignment[] = seedAssig
   ]
 }
 
-export const assignmentRoutes: MockRoute[] = createAssignmentRoutes()
+export const sharedAssignments = seedAssignments(sharedCourses)
+
+export const assignmentRoutes: MockRoute[] = createAssignmentRoutes(sharedAssignments)

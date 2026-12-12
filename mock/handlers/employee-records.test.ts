@@ -92,6 +92,27 @@ describe('employee certifications routes', () => {
     expect((await items(base, '/api/learning/certifications/mine')).map((certification) => certification.id)).toEqual(['CRT-MOCK0002', 'CERT055'])
   })
 
+  it('registers a paid certification with a linked request at the Manager stage', async () => {
+    const store: LearningRequest[] = []
+    const base = await start(store)
+    const created = await postCertification(base, { ...VALID, paid: 'true', costEur: '450', justification: 'Needed for the role', renewsCertificationId: 'CERT055' }, 'proof.txt')
+    const certification = (await created.json()) as { id: string; requestId: string }
+    expect(created.status).toBe(201)
+    expect(store[0]).toMatchObject({ id: certification.requestId, certificationId: certification.id, certificationName: 'New certificate', courseId: null, course: null, costEur: 450, paid: true, stage: 'MANAGER', state: 'PENDING', justification: 'Needed for the role' })
+    const [mine] = (await items(base, '/api/learning/certifications/mine')) as unknown as { id: string; paid: boolean; requestId: string; requestState: string; requestStage: string }[]
+    expect(mine).toMatchObject({ id: certification.id, paid: true, requestId: certification.requestId, requestState: 'PENDING', requestStage: 'MANAGER' })
+    const renewed = (await (await fetch(`${base}/api/learning/certifications/CERT055`)).json()) as { renewedBy: string }
+    expect(renewed.renewedBy).toBe(certification.id)
+  })
+
+  it('refuses a paid certification without a positive cost and creates no request', async () => {
+    const store: LearningRequest[] = []
+    const base = await start(store)
+    expect((await postCertification(base, { ...VALID, paid: 'true' }, 'proof.txt')).status).toBe(400)
+    expect((await postCertification(base, { ...VALID, paid: 'true', costEur: '0' }, 'proof.txt')).status).toBe(400)
+    expect(store).toHaveLength(0)
+  })
+
   it('answers 400 without the evidence and 404 for an unknown certification', async () => {
     const base = await start()
     expect((await postCertification(base, VALID, null)).status).toBe(400)

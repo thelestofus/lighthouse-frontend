@@ -46,7 +46,22 @@
       "When a status changes",
       "Once a day"
     ],
-    "value": "When a status changes"
+    "value": "When a status changes",
+    "changedBy": null,
+    "changedAt": null
+  },
+  "scenario": {
+    "id": null,
+    "name": "Baseline",
+    "editable": true,
+    "changedBy": null,
+    "changedAt": null
+  },
+  "scenarios": null,
+  "defaults": {
+    "referenceDate": "2026-12-10",
+    "values": [20, 15, 30, 60, 30],
+    "notification": "When a status changes"
   },
   "previews": [
     {

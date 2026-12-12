@@ -42,7 +42,7 @@ Each endpoint returns the view model of one screen, exactly the fixture file. De
 | --- | --- | --- |
 | `/api/compliance/acceptance` | training | `src/services/fixtures/training/acceptance.json` |
 | `/api/compliance/acceptance-records` | training | `src/services/fixtures/training/acceptance-detail.json` |
-| `/api/compliance/ai-quality` | training | `src/services/fixtures/training/quality.json` |
+| `/api/compliance/ai-quality-overview` | admin | `src/services/fixtures/admin/quality.json` |
 | `/api/compliance/audit` | training | `src/services/fixtures/training/audit.json` |
 | `/api/compliance/ifcam-sync` | training | `src/services/fixtures/training/sync.json` |
 | `/api/compliance/import-overview` | training | `src/services/fixtures/training/imports.json` |

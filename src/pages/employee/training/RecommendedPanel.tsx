@@ -90,7 +90,6 @@ export function RecommendedPanel({ rows, accepted, manager, referenceDate, onAcc
         searchPlaceholder={t('Search courses')}
         filters={filters}
         rowTarget={(row) => ({ href: paths.employee.course(row.courseId ?? row.id) })}
-        hidePager
       />
       {rows.length > 0 && accepted.length === rows.length && (
         <OkMessage>{rows.length === 2 ? t('Both recommendations accepted. They stay listed here as optional courses.') : t('All recommendations accepted. They stay listed here as optional courses.')}</OkMessage>

@@ -1,5 +1,6 @@
 import { apiJson, ApiError } from './api'
 import { dayOf, fetchAllPages, todayIso } from './api-pages'
+import { certificationRefOf, subjectOf } from './request-subject'
 import type { ApiLearningRequest, ApiStage } from './types/learning-api'
 import type { RequestStatus, TrainingApprovalsData, TrainingRequestRecord } from './types/training-admin'
 
@@ -27,8 +28,9 @@ export function trainingRecordFromApi(request: ApiLearningRequest): TrainingRequ
     id: request.id,
     person: request.person,
     businessUnit: request.businessUnit,
-    course: request.course,
-    courseId: request.courseId,
+    course: subjectOf(request),
+    courseId: request.courseId ?? '',
+    certification: certificationRefOf(request),
     costEur: request.costEur,
     sent: request.sent,
     waitingSince: dayOf(request.waitingSince),

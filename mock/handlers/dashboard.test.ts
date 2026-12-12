@@ -67,3 +67,24 @@ describe('dashboard handlers', () => {
     expect(response.status).toBe(403)
   })
 })
+
+describe('dashboard handlers for one person', () => {
+  const PERSON = 'adriana.amaral.02103'
+
+  it('serves the person scope, the traces and the people search by name', async () => {
+    const base = await start()
+    const dashboard = await json<DashboardBody>(`${base}/api/compliance/dashboard?personId=${PERSON}`)
+    expect(Object.keys(dashboard.scopes)).toEqual([`person-${PERSON}`])
+    expect(dashboard.scopes[`person-${PERSON}`].headline.population).toBe(1)
+    const trace = await json<TraceBody>(`${base}/api/compliance/kpis/EMPLOYEE_RATE/trace?personId=${PERSON}`)
+    expect(trace.kpi).toBe('EMPLOYEE_RATE')
+    const found = await json<{ items: { id: string }[] }>(`${base}/api/compliance/people?q=Adriana%20Amaral`)
+    expect(found.items.map((item) => item.id)).toEqual([PERSON])
+  })
+
+  it('answers 404 for an unknown person and 400 for the training rate of a person', async () => {
+    const base = await start()
+    expect((await fetch(`${base}/api/compliance/dashboard?personId=nobody`)).status).toBe(404)
+    expect((await fetch(`${base}/api/compliance/kpis/TRAINING_RATE/trace?personId=${PERSON}`)).status).toBe(400)
+  })
+})

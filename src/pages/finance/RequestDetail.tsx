@@ -22,6 +22,7 @@ import { Toast } from '../../components/Toast/Toast'
 import { useFinanceDecision } from '../../hooks/useFinanceDecision'
 import { useFinanceRequestDetail } from '../../hooks/useFinanceRequestDetail'
 import { useI18n } from '../../i18n/useI18n'
+import { subjectText } from '../../lib/requestSubject'
 import type { FinanceDecisionKind, FinanceRequestDetail, FinanceRequestRecord, FinanceRow } from '../../services/types/finance'
 import { DecisionModals } from './DecisionModals'
 import styles from './RequestDetail.module.css'
@@ -160,7 +161,7 @@ function DetailContent({ view, onOpenPrice, reload }: { view: FinanceRequestDeta
     <>
       <BackLink to={paths.finance.approvals}>{t('Approvals')}</BackLink>
       <PageHeader
-        title={row.course}
+        title={subjectText(row.course, row.certification, t)}
         status={row.decision}
         subtitle={subtitle}
         actions={

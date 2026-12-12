@@ -140,7 +140,7 @@ describe('api mode', () => {
     expect(detail?.obligations.every((item) => typeof item.explanation === 'string')).toBe(true)
     expect(detail?.request).toMatchObject({ id: 'R2', courseTitle: 'Course R2', status: 'Waiting for Manager', state: 'Pending', steps: [{ role: 'Manager', status: 'now', date: '2026-12-01' }] })
     expect(detail?.certifications).toMatchObject([{ id: 'CERT9', state: 'Approved', stateLabel: 'Validated', hasEvidenceFile: true, document: { fileName: 'cert-nine.pdf', awardedTo: 'Someone' } }])
-    expect(detail?.recommendations).toEqual(['Course A1'])
+    expect(detail?.recommendations).toEqual([{ id: 'A1', courseId: 'C2', title: 'Course A1', provider: 'IFCAM', accepted: false, recommendedOn: '2026-12-01' }])
     expect(detail?.platformAccess).toEqual([
       { platform: 'IFCAM', state: 'Active', renewsOn: '2027-01-31' },
       { platform: 'LinkedIn Learning', state: 'Unknown', renewsOn: null },

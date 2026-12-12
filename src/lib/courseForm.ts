@@ -31,6 +31,7 @@ const MIN_WORD_LENGTH = 4
 const MIN_COVER_WORDS = 3
 const COVER_RATIO = 0.8
 const SIMILARITY = 0.8
+const CANDIDATE_SIMILARITY = 0.3
 const MIN_CONTAINED_LENGTH = 12
 const LONG_COURSE_MINUTES = 1200
 const URL_PATTERN = /^https?:\/\/[^\s/]+\.[^\s]+$/i
@@ -102,6 +103,18 @@ export function findDuplicates(title: string, candidates: readonly DuplicateCand
     .sort((a, b) => Number(b.same) - Number(a.same) || b.score - a.score)
     .slice(0, MAX_DUPLICATES)
     .map(({ candidate, same }) => ({ ...candidate, kind: same ? 'same title' : 'similar title' }))
+}
+
+export function duplicateCandidates(title: string, candidates: readonly DuplicateCandidate[], selfId: string | null, limit: number): DuplicateCandidate[] {
+  const query = normalizeTitle(title)
+  if (query.length < MIN_TITLE_LENGTH) return []
+  return candidates
+    .filter((candidate) => candidate.id !== selfId)
+    .map((candidate) => score(query, candidate))
+    .filter((item) => item.matches || item.score >= CANDIDATE_SIMILARITY)
+    .sort((a, b) => Number(b.same) - Number(a.same) || b.score - a.score)
+    .slice(0, limit)
+    .map(({ candidate }) => candidate)
 }
 
 export function parseCourseForm(values: CourseFormValues): ParsedCourseForm {

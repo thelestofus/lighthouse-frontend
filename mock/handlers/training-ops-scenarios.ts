@@ -20,13 +20,21 @@ interface Scenario {
   kind: string
   parameters: Parameters
   currentRun: unknown
+  parametersChangedBy: string | null
+  parametersChangedAt: string | null
 }
 
 const NUMERIC_FIELDS = ['shortCourseMaxHours', 'trainingWarningDaysShort', 'trainingWarningDaysLong', 'certificationWarningDays'] as const
+const COPY_CHANGER = 'training.demo'
 const copies: Scenario[] = []
 
 function baseline(): Scenario {
-  return readSample<Scenario[]>('scenarios.json')[0]
+  return { ...readSample<Scenario[]>('scenarios.json')[0], parametersChangedBy: null, parametersChangedAt: null }
+}
+
+function markChanged(scenario: Scenario): void {
+  scenario.parametersChangedBy = COPY_CHANGER
+  scenario.parametersChangedAt = new Date().toISOString()
 }
 
 function all(): Scenario[] {
@@ -75,6 +83,7 @@ function updateParameters(request: MockRequest): MockReply {
   const field = invalidField(body)
   if (field) return { status: 400, body: `${field} must be a positive whole number.` }
   scenario.parameters = { ...scenario.parameters, ...body }
+  markChanged(scenario)
   return { status: 200, body: scenario }
 }
 
@@ -82,6 +91,7 @@ function reset(request: MockRequest): MockReply {
   const scenario = editable(request)
   if (isReply(scenario)) return scenario
   scenario.parameters = baseline().parameters
+  markChanged(scenario)
   return { status: 200, body: scenario }
 }
 

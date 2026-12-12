@@ -7,10 +7,12 @@ import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
+import { saveBlob } from '../../lib/fileDownload'
 import { useAudit } from '../../hooks/useAudit'
 import { useI18n } from '../../i18n/useI18n'
 import type { AuditData } from '../../services/types/training-ops'
 import { EntryDialog, ExportDialog } from './audit/AuditDialogs'
+import { auditCsv } from './audit/auditCsv'
 import { useAuditTable } from './audit/useAuditTable'
 
 type Overlay = 'entry' | 'export'
@@ -24,7 +26,7 @@ function AuditSkeleton() {
 }
 
 function AuditContent({ data }: { data: AuditData }) {
-  const { t } = useI18n()
+  const { t, fmt } = useI18n()
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const [entryId, setEntryId] = useState(data.initial.entryId)
   const [downloaded, setDownloaded] = useState(false)
@@ -35,6 +37,10 @@ function AuditContent({ data }: { data: AuditData }) {
   const { table, columns, filters } = useAuditTable(data.entries, openEntry)
   const entry = data.entries.find((item) => item.id === entryId) ?? data.entries[0]
   const close = () => setOverlay(null)
+  const download = () => {
+    saveBlob(auditCsv(table.matching, data.exportColumns, t, fmt), `audit-trail-${data.referenceDate}.csv`)
+    setDownloaded(true)
+  }
   return (
     <>
       <PageHeader
@@ -59,7 +65,7 @@ function AuditContent({ data }: { data: AuditData }) {
         total={table.total}
         columns={data.exportColumns}
         downloaded={downloaded}
-        onDownload={() => setDownloaded(true)}
+        onDownload={download}
         onClose={close}
       />
     </>

@@ -59,7 +59,7 @@ describe('AddCertificateModal with a real file', () => {
     await user.click(submit)
     expect(registerCertification).toHaveBeenCalledTimes(1)
     const [input, file] = vi.mocked(registerCertification).mock.calls[0]
-    expect(input).toEqual({ name: 'Cert', issuer: 'Issuer', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: false, renewsCertificationId: null })
+    expect(input).toEqual({ name: 'Cert', issuer: 'Issuer', obtainedDate: '2026-01-01', expirationDate: '2027-01-01', roleRelevant: false, renewsCertificationId: null, paid: false, costEur: null, justification: null })
     expect(file.name).toBe('proof.pdf')
     finish()
     expect(await within(dialog).findByText('Sent to Training for validation.')).toBeInTheDocument()
@@ -82,5 +82,89 @@ describe('AddCertificateModal with a real file', () => {
     expect(await within(dialog).findByText(/The certificate was refused.*The evidence file could not be read\./)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Submit for validation' }))
     expect(await within(dialog).findByText('The server did not answer in time. Try again.')).toBeInTheDocument()
+  })
+})
+
+const earlier = {
+  id: 'CRT-0',
+  name: 'Earlier certificate',
+  issuer: 'Issuer',
+  obtainedOn: '2024-01-01',
+  expiresOn: '2026-01-01',
+  daysSinceExpiry: 345,
+  state: 'Approved' as const,
+  validationLabel: 'Validated',
+  evidenceRef: 'earlier.pdf',
+  roleRelevant: true,
+  costEur: 0,
+}
+
+async function openWithEarlier() {
+  const user = userEvent.setup({ applyAccept: false })
+  await renderWithProviders(<AddCertificateModal open onClose={() => undefined} preset={preset} certificates={[earlier]} />, { role: 'Employee' })
+  const dialog = await screen.findByRole('dialog', { name: 'Add a certificate' })
+  await fillReview(user, dialog)
+  return { user, dialog }
+}
+
+describe('AddCertificateModal with a paid certification', () => {
+  beforeEach(() => vi.mocked(registerCertification).mockReset())
+
+  it('sends paid, the cost, the justification and the renewed certificate', async () => {
+    vi.mocked(registerCertification).mockResolvedValue(undefined)
+    const { user, dialog } = await openWithEarlier()
+    await user.selectOptions(within(dialog).getByLabelText('Renews which certificate'), 'CRT-0')
+    await user.click(within(dialog).getByLabelText('Paid certification'))
+    await user.type(within(dialog).getByLabelText('Cost in EUR'), '120.5')
+    await user.type(within(dialog).getByLabelText('Justification'), '  Needed for the new role  ')
+    await user.click(within(dialog).getByRole('button', { name: 'Submit for validation' }))
+    expect(await within(dialog).findByText('The budget request was sent to your manager.')).toBeInTheDocument()
+    expect(registerCertification).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(registerCertification).mock.calls[0][0]).toEqual({
+      name: 'Cert',
+      issuer: 'Issuer',
+      obtainedDate: '2026-01-01',
+      expirationDate: '2027-01-01',
+      roleRelevant: false,
+      renewsCertificationId: 'CRT-0',
+      paid: true,
+      costEur: 120.5,
+      justification: 'Needed for the new role',
+    })
+  })
+
+  it('shows the error and sends nothing when it is paid without a cost', async () => {
+    const { user, dialog } = await openWithEarlier()
+    await user.click(within(dialog).getByLabelText('Paid certification'))
+    await user.click(within(dialog).getByRole('button', { name: 'Submit for validation' }))
+    expect(await within(dialog).findByText('Enter a cost above 0 EUR.')).toBeInTheDocument()
+    await user.type(within(dialog).getByLabelText('Cost in EUR'), '0')
+    await user.click(within(dialog).getByRole('button', { name: 'Submit for validation' }))
+    expect(within(dialog).getByText('Enter a cost above 0 EUR.')).toBeInTheDocument()
+    expect(registerCertification).not.toHaveBeenCalled()
+  })
+
+  it('sends one request when the paid form is submitted twice', async () => {
+    let finish: () => void = () => undefined
+    vi.mocked(registerCertification).mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
+    const { user, dialog } = await openWithEarlier()
+    await user.click(within(dialog).getByLabelText('Paid certification'))
+    await user.type(within(dialog).getByLabelText('Cost in EUR'), '90')
+    const submit = within(dialog).getByRole('button', { name: 'Submit for validation' })
+    await user.click(submit)
+    await waitFor(() => expect(submit).toBeDisabled())
+    await user.click(submit)
+    expect(registerCertification).toHaveBeenCalledTimes(1)
+    finish()
+    expect(await within(dialog).findByText('The budget request was sent to your manager.')).toBeInTheDocument()
+  })
+
+  it('shows the validation detail sent by the server', async () => {
+    vi.mocked(registerCertification).mockRejectedValueOnce(problem(400, 'The cost must be above 0.'))
+    const { user, dialog } = await openWithEarlier()
+    await user.click(within(dialog).getByLabelText('Paid certification'))
+    await user.type(within(dialog).getByLabelText('Cost in EUR'), '5')
+    await user.click(within(dialog).getByRole('button', { name: 'Submit for validation' }))
+    expect(await within(dialog).findByText(/The certificate was refused.*The cost must be above 0\./)).toBeInTheDocument()
   })
 })

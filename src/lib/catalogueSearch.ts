@@ -37,6 +37,7 @@ export type PageItem = { kind: 'page'; index: number } | { kind: 'gap'; before: 
 export const EMPTY_FILTERS: CatalogueFilters = { query: '', provider: '', category: '', duration: '', sort: 'title' }
 
 const MIN_SMART_WORDS = 4
+const MIN_DESCRIBED_WORDS = 3
 const SMART_TOPIC = /secur|cyber|cloud/
 const MAX_AUTOCOMPLETE = 6
 const LEADING_SYMBOLS = /^[^\p{L}\p{N}]+/u
@@ -46,6 +47,7 @@ const DURATION_BUCKETS: Record<string, (minutes: number | null) => boolean> = {
   missing: (m) => m === null,
   u30: (m) => m !== null && m < 30,
   m30: (m) => m !== null && m >= 30 && m < 60,
+  u60: (m) => m !== null && m < 60,
   h1: (m) => m !== null && m >= 60 && m < 180,
   h3: (m) => m !== null && m >= 180,
 }
@@ -86,8 +88,23 @@ function passesFilters(entry: IndexedCourse, filters: CatalogueFilters): boolean
   return (!provider || entry.course.provider === provider) && (!category || entry.course.category === category) && (!duration || !bucket || bucket(entry.minutes))
 }
 
+const SHORT_WORD = 2
+const WORD_EDGE = /[^\p{L}\p{N}]/u
+
+function hasWord(folded: string, word: string): boolean {
+  if (word.length > SHORT_WORD) return folded.includes(word)
+  let at = folded.indexOf(word)
+  while (at >= 0) {
+    const before = at === 0 || WORD_EDGE.test(folded.charAt(at - 1))
+    const after = at + word.length === folded.length || WORD_EDGE.test(folded.charAt(at + word.length))
+    if (before && after) return true
+    at = folded.indexOf(word, at + 1)
+  }
+  return false
+}
+
 function containsAll(entry: IndexedCourse, words: readonly string[]): boolean {
-  return words.every((word) => entry.folded.includes(word))
+  return words.every((word) => hasWord(entry.folded, word))
 }
 
 function isSmartQuery(index: readonly IndexedCourse[], query: string): boolean {
@@ -96,8 +113,17 @@ function isSmartQuery(index: readonly IndexedCourse[], query: string): boolean {
   return words.length >= MIN_SMART_WORDS && !plainHit && SMART_TOPIC.test(normalizedQuery(query))
 }
 
-export function searchCatalogue(index: readonly IndexedCourse[], filters: CatalogueFilters, suggestions: readonly CourseSuggestion[]): CatalogueResult {
-  const smart = isSmartQuery(index, filters.query)
+export function isDescribedNeed(index: readonly IndexedCourse[], query: string): boolean {
+  const words = queryWords(query)
+  return words.length >= MIN_DESCRIBED_WORDS && !index.some((entry) => containsAll(entry, words))
+}
+
+export function sameQuery(first: string, second: string): boolean {
+  return normalizedQuery(first) === normalizedQuery(second)
+}
+
+export function searchCatalogue(index: readonly IndexedCourse[], filters: CatalogueFilters, suggestions: readonly CourseSuggestion[], answeredQuery?: string | null): CatalogueResult {
+  const smart = answeredQuery === undefined ? isSmartQuery(index, filters.query) : answeredQuery !== null && sameQuery(answeredQuery, filters.query)
   const words = queryWords(filters.query)
   const suggested = new Set(suggestions.map((suggestion) => suggestion.courseId))
   const matches = (entry: IndexedCourse) => (smart ? suggested.has(entry.course.id) : containsAll(entry, words)) && passesFilters(entry, filters)

@@ -164,9 +164,9 @@ function ShowcaseContent({ data, onEvidence, onDialog }: { data: ComponentsShowc
         </div>
         <div className={styles.evidenceBox}>
           <EvidencePanel
-            big={fmt.hours(evidence.rows.reduce((sum, row) => sum + row.hours, 0))}
+            big={fmt.duration(evidence.rows.reduce((sum, row) => sum + row.hours, 0))}
             how={t('Sum of the catalogue duration of the three courses.')}
-            extra={<Lines items={evidence.rows.map((row) => ({ label: row.title, value: fmt.number(row.hours, 4) }))} />}
+            extra={<Lines items={evidence.rows.map((row) => ({ label: row.title, value: fmt.duration(row.hours) }))} />}
             source={[t('{0}, rows {1}, {2} and {3}', evidence.catalogueFile, rows[0] ?? '', rows[1] ?? '', rows[2] ?? ''), t('Reference date {0}', fmt.date(evidence.referenceDate))]}
           />
         </div>
@@ -305,9 +305,9 @@ export default function Components() {
           </Modal>
           <Drawer open={evidenceOpen} onClose={() => setEvidenceOpen(false)} title={t('Where this comes from')}>
             <EvidencePanel
-              big={fmt.hours(data.evidence.rows.reduce((sum, row) => sum + row.hours, 0))}
+              big={fmt.duration(data.evidence.rows.reduce((sum, row) => sum + row.hours, 0))}
               how={t('Sum of the catalogue duration of the three courses.')}
-              extra={<Lines items={data.evidence.rows.map((row) => ({ label: row.title, value: fmt.number(row.hours, 4) }))} />}
+              extra={<Lines items={data.evidence.rows.map((row) => ({ label: row.title, value: fmt.duration(row.hours) }))} />}
               source={[t('Reference date {0}', fmt.date(data.evidence.referenceDate))]}
             />
           </Drawer>

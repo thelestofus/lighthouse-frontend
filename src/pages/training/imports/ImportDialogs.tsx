@@ -1,6 +1,6 @@
-import { useRef } from 'react'
-import type { RefObject } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '../../../components/Button/Button'
+import { Dropzone } from '../../../components/Files/Dropzone'
 import { Icon } from '../../../components/Icon/Icon'
 import { Progress } from '../../../components/Progress/Progress'
 import { Facts } from '../../../components/Layout/Blocks'
@@ -99,17 +99,38 @@ interface UploadDialogProps {
   onClose: () => void
 }
 
-function UploadForm({ hints, inputRef }: { hints: readonly string[]; inputRef: RefObject<HTMLInputElement | null> }) {
+function UploadForm({ hints, files, onChoose }: { hints: readonly string[]; files: readonly File[]; onChoose: (files: File[]) => void }) {
   const { t } = useI18n()
+  const inputRef = useRef<HTMLInputElement>(null)
   return (
     <>
-      <div>
-        <label htmlFor="impfiles" className={styles.fileLabel}>
-          {t('Files to import')}
-        </label>
-        <input ref={inputRef} id="impfiles" type="file" multiple accept=".csv,.xlsx" className={styles.fileInput} />
-        <div className={styles.detailLabel}>{t('CSV or XLSX. Each file is recognised by its columns.')}</div>
-      </div>
+      <Dropzone text={t('Drop the files here')} hint={t('CSV or XLSX. Each file is recognised by its columns.')} onDropFiles={onChoose}>
+        <input
+          ref={inputRef}
+          hidden
+          type="file"
+          multiple
+          accept=".csv,.xlsx"
+          aria-label={t('Files to import')}
+          onChange={(event) => {
+            onChoose(Array.from(event.target.files ?? []))
+            event.target.value = ''
+          }}
+        />
+        <Button kind="out" onClick={() => inputRef.current?.click()}>
+          {t('Choose files')}
+        </Button>
+      </Dropzone>
+      {files.length > 0 && (
+        <ul className={styles.chosen} aria-label={t('Files to import')}>
+          {files.map((file, index) => (
+            <li key={`${file.name}-${index}`} className={styles.chosenFile}>
+              <Icon name="file" tone="muted" />
+              {file.name}
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className={styles.hints}>
         {hints.map((hint) => (
           <li key={hint}>{t(hint)}</li>
@@ -132,27 +153,31 @@ function UploadProgress({ progress }: { progress: ImportProgress | null }) {
 
 export function UploadDialog({ open, hints, upload, onClose }: UploadDialogProps) {
   const { t } = useI18n()
-  const inputRef = useRef<HTMLInputElement>(null)
+  const [files, setFiles] = useState<readonly File[]>([])
   const { phase } = upload
-  const close = <Button onClick={onClose}>{t('Close')}</Button>
+  const dismiss = () => {
+    setFiles([])
+    onClose()
+  }
+  const close = <Button onClick={dismiss}>{t('Close')}</Button>
   const footers = {
     idle: (
       <>
-        <Button kind="out" onClick={onClose}>
+        <Button kind="out" onClick={dismiss}>
           {t('Cancel')}
         </Button>
-        <Button onClick={() => upload.start(Array.from(inputRef.current?.files ?? []))}>{t('Start import')}</Button>
+        <Button onClick={() => upload.start(files)}>{t('Start import')}</Button>
       </>
     ),
     running: (
-      <Button kind="out" onClick={onClose}>
+      <Button kind="out" onClick={dismiss}>
         {t('Close')}
       </Button>
     ),
     finished: close,
     failed: (
       <>
-        <Button kind="out" onClick={onClose}>
+        <Button kind="out" onClick={dismiss}>
           {t('Cancel')}
         </Button>
         <Button onClick={upload.reset}>{t('Try again')}</Button>
@@ -160,8 +185,8 @@ export function UploadDialog({ open, hints, upload, onClose }: UploadDialogProps
     ),
   }
   return (
-    <Modal open={open} onClose={onClose} title={t('Import files')} footer={footers[phase]}>
-      {phase === 'idle' && <UploadForm hints={hints} inputRef={inputRef} />}
+    <Modal open={open} onClose={dismiss} title={t('Import files')} footer={footers[phase]}>
+      {phase === 'idle' && <UploadForm hints={hints} files={files} onChoose={setFiles} />}
       {phase === 'running' && <UploadProgress progress={upload.progress} />}
       {phase === 'finished' && (
         <div className={styles.result}>

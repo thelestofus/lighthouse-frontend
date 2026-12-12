@@ -6,7 +6,7 @@ import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
 import { Button, ButtonLink } from '../../components/Button/Button'
-import { StaticTable } from '../../components/DataTable'
+import { CellLink, StaticTable } from '../../components/DataTable'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Attachment } from '../../components/Files/Attachment'
 import { DocPreview } from '../../components/Files/DocPreview'
@@ -20,12 +20,14 @@ import { Section } from '../../components/Layout/Section'
 import { Modal } from '../../components/Modal/Modal'
 import { Page } from '../../components/Page/Page'
 import { DetailPageSkeleton } from '../../components/Skeleton/Composed'
+import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
 import { useCertificationDecision } from '../../hooks/useCertificationDecision'
 import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useReviewer } from '../../hooks/useReviewer'
 import { useCertificationReview } from '../../hooks/useCertificationReview'
+import { useDocumentChecks } from '../../hooks/useDocumentChecks'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
@@ -121,19 +123,34 @@ function Effect({ review, decision }: { review: Review; decision: Decision }) {
 
 function ComparisonSection({ review }: { review: Review }) {
   const { t, fmt } = useI18n()
-  const { checks, certificate } = review
+  const { certificate } = review
+  const { loading, checks } = useDocumentChecks(review)
+  const tag = <Tag tone="ai">{t('Read by AI, to check')}</Tag>
+  if (loading)
+    return (
+      <Section title={t('Registered details and the document')} actions={tag}>
+        <Skeleton>
+          <div className={styles.stack10}>
+            <SkeletonBar width={100} />
+            <SkeletonBar width={80} />
+            <SkeletonBar width={60} />
+          </div>
+        </Skeleton>
+      </Section>
+    )
   if (!checks) return null
+  const matched = checks.filter((check) => check.matches).length
   const labels = { Name: t('Name'), Issuer: t('Issuer'), Person: t('Person'), Obtained: t('Obtained'), Expires: t('Expires') }
   const shown = (field: string, value: string) => (field === 'Obtained' || field === 'Expires' ? fmt.date(value) : value)
   const rows: ReactNode[][] = checks.map((check) => [
     labels[check.field],
     shown(check.field, check.registered),
-    shown(check.field, check.onDocument),
-    check.matches ? <StateBadge state="Passed" label={t('Match')} /> : <StateBadge state="Failed" label={t('Failed')} />,
+    check.onDocument === '' ? <span className={styles.muted}>{t('Not on the document')}</span> : shown(check.field, check.onDocument),
+    check.matches ? <StateBadge state="Passed" label={t('Match')} /> : <StateBadge state="Failed" label={check.onDocument === '' ? t('Not found') : t('Failed')} />,
   ])
   rows.push([t('Role relevant'), t(certificate.roleRelevant ? 'Yes' : 'No'), <span className={styles.muted}>{t('Not on the document')}</span>, <span className={styles.muted}>{t('Training decides')}</span>])
   return (
-    <Section title={t('Registered details and the document')} actions={<Tag tone="ai">{t('Read by AI, to check')}</Tag>}>
+    <Section title={t('Registered details and the document')} actions={tag}>
       <div className={styles.stack10}>
         <StaticTable
           minWidth={600}
@@ -145,7 +162,11 @@ function ComparisonSection({ review }: { review: Review }) {
           ]}
           rows={rows}
         />
-        <div className={styles.sub}>{t('All {0} fields on the document match the registration. Role relevance is a Training decision when validating.', checks.length)}</div>
+        <div className={styles.sub}>
+          {matched === checks.length
+            ? t('All {0} fields on the document match the registration. Role relevance is a Training decision when validating.', checks.length)
+            : t('{0} of {1} fields on the document match the registration. Check the others before validating. Role relevance is a Training decision when validating.', matched, checks.length)}
+        </div>
       </div>
     </Section>
   )
@@ -226,7 +247,10 @@ function DetailsCards({ review, decision, relOn }: { review: Review; decision: D
               ),
             },
             { label: t('Role relevant'), value: t(relevant ? 'Yes' : 'No') },
-            { label: t('Cost'), value: t('0 EUR, no approval needed') },
+            { label: t('Cost'), value: review.cost > 0 ? fmt.money(review.cost, 'EUR') : t('0 EUR, no approval needed') },
+            ...(review.request
+              ? [{ label: t('Budget request'), value: <CellLink to={paths.training.approval(review.request.id)}>{t('{0} · {1}', review.request.id, t(review.request.stateLabel))}</CellLink> }]
+              : []),
             { label: t('Validation'), value: validationBadge(decision, review, t) },
           ]}
         />

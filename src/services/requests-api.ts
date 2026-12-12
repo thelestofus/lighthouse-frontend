@@ -1,5 +1,6 @@
 import type { StateKey } from '../components/StateBadge/StateBadge'
 import { apiJson } from './api'
+import { certificationRefOf, subjectOf } from './request-subject'
 import type { EmployeeRequest, HistoryEvent, NewRequestCourse, NewRequestOptions, RequestDetail, RequestStep, StepRole, StepStatus } from './types/employee-records'
 
 type ApiRole = 'MANAGER' | 'TRAINING' | 'FINANCE'
@@ -16,7 +17,7 @@ interface ApiDecision {
   sequence: number
   role: ApiRole
   outcome: 'APPROVE' | 'REJECT'
-  decider: string
+  decider: string | null
   comment: string | null
   date: string
 }
@@ -24,8 +25,10 @@ interface ApiDecision {
 export interface ApiRequest {
   id: string
   person: string
-  courseId: string
-  course: string
+  courseId: string | null
+  course: string | null
+  certificationId?: string | null
+  certificationName?: string | null
   costEur: number
   paid: boolean
   sent: string
@@ -85,8 +88,9 @@ export function mapRequest(request: ApiRequest): EmployeeRequest {
   const managerStep = request.steps.find((step) => step.role === 'MANAGER')
   return {
     id: request.id,
-    courseId: request.courseId,
-    course: request.course,
+    courseId: request.courseId ?? '',
+    course: subjectOf(request),
+    certification: certificationRefOf(request),
     costEur: request.costEur,
     sentOn: request.sent,
     currentStep: request.stage ? ROLES[request.stage] : null,
@@ -102,7 +106,7 @@ export function mapRequest(request: ApiRequest): EmployeeRequest {
 function decisionEvent(decision: ApiDecision): HistoryEvent {
   const approved = decision.outcome === 'APPROVE'
   const role = ROLES[decision.role]
-  return { date: day(decision.date), actor: decision.decider, what: approved ? APPROVED_EVENTS[role] : REJECTED_LABELS[role], state: approved ? 'Approved' : 'Rejected' }
+  return { date: day(decision.date), actor: decision.decider ?? role, what: approved ? APPROVED_EVENTS[role] : REJECTED_LABELS[role], state: approved ? 'Approved' : 'Rejected' }
 }
 
 function waitingEvent(request: ApiRequest): HistoryEvent[] {

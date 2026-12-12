@@ -3,17 +3,9 @@ import { dataSource, loadData } from './client'
 import { mergeCompliance } from './person-detail-api'
 import { fetchPersonLearning } from './person-detail-learning-api'
 import { getTeamData } from './team'
-import type { CompliancePersonResponse, OutsideSample, PersonDetailRecords, PersonDetailView, TeamData, TeamRow } from './types/manager'
+import type { CompliancePersonResponse, PersonDetailRecords, PersonDetailView, TeamData, TeamRow } from './types/manager'
 
-export function nameFromPersonId(personId: string): string {
-  return personId
-    .split('.')
-    .filter((part) => part !== '' && !/^\d+$/.test(part) && part !== 'int')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(' ')
-}
-
-async function getComplianceRecord(personId: string): Promise<CompliancePersonResponse | null> {
+export async function getComplianceRecord(personId: string): Promise<CompliancePersonResponse | null> {
   try {
     return await apiJson<CompliancePersonResponse>(`/api/compliance/team/${encodeURIComponent(personId)}`)
   } catch (error) {
@@ -22,8 +14,8 @@ async function getComplianceRecord(personId: string): Promise<CompliancePersonRe
   }
 }
 
-function outsideTeam(personId: string, personName: string, team: TeamData): PersonDetailView {
-  return { kind: 'outside-team', personId, personName, manager: team.manager, directReports: team.rows.length }
+function outsideTeam(personId: string, team: TeamData): PersonDetailView {
+  return { kind: 'outside-team', personId, manager: team.manager, directReports: team.rows.length }
 }
 
 async function getApiDetail(person: TeamRow, team: TeamData): Promise<PersonDetailView | null> {
@@ -37,14 +29,16 @@ async function getPersonDetailFromApi(personId: string): Promise<PersonDetailVie
   const team = await getTeamData()
   const person = team.rows.find((row) => row.id === personId)
   const view = person ? await getApiDetail(person, team) : null
-  return view ?? outsideTeam(personId, nameFromPersonId(personId), team)
+  return view ?? outsideTeam(personId, team)
 }
 
 async function getPersonDetailFromFixtures(personId: string): Promise<PersonDetailView> {
-  const [team, records, sample] = await Promise.all([getTeamData(), loadData<PersonDetailRecords>('manager/person-detail'), loadData<OutsideSample>('manager/outside-team')])
+  const [team, records] = await Promise.all([getTeamData(), loadData<PersonDetailRecords>('manager/person-detail')])
   const person = team.rows.find((row) => row.id === personId)
-  if (!person) return outsideTeam(personId, personId === sample.id ? sample.name : nameFromPersonId(personId), team)
-  return { kind: 'direct-report', person, manager: team.manager, referenceDate: team.referenceDate, detail: records[person.id] ?? null }
+  if (!person) return outsideTeam(personId, team)
+  const record = records[person.id]
+  const detail = record ? { ...record, recommendations: record.recommendations.map((title) => ({ id: title, courseId: null, title, provider: null, accepted: false, recommendedOn: null })) } : null
+  return { kind: 'direct-report', person, manager: team.manager, referenceDate: team.referenceDate, detail }
 }
 
 export function getPersonDetail(personId: string): Promise<PersonDetailView> {

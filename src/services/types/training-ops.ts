@@ -5,7 +5,15 @@ export interface DateRange {
   to: string
 }
 
-export type DashboardScope = 'all' | 'cacib'
+export type PopulationCategory = 'KLx_Int' | 'KLx_Ext'
+
+export interface DashboardScope {
+  businessUnit: string | null
+  category: PopulationCategory | null
+  period: DateRange | null
+  personId?: string
+  personName?: string
+}
 
 export type KpiKey = 'req' | 'impl' | 'rate' | 'hours' | 'avg' | 'dist' | 'part' | 'status' | 'comp'
 
@@ -35,14 +43,14 @@ export interface CourseRateRange {
 }
 
 export interface ObligationsSummary {
-  rate: number
+  rate: number | null
   count: number
   total: number
   courseRate: CourseRateRange | null
 }
 
 export interface ComplianceHeadline {
-  rate: number
+  rate: number | null
   people: number
   population: number
   hoursToClear: number
@@ -89,17 +97,25 @@ export interface DashboardFixture {
   interval: DateRange
   coverage: DashboardCoverage
   filterExample: string
-  scopes: Record<DashboardScope, DashboardScopeData>
+  scopes: Record<string, DashboardScopeData>
   businessUnits: BusinessUnitRow[]
 }
 
 export interface DashboardData {
   referenceDate: string
   interval: DateRange
+  reportingInterval: DateRange
   coverage: DashboardCoverage
   filterExample: string
   scope: DashboardScopeData
   businessUnits: BusinessUnitRow[]
+  filterable: DashboardFilterable
+}
+
+export interface DashboardFilterable {
+  businessUnits: string[]
+  population: boolean
+  period: boolean
 }
 
 export interface TraceSource {
@@ -161,6 +177,31 @@ export interface FieldChange {
   hr: string
   rule: string
   cause: string
+}
+
+export interface ChangeTrace {
+  id: string
+  externalId: string
+  type: ChangeType
+  field: string
+  before: string
+  after: string
+  cause: string
+  movementId: string | null
+  sourceFile: string | null
+  sourceRow: number | null
+}
+
+export interface ChangeTracePage {
+  items: ChangeTrace[]
+  page: number
+  totalPages: number
+  total: number
+}
+
+export interface ChangeTraceFilter {
+  externalId: string
+  field: string
 }
 
 export type ExceptionStatus = 'Needs a decision' | 'Open question' | 'Held back' | 'Reported'
@@ -265,6 +306,33 @@ export interface RuleNotification {
   label: string
   options: string[]
   value: string
+  changedBy: string | null
+  changedAt: string | null
+}
+
+export interface ScenarioChoice {
+  id: string
+  name: string
+}
+
+export interface RuleScenario {
+  id: string | null
+  name: string
+  editable: boolean
+  changedBy: string | null
+  changedAt: string | null
+}
+
+export interface RuleDefaults {
+  referenceDate: string
+  values: number[]
+  notification: string
+}
+
+export interface ScenarioSubmission {
+  scenarioId: string | null
+  referenceDate: string
+  values: Record<string, number>
 }
 
 export interface AffectedObligation {
@@ -298,6 +366,9 @@ export interface RulesData {
   parameters: RuleParameter[]
   notification: RuleNotification
   previews: RulePreview[]
+  scenario: RuleScenario
+  scenarios: ScenarioChoice[] | null
+  defaults: RuleDefaults
 }
 
 export type AuditRole = 'Employee' | 'Manager' | 'Training' | 'Finance' | 'System'
@@ -342,6 +413,25 @@ export interface ModelUse {
   effort: 'low' | 'medium' | 'high'
 }
 
+export interface QualityItem {
+  position: number
+  role: string
+  language: string
+  question: string
+  metric: string
+  expected: string
+  actual: string
+  matched: boolean | null
+}
+
+export interface QualityRun {
+  executedAt: string
+  mode: string
+  environment: string
+  counts: { total: number; matched: number; mismatched: number; notExecuted: number }
+  items: QualityItem[]
+}
+
 export interface QualityData {
   evaluatedOn: string
   answers: { total: number; matched: number; regenerated: number }
@@ -363,6 +453,7 @@ export interface AcceptanceCase {
   roles: AcceptanceRole[]
   result: AcceptanceResult
   observed: string
+  evidence?: string
 }
 
 export interface AcceptanceSummary {
@@ -372,10 +463,16 @@ export interface AcceptanceSummary {
   notExecuted: number
 }
 
+export interface RunInfo {
+  executedAt: string
+  environment: string
+}
+
 export interface AcceptanceData {
   evaluatedOn: string
   cases: AcceptanceCase[]
   reportColumns: string[]
+  run?: RunInfo | null
 }
 
 export interface AcceptanceHistoryItem {

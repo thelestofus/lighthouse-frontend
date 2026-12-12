@@ -5,29 +5,30 @@ import styles from './Files.module.css'
 
 export interface DropzoneProps {
   text: ReactNode
+  hint?: ReactNode
   children: ReactNode
-  onDropFile?: (file: File) => void
+  onDropFiles?: (files: File[]) => void
 }
 
-export function Dropzone({ text, children, onDropFile }: DropzoneProps) {
+export function Dropzone({ text, hint, children, onDropFiles }: DropzoneProps) {
   const { t } = useI18n()
   return (
     <div
       className={styles.dropzone}
-      onDragOver={onDropFile ? (event) => event.preventDefault() : undefined}
+      onDragOver={onDropFiles ? (event) => event.preventDefault() : undefined}
       onDrop={
-        onDropFile
+        onDropFiles
           ? (event) => {
               event.preventDefault()
-              const file = event.dataTransfer.files[0]
-              if (file) onDropFile(file)
+              const files = Array.from(event.dataTransfer.files)
+              if (files.length > 0) onDropFiles(files)
             }
           : undefined
       }
     >
       <Icon name="upload" size={24} strokeWidth={1.5} tone="muted" />
       <div>{text}</div>
-      <div className={styles.dropHint}>{t('PDF or image, up to 10 MB')}</div>
+      <div className={styles.dropHint}>{hint ?? t('PDF or image, up to 10 MB')}</div>
       {children}
     </div>
   )

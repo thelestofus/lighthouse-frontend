@@ -56,6 +56,17 @@
   margin: 0;
 }
 
+.aiPending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  margin: 0;
+  padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+}
+
 .count {
   margin: 0;
   font-size: var(--font-18);

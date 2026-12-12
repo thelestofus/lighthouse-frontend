@@ -1,7 +1,11 @@
 import { WARNING_WINDOW_DAYS, certificateFromApi, fetchCertification } from './certification-api'
 import { dayOf, todayIso } from './api-pages'
+import { requestLinkOf } from './certifications-api'
 import { dataSource, loadData } from './client'
 import { getCertificationQueueData, toCertificateRow } from './certification-queue'
+import { readCertificationDocument } from './insights'
+import type { Lang } from '../i18n/languages'
+import type { CertificateReading } from './types/insights'
 import type {
   CertificateRow,
   CertificationReview,
@@ -66,6 +70,7 @@ async function getCertificationReviewFromApi(certificateId: string): Promise<Cer
     reviewer: '',
     certificate,
     cost: wire.costEur,
+    request: requestLinkOf(wire),
     windowDays: WARNING_WINDOW_DAYS,
     evidenceReference: wire.evidenceReference,
     checks: null,
@@ -79,6 +84,53 @@ async function getCertificationReviewFromApi(certificateId: string): Promise<Cer
     decidedOn: dayOf(wire.decidedAt),
     decisionComment: wire.decisionComment,
     initial: { decision: '', roleRelevant: wire.roleRelevant, reason: '' },
+  }
+}
+
+function words(value: string): string[] {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word !== '' && !/^\d+$/.test(word))
+    .sort()
+}
+
+function sameText(registered: string, read: string): boolean {
+  const left = words(registered)
+  const right = words(read)
+  return left.length > 0 && left.join(' ') === right.join(' ')
+}
+
+export function checksFromReading(certificate: CertificateRow, reading: CertificateReading): DocumentCheck[] {
+  const text = (field: DocumentCheck['field'], registered: string, read: string | null): DocumentCheck => ({
+    field,
+    registered,
+    onDocument: read?.trim() ?? '',
+    matches: read !== null && sameText(registered, read),
+  })
+  const date = (field: DocumentCheck['field'], registered: string, read: string | null): DocumentCheck => ({
+    field,
+    registered,
+    onDocument: read ?? '',
+    matches: read !== null && read === registered,
+  })
+  return [
+    text('Name', certificate.certificate, reading.name),
+    text('Issuer', certificate.issuer, reading.issuer),
+    text('Person', certificate.person, reading.person),
+    date('Obtained', certificate.obtained, reading.obtained),
+    date('Expires', certificate.expires, reading.expires),
+  ]
+}
+
+export async function getDocumentChecks(review: CertificationReview, language: Lang): Promise<DocumentCheck[] | null> {
+  if (dataSource() !== 'api' || review.checks !== null) return review.checks
+  try {
+    return checksFromReading(review.certificate, await readCertificationDocument(review.certificate.id, language))
+  } catch {
+    return null
   }
 }
 

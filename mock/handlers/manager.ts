@@ -109,6 +109,11 @@ function teamCertifications(): MockReply {
         evidenceFileName: null,
         evidenceContentType: null,
         renewsCertificationId: null,
+        renewedBy: null,
+        requestId: null,
+        requestState: null,
+        requestStage: null,
+        validatedOn: null,
         decidedAt: null,
         decisionComment: null,
         createdAt: '2026-12-02T09:00:00Z',
@@ -129,12 +134,18 @@ function teamPlatformAccess(): MockReply {
   return { status: 200, body }
 }
 
+export function complianceRecordOf(personId: string): Record<string, unknown> | null {
+  const record = readFixture<Record<string, PersonFile>>('person-detail.json')[personId]
+  if (!record) return null
+  const { profile, headline, recoveryPlan, obligations } = record
+  return { personId, profile, headline, recoveryPlan, obligations: obligations.map(toApiObligation) }
+}
+
 function person(personId: string): MockReply {
   const inTeam = readFixture<TeamFile>('team.json').rows.some((row) => row.id === personId)
-  const record = readFixture<Record<string, PersonFile>>('person-detail.json')[personId]
+  const record = complianceRecordOf(personId)
   if (!inTeam || !record) return { status: 404, body: 'This person is not a direct report of the current user.' }
-  const { profile, headline, recoveryPlan, obligations } = record
-  return { status: 200, body: { personId, profile, headline, recoveryPlan, obligations: obligations.map(toApiObligation) } }
+  return { status: 200, body: record }
 }
 
 export function openDeadlinesOf(personId: string): Map<string, string> | null {

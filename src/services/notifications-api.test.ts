@@ -60,6 +60,21 @@ describe('notificationFromApi', () => {
     expect(notificationFromApi(item('MANDATORY_ASSIGNED', { assignmentId: 'a', courseId: 'C9' })).title).toMatchObject({ template: 'Mandatory course {0} assigned' })
   })
 
+  it('maps the obligation transitions with the course and the deadline', () => {
+    const params = { courseId: 'C7', deadline: '2026-12-20', from: 'COMPLIANT', to: 'AT_RISK' }
+    expect(notificationFromApi(item('OBLIGATION_AT_RISK', params))).toMatchObject({
+      kind: 'Compliance change',
+      title: { template: 'Course {0} is at risk, due {1}', values: ['C7', { type: 'date', value: '2026-12-20' }] },
+      target: { screen: 'CourseDetail', id: 'C7' },
+      badge: { state: 'At Risk', label: null },
+    })
+    expect(notificationFromApi(item('OBLIGATION_OVERDUE', { ...params, to: 'NON_COMPLIANT' }))).toMatchObject({
+      title: { template: 'Course {0} is overdue, it was due {1}', values: ['C7', { type: 'date', value: '2026-12-20' }] },
+      badge: { state: 'Non-Compliant', label: null },
+    })
+    expect(notificationFromApi(item('OBLIGATION_OVERDUE', { courseId: 'C7' })).title).toMatchObject({ template: 'Course {0} is overdue' })
+  })
+
   it('shows a plain notification for an unknown type and marks read ones', () => {
     expect(notificationFromApi(item('SOMETHING_NEW', {}, '2026-12-12T01:00:00Z'))).toMatchObject({ kind: 'Notification', title: { type: 'label', value: 'New notification' }, unread: false, badge: null })
   })

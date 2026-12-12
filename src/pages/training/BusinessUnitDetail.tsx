@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { unitsReference } from '../../lib/rate'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
@@ -15,12 +16,14 @@ import { PageHeader } from '../../components/Layout/PageHeader'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { DetailSkeleton } from '../../components/Skeleton/Composed'
+import { COMPANY_SCOPE } from '../../lib/dashboardScope'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useI18n } from '../../i18n/useI18n'
 import type { BusinessUnitRow, DashboardData } from '../../services/types/training-ops'
 import { byHoursPerPerson, byRate, unitTotals } from '../../lib/businessUnits'
 import { DashboardPanels } from './dashboard/DashboardPanels'
 import type { DashboardPanel } from './dashboard/DashboardPanels'
+import { UnitPeopleSection } from './people/UnitPeopleSection'
 
 function Charts({ data, unit }: { data: DashboardData; unit: BusinessUnitRow }) {
   const { t, fmt } = useI18n()
@@ -34,7 +37,7 @@ function Charts({ data, unit }: { data: DashboardData; unit: BusinessUnitRow }) 
           valueLabel={t('Employees compliant')}
           highlight={unit.id}
           items={byRate(data.businessUnits).map((row) => ({ key: row.id, label: t(row.name), value: row.compliantRate ?? 0, display: fmt.percent(row.compliantRate ?? 0), href: paths.training.businessUnit(row.id) }))}
-          reference={{ value: totals.rate, label: t('All business units: {0}', fmt.percent(totals.rate)) }}
+          reference={unitsReference(totals.rate, fmt, t)}
         />
       </ChartCard>
       <ChartCard title={t('Hours per Non-Compliant person, compared with the other business units')} note={t('Fewest hours first: the closest to compliant.')}>
@@ -81,9 +84,10 @@ function Content({ data, unit }: { data: DashboardData; unit: BusinessUnitRow })
             ]}
           />
         </ChartCard>
+        <UnitPeopleSection unit={unit} />
         <Charts data={data} unit={unit} />
       </Stack>
-      <DashboardPanels panel={panel} scope="all" onClose={() => setPanel(null)} />
+      <DashboardPanels panel={panel} scope={COMPANY_SCOPE} interval={data.interval} referenceDate={data.referenceDate} onClose={() => setPanel(null)} />
     </>
   )
 }
@@ -91,7 +95,7 @@ function Content({ data, unit }: { data: DashboardData; unit: BusinessUnitRow })
 export default function BusinessUnitDetail() {
   const { t } = useI18n()
   const { unitId = '' } = useParams()
-  const dashboard = useDashboard('all')
+  const dashboard = useDashboard()
   const unit = dashboard.data?.businessUnits.find((row) => row.id === unitId)
   return (
     <Page title={t('Lighthouse · {0}', unit ? t(unit.name) : t('Business units'))} width="wide">

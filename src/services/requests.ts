@@ -1,5 +1,6 @@
 import { apiFetch } from './api'
 import { afterLatency, dataSource, loadData } from './client'
+import { getMyCourseObligations } from './course-obligations'
 import { fetchNewRequestOptions, fetchRequests, mapRequest } from './requests-api'
 import type { NewRequestInput, RequestsData } from './types/employee-records'
 
@@ -8,8 +9,13 @@ async function getRequestsFromApi(): Promise<RequestsData> {
   return { requests: requests.map(mapRequest), newRequest }
 }
 
-export function getRequests(): Promise<RequestsData> {
-  return dataSource() === 'api' ? getRequestsFromApi() : loadData<RequestsData>('employee/requests')
+export async function getRequests(): Promise<RequestsData> {
+  const [data, obligations] = await Promise.all([
+    dataSource() === 'api' ? getRequestsFromApi() : loadData<RequestsData>('employee/requests'),
+    getMyCourseObligations(),
+  ])
+  const courses = data.newRequest.courses.filter((course) => !obligations.has(course.id))
+  return { ...data, newRequest: { ...data.newRequest, courses } }
 }
 
 export async function sendRequest(input: NewRequestInput, idempotencyKey: string): Promise<void> {

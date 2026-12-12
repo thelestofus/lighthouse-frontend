@@ -1,0 +1,60 @@
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  font-size: var(--font-13);
+  color: var(--color-muted);
+}
+
+.verdicts {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-36);
+  height: var(--size-36);
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.verdict:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.verdict[aria-pressed='true'] {
+  border-color: var(--color-teal);
+  background: var(--color-selected);
+  color: var(--color-teal);
+}
+
+.verdict:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.verdict:disabled {
+  cursor: default;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.thanks {
+  color: var(--color-muted);
+}
+
+.failed {
+  color: var(--color-red);
+}

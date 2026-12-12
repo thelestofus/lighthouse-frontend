@@ -33,6 +33,17 @@ function MandatoryCell({ row }: { row: PlatformAccess }) {
 
 function SeenCell({ row, openEvidence }: { row: PlatformAccess; openEvidence: (evidenceId: string) => void }) {
   const { t, fmt } = useI18n()
+  if (row.activity) {
+    const { records, lastActivityOn, hours } = row.activity
+    return (
+      <>
+        {t('Yes · {0} records', records)}
+        {lastActivityOn && <CellSub>{t('Last activity {0}', fmt.date(lastActivityOn))}</CellSub>}
+        {hours !== null && <CellSub>{t('{0} observed', fmt.duration(hours))}</CellSub>}
+        {row.licenceState === 'Unknown' && <CellSub>{t('Activity observed, access unknown')}</CellSub>}
+      </>
+    )
+  }
   if (row.seenInExports === null) return <CellMuted>{t('missing')}</CellMuted>
   if (!row.seenInExports || row.recordsEvidenceId === null || row.records === null) return <>{t('No')}</>
   const recordsEvidenceId = row.recordsEvidenceId
@@ -69,7 +80,7 @@ export function AccessPanel({ rows, withoutLicence, openEvidence }: AccessPanelP
   )
   return (
     <div className={styles.stack12}>
-      <DataTable table={table} columns={columns} caption={t('Platform access')} searchPlaceholder={t('Search platforms')} filters={filters} hidePager />
+      <DataTable table={table} columns={columns} caption={t('Platform access')} searchPlaceholder={t('Search platforms')} filters={filters} />
       {withoutLicence.count > 0 && (
         <NoteBox icon="bang" tone="amber">
           {t('{0} of your open trainings are on LinkedIn Learning, where no licence record exists for you.', withoutLicence.count)}

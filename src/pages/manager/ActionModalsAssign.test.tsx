@@ -12,11 +12,10 @@ const actions = {
   referenceDate: '2026-12-10',
   recommendable: [{ id: 'C1', title: 'Course one', provider: 'IFCAM', durationHours: 1 }],
   assignable: [{ id: 'C1', title: 'Course one', provider: 'IFCAM', durationHours: 1 }],
-  teamReminderMessage: 'Message',
 }
 
 async function open(kind: 'rec' | 'assign', onDone = vi.fn()) {
-  await renderWithProviders(<ActionModals kind={kind} targets={[{ id: 'p1', name: 'Ana', time: '' }, { id: 'p2', name: 'Rui', time: '' }]} showTargets actions={actions} message="" onClose={() => undefined} onDone={onDone} />, { role: 'Manager' })
+  await renderWithProviders(<ActionModals kind={kind} targets={[{ id: 'p1', name: 'Ana', time: '' }, { id: 'p2', name: 'Rui', time: '' }]} showTargets actions={actions} onClose={() => undefined} onDone={onDone} />, { role: 'Manager' })
   return { user: userEvent.setup(), dialog: await screen.findByRole('dialog'), onDone }
 }
 

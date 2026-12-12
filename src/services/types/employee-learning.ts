@@ -88,6 +88,20 @@ export interface Recommendation {
   recommendedOn?: string
 }
 
+export interface ModuleCompletion {
+  activityId: string
+  count: number
+}
+
+export interface VoluntaryEnrolment {
+  id: string
+  courseId: string
+  title: string
+  provider: string
+  durationHours: number | null
+  enrolledOn: string
+}
+
 export interface PathModule {
   number: number
   code: string
@@ -97,6 +111,7 @@ export interface PathModule {
   state: StateKey
   completedOn: string | null
   evidence: 'Supplementary activity' | null
+  completion: ModuleCompletion | null
 }
 
 export interface LearningPath {
@@ -106,10 +121,16 @@ export interface LearningPath {
   dueOn: string
   mandatoryModules: number
   completedModules: number
-  percent: number
+  percent: number | null
   state: StateKey
   evidenceId: string
   modules: PathModule[]
+}
+
+export interface PlatformActivity {
+  records: number
+  lastActivityOn: string | null
+  hours: number | null
 }
 
 export interface PlatformAccess {
@@ -119,6 +140,7 @@ export interface PlatformAccess {
   seenInExports: boolean | null
   records: number | null
   lastAccess: string | null
+  activity: PlatformActivity | null
   mandatory: { total: number; completed: number; open: number }
   licenceEvidenceId: string | null
   recordsEvidenceId: string | null
@@ -156,8 +178,9 @@ export interface MyTrainingView {
   initial: MyTrainingInitialState
   todo: TodoTraining[]
   recommendations: Recommendation[]
-  path: LearningPath | null
+  paths: LearningPath[]
   completed: CompletedTraining[]
+  voluntary: VoluntaryEnrolment[]
   access: PlatformAccess[]
   openOnPlatformWithoutLicence: { platform: string; count: number }
   evidence: Evidence[]

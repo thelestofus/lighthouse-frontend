@@ -21,10 +21,13 @@ beforeEach(() => {
   writes = []
   vi.stubEnv('VITE_DATA_SOURCE', 'api')
   vi.stubGlobal('fetch', vi.fn((path: string, init?: RequestInit) => {
+    if (path.startsWith('/api/learning/insights/')) return Promise.resolve(json({ status: 503 }, 503))
     if (init?.method === 'POST' || init?.method === 'PUT') {
       writes.push({ path, method: init.method, body: init.body ? JSON.parse(String(init.body)) : null })
       return writeReply(path, init)
     }
+    if (path.endsWith('/usage')) return Promise.resolve(json({ voluntary: 0, mandatory: 0, recommended: 0, requests: 0, paths: [] }))
+    if (path.startsWith('/api/compliance/courses/')) return Promise.resolve(json({ obligations: null, piforCodes: [], importedVoluntary: 0, activity: [] }))
     if (path.startsWith('/api/learning/catalog?')) return Promise.resolve(json({ items: [course], totalPages: 1 }))
     return Promise.resolve(path.endsWith(course.id) ? json(course) : json({ status: 404 }, 404))
   }))

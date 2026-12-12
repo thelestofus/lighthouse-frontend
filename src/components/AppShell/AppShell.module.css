@@ -52,6 +52,17 @@
   font-weight: var(--weight-semibold);
 }
 
+@media (min-width: 768px) {
+  .nav {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
 .main {
   flex: 999 1 var(--size-560);
   min-width: 0;
@@ -80,11 +91,31 @@
 }
 
 .bell {
+  position: relative;
   width: var(--control-md);
   height: var(--control-md);
   display: grid;
   place-items: center;
   border-radius: var(--radius-10);
+}
+
+.bellCount {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-2);
+  min-width: var(--size-18);
+  height: var(--size-18);
+  padding: 0 var(--space-4);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-red);
+  color: var(--color-bg);
+  font-size: var(--font-12);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .langButton {

@@ -25,8 +25,10 @@ export interface ApiLearningRequest {
   personId: string
   person: string
   businessUnit: string
-  courseId: string
-  course: string
+  courseId: string | null
+  course: string | null
+  certificationId?: string | null
+  certificationName?: string | null
   provider: string
   durationHours: number | null
   costEur: number
@@ -71,6 +73,11 @@ export interface ApiCertification {
   evidenceFileName: string | null
   evidenceContentType: string | null
   renewsCertificationId: string | null
+  renewedBy?: string | null
+  requestId?: string | null
+  requestState?: ApiRequestState | null
+  requestStage?: ApiStage | null
+  validatedOn?: string | null
   decidedAt: string | null
   decisionComment: string | null
   createdAt: string
@@ -89,6 +96,7 @@ export interface ApiNotification {
 export interface ApiCourse {
   id: string
   title: string
+  description: string | null
   provider: string | null
   providerContentId: string | null
   category: string | null
@@ -102,6 +110,7 @@ export interface ApiCourse {
 export interface ApiCourseCommand {
   courseId: string | null
   title: string
+  description: string | null
   provider: string | null
   providerContentId: string | null
   category: string | null
@@ -114,6 +123,12 @@ export interface ApiCourseCommand {
 
 export type ApiPathStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETE' | 'NOT_APPLICABLE'
 
+export interface ApiCompletionEvidence {
+  activityId: string
+  completedOn: string
+  evidenceCount: number
+}
+
 export interface ApiPathModule {
   number: number
   moduleId: string
@@ -123,6 +138,7 @@ export interface ApiPathModule {
   mandatory: boolean
   completed: boolean
   completedOn: string | null
+  completionEvidence: ApiCompletionEvidence | null
 }
 
 export interface ApiPath {
@@ -153,7 +169,7 @@ export interface ApiPersonAccess {
   platforms: ApiPlatformAccess[]
 }
 
-export type ApiAssignmentType = 'MANDATORY' | 'RECOMMENDED'
+export type ApiAssignmentType = 'MANDATORY' | 'RECOMMENDED' | 'VOLUNTARY'
 
 export type ApiAssignmentState = 'ASSIGNED' | 'ACCEPTED' | 'DECLINED'
 
@@ -184,4 +200,13 @@ export interface NewAssignmentInput {
   courseId: string
   type: ApiAssignmentType
   targetDate: string | null
+}
+
+export type TransitionFrequency = 'IMMEDIATE' | 'DAILY'
+
+export interface NotificationSettingsWire {
+  transitionFrequency: TransitionFrequency
+  changedBy: string | null
+  changedAt: string | null
+  defaultTransitionFrequency: TransitionFrequency
 }

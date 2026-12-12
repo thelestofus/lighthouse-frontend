@@ -26,7 +26,7 @@
   { "label": "Headline · 36/600", "style": "headline", "sample": "You have 4 overdue trainings" },
   { "label": "Subline · 19/400", "style": "subline", "sample": "Start with these three." },
   { "label": "Section · 18/600", "style": "section", "sample": "Then" },
-  { "label": "Body · 16/400", "style": "body", "sample": "Hanken Grotesk, tabular figures: 1,246 · 4.18% · 0.5435 h" },
+  { "label": "Body · 16/400", "style": "body", "sample": "Hanken Grotesk, tabular figures: 1,246 · 4.18% · 33 min" },
   { "label": "Small · 14/400", "style": "small", "sample": "Training_Catalogue.csv, row 11" }
  ],
  "evidence": {

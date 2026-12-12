@@ -34,3 +34,22 @@ export function draftErrors(draft: CertificateDraft): DraftErrors {
 export function hasErrors(errors: DraftErrors): boolean {
   return Object.values(errors).some(Boolean)
 }
+
+export interface BudgetDraft {
+  paid: boolean
+  costEur: string
+  justification: string
+}
+
+export const NO_BUDGET: BudgetDraft = { paid: false, costEur: '', justification: '' }
+
+export const MAX_JUSTIFICATION = 1000
+
+export function parseCostEur(value: string): number | null {
+  const cost = Number(value)
+  return value.trim() !== '' && cost > 0 ? cost : null
+}
+
+export function budgetCostInvalid(budget: BudgetDraft): boolean {
+  return budget.paid && parseCostEur(budget.costEur) === null
+}

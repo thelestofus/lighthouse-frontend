@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { paths } from '../../../app/paths'
-import { CellLink, CellOpen, DataTable, useTableState } from '../../../components/DataTable'
+import { CellLink, CellOpen, CellSub, DataTable, useTableState } from '../../../components/DataTable'
 import type { Column } from '../../../components/DataTable'
 import { Icon } from '../../../components/Icon/Icon'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
@@ -16,16 +16,22 @@ export function CertificationsTable({ certificates, onViewFile }: { certificates
       {
         id: 'name',
         label: t('Certificate'),
-        width: 26,
+        width: 22,
         sortValue: (row) => textSortValue(row.name),
-        render: (row) => <CellLink to={paths.employee.certification(row.id)}>{row.name}</CellLink>,
+        render: (row) => (
+          <>
+            <CellLink to={paths.employee.certification(row.id)}>{row.name}</CellLink>
+            {row.renews && <CellSub>{t('Renews {0}', row.renews)}</CellSub>}
+            {row.renewedBy && <CellSub>{t('Renewed by {0}', row.renewedBy)}</CellSub>}
+          </>
+        ),
       },
-      { id: 'issuer', label: t('Issuer'), width: 15, sortValue: (row) => textSortValue(row.issuer), render: (row) => row.issuer },
-      { id: 'obtained', label: t('Obtained'), width: 11, sortValue: (row) => row.obtainedOn, render: (row) => fmt.date(row.obtainedOn) },
+      { id: 'issuer', label: t('Issuer'), width: 13, sortValue: (row) => textSortValue(row.issuer), render: (row) => row.issuer },
+      { id: 'obtained', label: t('Obtained'), width: 10, sortValue: (row) => row.obtainedOn, render: (row) => fmt.date(row.obtainedOn) },
       {
         id: 'expires',
         label: t('Expires'),
-        width: 15,
+        width: 13,
         sortValue: (row) => row.expiresOn,
         render: (row) => (
           <>
@@ -37,14 +43,27 @@ export function CertificationsTable({ certificates, onViewFile }: { certificates
       {
         id: 'validation',
         label: t('Validation'),
-        width: 16,
+        width: 14,
         sortValue: (row) => textSortValue(row.validationLabel),
         render: (row) => <StateBadge state={row.state} label={t(row.validationLabel)} />,
       },
       {
+        id: 'request',
+        label: t('Budget request'),
+        width: 15,
+        sortValue: (row) => textSortValue(row.request?.id ?? ''),
+        render: (row) =>
+          row.request ? (
+            <>
+              <CellLink to={paths.employee.request(row.request.id)}>{row.request.id}</CellLink>
+              <CellSub>{row.request.stage ? t('{0} · {1}', t(row.request.stateLabel), t(row.request.stage)) : t(row.request.stateLabel)}</CellSub>
+            </>
+          ) : null,
+      },
+      {
         id: 'evidence',
         label: t('Evidence'),
-        width: 17,
+        width: 13,
         sortable: false,
         render: (row) => (
           <CellOpen onClick={() => onViewFile(row)}>
@@ -59,5 +78,5 @@ export function CertificationsTable({ certificates, onViewFile }: { certificates
     [t, fmt, onViewFile],
   )
   const table = useTableState(certificates, { columns })
-  return <DataTable table={table} columns={columns} minWidth={820} caption={t('Your certificates')} rowTarget={(row) => ({ href: paths.employee.certification(row.id) })} />
+  return <DataTable table={table} columns={columns} minWidth={980} caption={t('Your certificates')} rowTarget={(row) => ({ href: paths.employee.certification(row.id) })} />
 }

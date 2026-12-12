@@ -6,6 +6,7 @@ import { ROLES } from './finance-api'
 import { stateKeyOf } from './training-approvals'
 import { ACCESS_STATES } from './my-training-learning-api'
 import { providerName } from './my-training-api'
+import { subjectOf } from './request-subject'
 import { statusOf } from './training-request-api'
 import type { ApiAssignment, ApiCertification, ApiLearningRequest, ApiPersonAccess } from './types/learning-api'
 import type { PersonCertification, PersonDetailRecord, PersonRequest, PlatformAccess } from './types/manager'
@@ -51,8 +52,8 @@ export function requestFromApi(request: ApiLearningRequest): PersonRequest {
   const status = statusOf(request)
   return {
     id: request.id,
-    courseTitle: request.course,
-    type: 'Course',
+    courseTitle: subjectOf(request),
+    type: request.certificationId ? 'Certification' : 'Course',
     cost: { amount: request.costEur, currency: request.currency },
     sent: request.sent,
     state: stateKeyOf(status),
@@ -73,7 +74,9 @@ export function personLearningFrom(personId: string, team: TeamLearning, today: 
   const request = latestRequest(team.requests.filter((item) => item.personId === personId))
   return {
     certifications: team.certifications.filter((item) => item.personId === personId).map((item) => certificationFromApi(item, today)),
-    recommendations: team.assignments.filter((item) => item.personId === personId && item.type === 'RECOMMENDED' && item.state !== 'DECLINED').map((item) => item.course),
+    recommendations: team.assignments
+      .filter((item) => item.personId === personId && item.type === 'RECOMMENDED' && item.state !== 'DECLINED')
+      .map((item) => ({ id: item.id, courseId: item.courseId, title: item.course, provider: item.provider, accepted: item.state === 'ACCEPTED', recommendedOn: item.assignedDate.slice(0, 10) })),
     request: request ? requestFromApi(request) : null,
     platformAccess: accessOf(team.access.find((item) => item.personId === personId)),
     platformNote: null,

@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import type { HistoryItem } from '../../components/Flow/History'
 import { problemOf } from '../../hooks/useFinanceDecision'
+import { useGeneratedDescription } from '../../hooks/useGeneratedDescription'
 import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
-import { activateCourse, deactivateCourse } from '../../services/course-admin-actions'
+import { dataSource } from '../../services/client'
+import { activateCourse, deactivateCourse, saveCourseDescription } from '../../services/course-admin-actions'
 import type { CourseStatus } from '../../services/course-admin-actions'
+import type { CourseDescriptionFacts } from '../../services/types/insights'
 import type { CourseAdminDetail, CourseDescription } from '../../services/types/training-admin'
 
 export type CourseModal = 'deact' | 'act' | 'appr' | 'desc'
@@ -12,6 +15,7 @@ export type CourseModal = 'deact' | 'act' | 'appr' | 'desc'
 export interface CourseAdminState {
   active: boolean
   description: CourseDescription | null
+  generating: boolean
   events: HistoryItem[]
   modal: CourseModal | null
   reason: string
@@ -26,10 +30,23 @@ export interface CourseAdminState {
   deactivate: () => Promise<void>
   activate: () => Promise<void>
   approveDescription: () => void
-  saveDescription: () => void
+  saveDescription: () => Promise<void>
 }
 
-export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState {
+function descriptionFacts(detail: CourseAdminDetail, duration: (hours: number) => string): CourseDescriptionFacts {
+  const { course, usage } = detail
+  const codes = usage && 'piforCodes' in usage ? usage.piforCodes : []
+  return {
+    title: course.title,
+    provider: course.provider || null,
+    category: course.category || null,
+    duration: course.durationHours === null ? null : duration(course.durationHours),
+    pifor: codes.length > 0 ? codes.join(', ') : null,
+    sessions: [],
+  }
+}
+
+export function useCourseAdminState(detail: CourseAdminDetail, onChanged: () => void): CourseAdminState {
   const { t, fmt } = useI18n()
   const [active, setActive] = useState(detail.course.active)
   const [description, setDescription] = useState(detail.description)
@@ -41,6 +58,17 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<DecisionProblem | null>(null)
   const [version, setVersion] = useState(detail.version)
+  const [seen, setSeen] = useState(detail)
+  if (seen !== detail) {
+    setSeen(detail)
+    setActive(detail.course.active)
+    setDescription(detail.description)
+    setVersion(detail.version)
+  }
+
+  const generates = dataSource() === 'api' && detail.description === null && description === null
+  const generated = useGeneratedDescription(generates ? descriptionFacts(detail, fmt.duration) : null)
+  const shown: CourseDescription | null = description ?? (generates && generated.text ? { text: generated.text, status: 'review', source: 'model' } : null)
 
   const record = (what: string, state: HistoryItem['state']) =>
     setEvents((previous) => [{ when: fmt.date(detail.referenceDate), who: detail.reviewer, what, state }, ...previous])
@@ -53,8 +81,11 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
       setActive(status.active)
       setVersion(status.version)
       done()
+      if (status.version !== null) onChanged()
     } catch (error) {
-      setProblem(problemOf(error))
+      const failure = problemOf(error)
+      if (failure.kind === 'changed') onChanged()
+      setProblem(failure)
     } finally {
       setBusy(false)
     }
@@ -64,7 +95,7 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
     setProblem(null)
     if (next === 'deact') setReason('')
     if (next === 'desc') {
-      setDraft(description?.text ?? '')
+      setDraft(shown?.text ?? '')
       setDraftSaved(false)
     }
     setModal(next)
@@ -78,17 +109,32 @@ export function useCourseAdminState(detail: CourseAdminDetail): CourseAdminState
   const activate = () => change(() => activateCourse(detail, version), () => record(t('Activated again'), 'Active'))
 
   const approveDescription = () => {
-    if (!description) return
-    setDescription({ ...description, status: 'approved' })
-    record(t('Description approved'), 'Approved')
+    if (!shown) return
+    if (shown.source !== 'model') {
+      setDescription({ ...shown, status: 'approved' })
+      record(t('Description approved'), 'Approved')
+      return
+    }
+    void change(
+      () => saveCourseDescription(detail, shown.text, { active, version }),
+      () => {
+        setDescription({ text: shown.text, status: 'approved', source: 'human' })
+        record(t('Description approved'), 'Approved')
+      },
+    )
   }
 
   const saveDescription = () => {
     const text = draft.trim()
-    setDescription({ text, status: text ? 'approved' : 'none', source: 'human' })
-    setDraftSaved(true)
-    record(text ? t('Description edited and approved') : t('Description removed'), 'Modified')
+    return change(
+      () => saveCourseDescription(detail, text, { active, version }),
+      () => {
+        setDescription({ text, status: text ? 'approved' : 'none', source: 'human' })
+        setDraftSaved(true)
+        record(text ? t('Description edited and approved') : t('Description removed'), 'Modified')
+      },
+    )
   }
 
-  return { active, description, events, modal, reason, draft, draftSaved, busy, problem, setReason, setDraft, open, close: () => setModal(null), deactivate, activate, approveDescription, saveDescription }
+  return { active, description: shown, generating: generates && generated.loading, events, modal, reason, draft, draftSaved, busy, problem, setReason, setDraft, open, close: () => setModal(null), deactivate, activate, approveDescription, saveDescription }
 }

@@ -1,0 +1,99 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { requestInsight } from '../../services/insights'
+import { renderWithProviders } from '../../test/render'
+import Catalogue from './Catalogue'
+
+vi.mock('../../services/insights', () => ({ requestInsight: vi.fn() }))
+
+const course = (id: string, title: string, durationHours: number | null) => ({ id, title, description: null, provider: 'LinkedIn', providerContentId: null, category: 'Security', durationHours, costEur: 0, active: true, url: null, version: 0 })
+const courses = [course('C00001', 'Security awareness basics', 0.5), course('C00002', 'Network defence fundamentals', 2), course('C00003', 'Negotiation skills', 1)]
+
+function json(body: unknown): Response {
+  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+
+beforeEach(() => {
+  vi.mocked(requestInsight).mockReset()
+  vi.stubEnv('VITE_DATA_SOURCE', 'api')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (path: string) => {
+      if (path.startsWith('/api/learning/catalog?')) return json({ items: courses, totalPages: 1 })
+      if (path === '/api/compliance/me/obligations') return json({ todo: [], completed: [] })
+      if (path.startsWith('/api/learning/assignments/mine?')) return json({ items: [], totalPages: 1 })
+      return new Response('{}', { status: 404 })
+    }),
+  )
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+async function search(text: string) {
+  const user = userEvent.setup()
+  await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+  const box = await screen.findByRole('combobox', { name: 'Search the catalogue' }, { timeout: 3000 })
+  await user.type(box, `${text}{Enter}`)
+}
+
+describe('Catalogue search with AI in api mode', () => {
+  it('asks the AI for a described need and shows its picks with the Why lines', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({
+      note: 'No course is about phishing exactly. These are the closest security courses.',
+      results: [
+        { courseId: 'C00002', why: 'Covers how attacks reach the network.' },
+        { courseId: 'C00001', why: 'Explains how to spot suspicious emails.' },
+        { courseId: 'C99999', why: 'Not in the catalogue.' },
+      ],
+    })
+    await search('how to avoid phishing emails')
+    expect(await screen.findByText('No course is about phishing exactly. These are the closest security courses.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText('Suggested by AI')).toBeInTheDocument()
+    expect(screen.getByText('Why: Covers how attacks reach the network.')).toBeInTheDocument()
+    expect(screen.getByText('Why: Explains how to spot suspicious emails.')).toBeInTheDocument()
+    expect(screen.queryByText('Negotiation skills')).toBeNull()
+    expect(screen.getByRole('heading', { name: '2 suggestions' })).toBeInTheDocument()
+    const [kind, facts, language] = vi.mocked(requestInsight).mock.calls[0]
+    expect(kind).toBe('catalogue-search')
+    expect(language).toBe('en')
+    expect(facts).toMatchObject({ query: 'how to avoid phishing emails', courses: [{ id: 'C00001', title: 'Security awareness basics', provider: 'LinkedIn Learning', category: 'Security', duration: '30 min' }, { id: 'C00002' }, { id: 'C00003' }] })
+  })
+
+  it('falls back to the keyword search when the AI fails', async () => {
+    vi.mocked(requestInsight).mockRejectedValue(new Error('unavailable'))
+    await search('how to avoid phishing emails')
+    expect(await screen.findByText('No course matches', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.queryByText('Suggested by AI')).toBeNull()
+  })
+
+  it('asks the AI when the described course cannot be turned into filters', async () => {
+    vi.mocked(requestInsight).mockResolvedValue({ note: 'These courses help with difficult conversations.', results: [{ courseId: 'C00003', why: 'Practises difficult conversations.' }] })
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const box = await screen.findByRole('textbox', { name: 'Describe the course you want' }, { timeout: 3000 })
+    await user.type(box, 'handle difficult conversations with clients{Enter}')
+    expect(await screen.findByText('These courses help with difficult conversations.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText('Why: Practises difficult conversations.')).toBeInTheDocument()
+    expect(vi.mocked(requestInsight).mock.calls[0]?.[1]).toMatchObject({ query: expect.stringContaining('difficult conversations') })
+  })
+
+  it('waits for Enter before asking the AI about a described need', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Catalogue />, { role: 'Employee', route: '/employee/catalogue' })
+    const box = await screen.findByRole('combobox', { name: 'Search the catalogue' }, { timeout: 3000 })
+    await user.type(box, 'how to avoid phishing emails')
+    expect(await screen.findByText('No course matches', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(requestInsight).not.toHaveBeenCalled()
+  })
+
+  it('keeps the plain search for title words without calling the AI', async () => {
+    await search('negotiation')
+    const results = await screen.findByRole('heading', { name: '1 course matches' })
+    expect(within(results.parentElement as HTMLElement).getByText('Negotiation skills')).toBeInTheDocument()
+    expect(requestInsight).not.toHaveBeenCalled()
+  })
+})

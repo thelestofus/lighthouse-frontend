@@ -17,7 +17,7 @@ describe('Dashboard', () => {
   it('switches to CACIB with the example filter and opens a KPI panel', async () => {
     await renderWithProviders(<Dashboard />)
     await userEvent.click(await screen.findByRole('button', { name: 'Try: CACIB people this year' }))
-    expect(screen.getByRole('heading', { name: '7.10% of CACIB employees are compliant' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '7.10% of CACIB employees are compliant' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '20.00%' }))
     expect(await screen.findByText('Numerator')).toBeInTheDocument()
   })

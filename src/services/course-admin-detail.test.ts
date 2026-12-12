@@ -7,7 +7,7 @@ describe('getCourseAdminDetail', () => {
     expect(detail?.course).toMatchObject({ title: 'SI MOOC SECURITY - PASS', line: 7 })
     expect(detail?.warningWindow).toEqual({ days: 15, kind: 'short' })
     expect(detail?.obligations?.countedAsCompliant).toBe(116)
-    expect(detail?.obligations?.ratePercent.toFixed(2)).toBe('9.32')
+    expect(detail?.obligations?.ratePercent?.toFixed(2)).toBe('9.32')
     expect(detail?.history.map((entry) => entry.kind)).toEqual(['descriptionGenerated', 'piforLinked', 'catalogueAdded'])
   })
 

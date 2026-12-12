@@ -6,18 +6,14 @@ import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
 import { Button, ButtonLink } from '../../components/Button/Button'
-import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
-import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
-import { Facts, Lines, SideCard, TwoColumns } from '../../components/Layout/Blocks'
+import { Facts, SideCard, Stack, TwoColumns } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { Icon } from '../../components/Icon/Icon'
-import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
 import { DetailSkeleton, PageHeaderSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
-import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { TabPanel, Tabs } from '../../components/Tabs/Tabs'
 import { Toast } from '../../components/Toast/Toast'
 import { useDocumentDownload } from '../../hooks/useDocumentDownload'
@@ -26,17 +22,18 @@ import { useManagerActions } from '../../hooks/useManagerActions'
 import { usePersonDetail } from '../../hooks/usePersonDetail'
 import { useI18n } from '../../i18n/useI18n'
 import { dataSource } from '../../services/client'
-import type { DirectReportDetail, ManagerActions, OutsideTeamNotice, PersonCertification, PersonDetailRecord } from '../../services/types/manager'
+import type { DirectReportDetail, ManagerActions, OutsideTeamNotice, PersonCertification, PersonDetailRecord, PersonRecommendation } from '../../services/types/manager'
 import { ActionModals } from './ActionModals'
 import type { ActionKind } from './ActionModals'
 import { EvidenceModal } from './EvidenceModal'
+import { CompliancePanels, PersonHeadline } from './PersonCompliancePanels'
+import type { CompliancePanel } from './PersonCompliancePanels'
 import { PersonReminderModal } from './PersonReminderModal'
-import { translateExplanation, translateSource } from './obligationText'
 import { timeToFinish } from './managerText'
 import { Certifications, ObligationsTable, PlatformAccessFacts, Recommendations, RecoveryPlan, RequestCard } from './PersonSections'
+import { RecommendedCourseDrawer } from './RecommendedCourseDrawer'
 import styles from './PersonDetail.module.css'
 
-type Panel = 'plan' | 'obl'
 type PersonTab = 'mandatory' | 'certifications' | 'requests' | 'recommendations'
 
 function Outside({ notice }: { notice: OutsideTeamNotice }) {
@@ -44,11 +41,10 @@ function Outside({ notice }: { notice: OutsideTeamNotice }) {
   return (
     <>
       <BackLink to={paths.manager.team}>{t('My team')}</BackLink>
-      <PageHeader title={t('This person is not in your team')} subtitle={t('You can see your {0} direct reports. To see anyone else, ask Training.', notice.directReports)} />
+      <PageHeader title={t('Person not found or not in your team')} subtitle={t('You can see your {0} direct reports. To see anyone else, ask Training.', notice.directReports)} />
       <div className={styles.notice}>
         <Icon name="lock" size={22} strokeWidth={1.5} tone="muted" />
         <div>
-          <div className={styles.noticeName}>{notice.personName}</div>
           <div className={styles.muted}>{t('Not a direct report of {0}. Nothing about this person is shown, and the assistant gives the same answer.', notice.manager)}</div>
         </div>
       </div>
@@ -59,89 +55,15 @@ function Outside({ notice }: { notice: OutsideTeamNotice }) {
   )
 }
 
-function ObligationPanel({ record, id, reference }: { record: PersonDetailRecord; id: string; reference: string }) {
-  const { t, fmt } = useI18n()
-  const item = record.obligations.find((candidate) => candidate.id === id) ?? record.obligations[0]
-  if (!item) return null
-  return (
-    <div className={styles.obligation}>
-      <div className={styles.obligationTitle}>{item.title}</div>
-      <div>
-        <StateBadge state={item.state} />
-      </div>
-      <Lines
-        items={[
-          { label: t('Kind'), value: t(item.kind) },
-          { label: t('Provider'), value: item.provider },
-          { label: t('Duration'), value: item.durationHours === null ? t('missing') : fmt.duration(item.durationHours) },
-          { label: t('Due'), value: fmt.date(item.dueDate) },
-          { label: t('Deadline from'), value: t(item.deadlineOrigin) },
-        ]}
-      />
-      <div>
-        <div className={styles.label}>{t('How it is calculated')}</div>
-        <div>{translateExplanation(item.explanation, t)}</div>
-      </div>
-      <div>
-        <div className={styles.label}>{t('Source')}</div>
-        <div>{translateSource(item.source, t)}</div>
-      </div>
-      <p className={styles.small}>{t('Reference date {0}', reference)}</p>
-    </div>
-  )
-}
-
-function Panels({ view, record, panel, pick, close }: { view: DirectReportDetail; record: PersonDetailRecord; panel: Panel | null; pick: string; close: () => void }) {
-  const { t, fmt } = useI18n()
-  const reference = fmt.date(view.referenceDate)
-  const ranked = record.recoveryPlan.filter((step) => step.rank !== null)
-  const missing = record.recoveryPlan.find((step) => step.durationHours === null)
-  const how = missing
-    ? t('Sum of the catalogue duration of the three shortest overdue trainings. {0} has no duration and is not counted.', missing.title)
-    : t('Sum of the catalogue duration of the three courses.')
-  return (
-    <Drawer open={panel !== null} onClose={close} title={panel === 'obl' ? t('Where this deadline comes from') : t('Where this comes from')}>
-      {panel === 'plan' && (
-        <EvidencePanel
-          big={fmt.hours(record.headline.shortestThreeHours)}
-          how={how}
-          extra={<Lines items={ranked.map((step) => ({ label: step.title, value: <span className={styles.planDuration}>{fmt.hours(step.durationHours ?? 0)}</span> }))} />}
-          source={[t('Training_Catalogue.csv, {0}, {1} and {2}', ...ranked.map((step) => step.courseId)), t('Reference date {0}', reference)]}
-        />
-      )}
-      {panel === 'obl' && <ObligationPanel record={record} id={pick} reference={reference} />}
-    </Drawer>
-  )
-}
-
-function Headline({ record, onOpenPlan }: { record: PersonDetailRecord; onOpenPlan: () => void }) {
-  const { t, fmt } = useI18n()
-  const { overdue, dueSoon, shortestThree, shortestThreeHours } = record.headline
-  if (shortestThree >= 3) {
-    const text =
-      dueSoon.count > 0
-        ? t('{0} trainings overdue and {1} due in {2} days. The three shortest take', overdue, dueSoon.count, dueSoon.inDays)
-        : t('{0} trainings overdue. The three shortest take', overdue)
-    return (
-      <>
-        {`${text} `}
-        <NumButton onClick={onOpenPlan}>{fmt.duration(shortestThreeHours)}</NumButton>
-        {'.'}
-      </>
-    )
-  }
-  const overdueText = overdue === 0 ? `${t('Nothing overdue')}.` : overdue === 1 ? t('1 training overdue.') : t('{0} trainings overdue.', overdue)
-  return dueSoon.count > 0 ? `${overdueText} ${t('{0} due in {1} days.', dueSoon.count, dueSoon.inDays)}` : overdueText
-}
-
-function Content({ view, record, actions }: { view: DirectReportDetail; record: PersonDetailRecord; actions: ManagerActions }) {
+function Content({ view, record, actions, onChanged }: { view: DirectReportDetail; record: PersonDetailRecord; actions: ManagerActions; onChanged: () => void }) {
   const { t, fmt } = useI18n()
   const { person } = view
-  const [panel, setPanel] = useState<Panel | null>(null)
+  const [panel, setPanel] = useState<CompliancePanel | null>(null)
   const [pick, setPick] = useState('o12')
-  const [modal, setModal] = useState<ActionKind | null>(null)
+  const [modal, setModal] = useState<ActionKind | 'remind' | null>(null)
   const [certificate, setCertificate] = useState<PersonCertification | null>(null)
   const [toast, setToast] = useState('')
+  const [course, setCourse] = useState<PersonRecommendation | null>(null)
   const [tab, setTab] = useState<PersonTab>('mandatory')
   const { download, notice } = useDocumentDownload()
   const evidence = useEvidenceDownload(download)
@@ -154,18 +76,10 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
     { key: 'recommendations', label: t('Recommendations'), count: record.recommendations.length },
   ]
   const counts = (state: string) => record.obligations.filter((item) => item.state === state).length
-  const first = record.recoveryPlan.filter((step) => step.rank !== null).map((step) => step.title)
-  const message = t(
-    'You have {0} overdue trainings. Start with {1}, {2} and {3}: {4} in total.',
-    headline.overdue,
-    first[0] ?? '',
-    first[1] ?? '',
-    first[2] ?? '',
-    fmt.duration(headline.shortestThreeHours),
-  )
   const done = (text: string) => {
     setModal(null)
     setToast(text)
+    onChanged()
   }
   return (
     <>
@@ -173,12 +87,12 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
       <PageHeader
         status={person.state}
         title={person.name}
-        subtitle={<Headline record={record} onOpenPlan={() => setPanel('plan')} />}
+        subtitle={<PersonHeadline record={record} onOpenPlan={() => setPanel('plan')} />}
         actions={
           <>
             <Button kind="out" onClick={() => setModal('rec')}>{t('Recommend')}</Button>
             <Button kind="out" onClick={() => setModal('assign')}>{t('Assign mandatory')}</Button>
-            <Button onClick={() => setModal('remind')}>{t('Remind')}</Button>
+            {liveReminder && <Button onClick={() => setModal('remind')}>{t('Remind')}</Button>}
           </>
         }
       />
@@ -214,7 +128,7 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
                 </>
               )}
               {tab === 'certifications' && (
-                <>
+                <Stack gap={16}>
                   <Certifications
                     record={record}
                     name={person.name}
@@ -223,19 +137,19 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
                     onDownload={(item) => void evidence.download(item.id, item.document.fileName)}
                   />
                   {evidence.problem && <LearningProblemText problem={evidence.problem} subject="evidence" />}
-                </>
+                </Stack>
               )}
               {tab === 'requests' && (
-                <>
+                <Stack gap={16}>
                   {record.request ? <RequestCard request={record.request} /> : <EmptyState title={t('No requests yet')} text={t('{0} has not sent any training request.', person.name)} />}
                   <div>
                     <ButtonLink to={paths.manager.approvals} kind="out" size="sm">
                       {t('Open approvals')}
                     </ButtonLink>
                   </div>
-                </>
+                </Stack>
               )}
-              {tab === 'recommendations' && <Recommendations name={person.name} items={record.recommendations} onRecommend={() => setModal('rec')} />}
+              {tab === 'recommendations' && <Recommendations name={person.name} items={record.recommendations} onRecommend={() => setModal('rec')} onOpen={setCourse} />}
             </TabPanel>
           </div>
         }
@@ -259,8 +173,8 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
           </>
         }
       />
-      <Panels view={view} record={record} panel={panel} pick={pick} close={() => setPanel(null)} />
-      <ActionModals kind={liveReminder && modal === 'remind' ? null : modal} targets={[{ id: person.id, name: person.name, time: '' }]} showTargets={false} actions={actions} message={message} onClose={() => setModal(null)} onDone={done} />
+      <CompliancePanels record={record} referenceDate={view.referenceDate} panel={panel} pick={pick} close={() => setPanel(null)} />
+      <ActionModals kind={modal === 'remind' ? null : modal} targets={[{ id: person.id, name: person.name, time: '' }]} showTargets={false} actions={actions} onClose={() => setModal(null)} onDone={done} />
       {liveReminder && (
         <PersonReminderModal
           open={modal === 'remind'}
@@ -278,6 +192,7 @@ function Content({ view, record, actions }: { view: DirectReportDetail; record: 
         onClose={() => setCertificate(null)}
       />
       {notice}
+      <RecommendedCourseDrawer recommendation={course} name={person.name} onClose={() => setCourse(null)} />
       <Toast open={toast !== ''} dismissible onClose={() => setToast('')}>
         {toast}
       </Toast>
@@ -336,7 +251,7 @@ export default function PersonDetail() {
           const record = view.detail
           return (
             <AsyncContent resource={actions} skeleton={<PersonSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-              {(loaded) => <Content view={view} record={record} actions={loaded} />}
+              {(loaded) => <Content view={view} record={record} actions={loaded} onChanged={person.reload} />}
             </AsyncContent>
           )
         }}

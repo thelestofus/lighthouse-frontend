@@ -7,10 +7,13 @@ import { Facts, Grid, Muted, SideCard } from '../../components/Layout/Blocks'
 import { Section } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Progress } from '../../components/Progress/Progress'
+import { Skeleton, SkeletonBar } from '../../components/Skeleton/Skeleton'
 import { StateBadge, STATES } from '../../components/StateBadge/StateBadge'
 import { Tag } from '../../components/Tag/Tag'
+import { useGeneratedDescription } from '../../hooks/useGeneratedDescription'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
+import { dataSource } from '../../services/client'
 import { providerLabel } from '../../services/types/employee-records'
 import type { CatalogueCourse, CourseFacts, CoursePersonalRecord } from '../../services/types/employee-records'
 import styles from './CourseDetail.module.css'
@@ -57,6 +60,55 @@ export function AboutSection({ record, course }: { record: CoursePersonalRecord;
             <Tag key={skill}>{t(skill)}</Tag>
           ))}
         </div>
+      </div>
+    </Section>
+  )
+}
+
+function useCatalogueAbout(course: CourseFacts, catalogueDescription: string | null) {
+  const { fmt } = useI18n()
+  const generates = dataSource() === 'api' && catalogueDescription === null
+  const facts = generates
+    ? {
+        title: course.title,
+        provider: providerLabel(course.provider) || null,
+        category: course.category || null,
+        duration: course.durationHours === null ? null : fmt.duration(course.durationHours),
+        pifor: null,
+        sessions: [],
+      }
+    : null
+  return useGeneratedDescription(facts)
+}
+
+export function CatalogueAboutSection({ course, catalogueDescription }: { course: CourseFacts; catalogueDescription: string | null }) {
+  const { t } = useI18n()
+  const generated = useCatalogueAbout(course, catalogueDescription)
+  if (dataSource() !== 'api') return null
+  if (catalogueDescription)
+    return (
+      <Section title={t('About this course')}>
+        <p className={styles.lead}>{catalogueDescription}</p>
+      </Section>
+    )
+  if (generated.loading)
+    return (
+      <Section title={t('About this course')}>
+        <Skeleton>
+          <div className={styles.stackLeft}>
+            <SkeletonBar width={100} />
+            <SkeletonBar width={80} />
+          </div>
+        </Skeleton>
+      </Section>
+    )
+  if (!generated.text) return null
+  return (
+    <Section title={t('About this course')}>
+      <div className={styles.stackLeft}>
+        <Tag tone="ai">{t('Generated, to review')}</Tag>
+        <p className={styles.lead}>{generated.text}</p>
+        <p className={styles.aboutNote}>{t('The catalogue has no description, so Lighthouse wrote this from the title. Training has not reviewed it yet.')}</p>
       </div>
     </Section>
   )
