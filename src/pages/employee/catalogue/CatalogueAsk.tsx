@@ -36,12 +36,17 @@ export function CatalogueAsk({ browser, catalogue }: { browser: CatalogueBrowser
   const [text, setText] = useState('')
   const [status, setStatus] = useState<string | null>(null)
   const apply = () => {
-    const reading = readCatalogueAsk(text, { providers: catalogue.providers, categories: catalogue.categories, index })
-    if (reading.kind === 'unknown' && browser.aiEnabled) {
+    if (browser.aiEnabled && text.trim() !== '') {
       setStatus(null)
-      browser.askAi(text)
+      void browser.askAi(text).then((outcome) => {
+        if (outcome === 'failed') applyRules(text)
+      })
       return
     }
+    applyRules(text)
+  }
+  const applyRules = (request: string) => {
+    const reading = readCatalogueAsk(request, { providers: catalogue.providers, categories: catalogue.categories, index })
     if (reading.kind === 'unknown') {
       setStatus(t('I could not turn that into a filter. Try a subject, a platform such as LinkedIn, or a duration such as under 1 hour.'))
       return
