@@ -7,6 +7,11 @@ describe('roleFromClaims', () => {
     expect(roleFromClaims(claims)).toBe('Manager')
   })
 
+  it('requires an exclusive admin role', () => {
+    expect(roleFromClaims({ realm_access: { roles: ['admin', 'offline_access'] } })).toBe('Admin')
+    expect(roleFromClaims({ realm_access: { roles: ['training', 'admin'] } })).toBeNull()
+  })
+
   it('returns null when there is no application role', () => {
     expect(roleFromClaims({ realm_access: { roles: ['offline_access'] } })).toBeNull()
     expect(roleFromClaims({})).toBeNull()

@@ -54,7 +54,7 @@ function readBody(request: http.IncomingMessage): Promise<Buffer> {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ROUTES_FILE = path.join(ROOT, 'src', 'services', 'data-routes.json')
 const FIXTURES_DIR = path.join(ROOT, 'src', 'services', 'fixtures')
-const LIGHTHOUSE_ROLES = ['employee', 'manager', 'training', 'finance']
+const LIGHTHOUSE_ROLES = ['employee', 'manager', 'training', 'finance', 'admin']
 
 function loadRoutes(): Map<string, Route> {
   const specs: Record<string, RouteSpec> = JSON.parse(fs.readFileSync(ROUTES_FILE, 'utf8'))

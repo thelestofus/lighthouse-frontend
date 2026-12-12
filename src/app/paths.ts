@@ -49,6 +49,7 @@ export const paths = {
     notifications: '/training/notifications',
     assistant: '/training/assistant',
   },
+  admin: { users: '/admin', policy: '/admin/ai' },
   finance: {
     approvals: '/finance/approvals',
     approval: (requestId: string) => `/finance/approvals/${id(requestId)}`,
@@ -58,20 +59,21 @@ export const paths = {
 } as const
 
 export const HOME: Record<Role, string> = {
+  Admin: paths.admin.users,
   Employee: paths.employee.home,
   Manager: paths.manager.team,
   Training: paths.training.dashboard,
   Finance: paths.finance.approvals,
 }
 
-export const ASSISTANT: Record<Role, string> = {
+export const ASSISTANT: Record<Exclude<Role, 'Admin'>, string> = {
   Employee: paths.employee.assistant,
   Manager: paths.manager.assistant,
   Training: paths.training.assistant,
   Finance: paths.finance.assistant,
 }
 
-export const NOTIFICATIONS: Record<Role, string> = {
+export const NOTIFICATIONS: Record<Exclude<Role, 'Admin'>, string> = {
   Employee: paths.employee.notifications,
   Manager: paths.manager.notifications,
   Training: paths.training.notifications,

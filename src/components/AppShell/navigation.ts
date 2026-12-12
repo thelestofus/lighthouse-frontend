@@ -23,6 +23,10 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Approvals', to: paths.manager.approvals, icon: 'inbox' },
     { label: 'Ask Lighthouse', to: paths.manager.assistant, icon: 'spark' },
   ],
+  Admin: [
+    { label: 'Users', to: paths.admin.users, icon: 'users', end: true },
+    { label: 'AI settings', to: paths.admin.policy, icon: 'sliders' },
+  ],
   Training: [
     { label: 'Dashboard', to: paths.training.dashboard, icon: 'chart', end: true },
     { label: 'Business units', to: paths.training.businessUnits, icon: 'users' },
