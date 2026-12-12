@@ -21,4 +21,20 @@ describe('Dashboard', () => {
     await userEvent.click(screen.getByRole('button', { name: '20.00%' }))
     expect(await screen.findByText('Numerator')).toBeInTheDocument()
   })
+
+  it('lists the people of a compliance count', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Dashboard />)
+    await user.click(await screen.findByRole('button', { name: '1,192 Non-Compliant' }))
+    const table = await screen.findByRole('table', { name: 'People' })
+    expect(screen.getByLabelText('State')).toHaveValue('Non-Compliant')
+    expect(screen.getByText('Showing 1–10 of 1192')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '20 At Risk' }))
+    expect(screen.getByLabelText('State')).toHaveValue('At Risk')
+    expect(screen.getByText('Showing 1–10 of 20')).toBeInTheDocument()
+    const first = within(table).getAllByRole('link')[0]
+    expect(first.getAttribute('href')).toMatch(new RegExp('^/training/business-units/b[0-9]+/people/'))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('table', { name: 'People' })).not.toBeInTheDocument()
+  })
 })

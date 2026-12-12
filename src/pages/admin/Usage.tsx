@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
@@ -7,12 +6,10 @@ import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { TableSkeleton } from '../../components/Skeleton/Composed'
 import { useResource } from '../../hooks/useResource'
 import { useI18n } from '../../i18n/useI18n'
-import { periodRange } from '../../lib/usagePeriod'
-import type { UsagePeriod } from '../../lib/usagePeriod'
 import { PeriodPicker } from './usage/PeriodPicker'
+import { usePeriodRange } from './usage/usePeriodRange'
 import { aiUsage } from '../../services/administration'
 import type { UsageReport } from '../../services/administration'
-import { todayIso } from '../../services/api-pages'
 import { AdminView } from './AdminView'
 import { DailyTokens, PriceNote, TopQuestions, UsageGroups, UsageTiles } from './usage/UsageParts'
 import styles from './usage/Usage.module.css'
@@ -31,12 +28,12 @@ function UsageContent({ report }: { report: UsageReport }) {
 
 function UsageReportView() {
   const { t } = useI18n()
-  const [period, setPeriod] = useState<UsagePeriod>('week')
-  const { from, to } = periodRange(period, todayIso())
+  const period = usePeriodRange()
+  const { from, to } = period.range
   const report = useResource(() => aiUsage(from, to), `${from}:${to}`)
   return (
     <Stack gap={24}>
-      <PeriodPicker value={period} onChange={setPeriod} />
+      <PeriodPicker value={period} />
       <AsyncContent
         resource={report}
         skeleton={<Skeleton><TableSkeleton /></Skeleton>}

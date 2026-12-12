@@ -1,4 +1,5 @@
 import { PageHeader } from '../../../components/Layout/PageHeader'
+import { NumButton } from '../../../components/NumButton/NumButton'
 import { StateBadge } from '../../../components/StateBadge/StateBadge'
 import type { StateKey } from '../../../components/StateBadge/StateBadge'
 import { rateText } from '../../../lib/rate'
@@ -8,16 +9,36 @@ import { headlineTitle } from './scopeText'
 import { englishFormat } from './useEnglishFormat'
 import styles from './Dashboard.module.css'
 
-function Count({ value, state }: { value: string; state: StateKey }) {
+interface CountProps {
+  value: number
+  display: string
+  state: StateKey
+  onSelect?: (state: StateKey) => void
+}
+
+function Count({ value, display, state, onSelect }: CountProps) {
+  const { t } = useI18n()
   return (
     <span className={styles.count}>
-      <b className={styles.countValue}>{value}</b>
+      {onSelect && value > 0 ? (
+        <NumButton aria-label={`${display} ${t(state)}`} className={styles.countValue} onClick={() => onSelect(state)}>
+          {display}
+        </NumButton>
+      ) : (
+        <b className={styles.countValue}>{display}</b>
+      )}
       <StateBadge state={state} />
     </span>
   )
 }
 
-export function DashboardHeadline({ headline, scope }: { headline: ComplianceHeadline; scope: DashboardScope }) {
+interface DashboardHeadlineProps {
+  headline: ComplianceHeadline
+  scope: DashboardScope
+  onSelect?: (state: StateKey) => void
+}
+
+export function DashboardHeadline({ headline, scope, onSelect }: DashboardHeadlineProps) {
   const { t, fmt } = useI18n()
   const { obligations } = headline
   const rate = rateText(headline.rate, fmt, t('N/A'))
@@ -31,10 +52,10 @@ export function DashboardHeadline({ headline, scope }: { headline: ComplianceHea
     <div className={styles.headline}>
       <PageHeader title={title} subtitle={subtitle} />
       <div className={styles.counts}>
-        <Count value={englishFormat.integer(headline.nonCompliant)} state="Non-Compliant" />
-        <Count value={fmt.integer(headline.atRisk)} state="At Risk" />
-        <Count value={fmt.integer(headline.compliant)} state="Compliant" />
-        <Count value={fmt.integer(headline.unresolved)} state="Unresolved" />
+        <Count value={headline.nonCompliant} display={englishFormat.integer(headline.nonCompliant)} state="Non-Compliant" onSelect={onSelect} />
+        <Count value={headline.atRisk} display={fmt.integer(headline.atRisk)} state="At Risk" onSelect={onSelect} />
+        <Count value={headline.compliant} display={fmt.integer(headline.compliant)} state="Compliant" onSelect={onSelect} />
+        <Count value={headline.unresolved} display={fmt.integer(headline.unresolved)} state="Unresolved" onSelect={onSelect} />
       </div>
       <div className={styles.also}>{t('Also {0}.', also)}</div>
     </div>

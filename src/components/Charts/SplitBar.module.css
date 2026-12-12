@@ -62,6 +62,29 @@
   gap: var(--space-6);
 }
 
+.itemButton {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+.itemButton .number {
+  text-decoration: underline;
+  text-decoration-color: var(--color-num-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-4);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.itemButton:hover .number {
+  text-decoration-color: var(--color-teal);
+}
+
+.partSelectable {
+  cursor: pointer;
+}
+
 .swatch {
   width: var(--size-11);
   height: var(--size-11);

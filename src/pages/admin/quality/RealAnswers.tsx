@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { AsyncContent } from '../../../components/Async/AsyncContent'
 import { ErrorState } from '../../../components/Async/ErrorState'
 import { StatTile } from '../../../components/Charts/StatTile'
@@ -11,12 +10,10 @@ import { TableSkeleton } from '../../../components/Skeleton/Composed'
 import { Tag } from '../../../components/Tag/Tag'
 import { useResource } from '../../../hooks/useResource'
 import { useI18n } from '../../../i18n/useI18n'
-import { periodRange } from '../../../lib/usagePeriod'
-import type { UsagePeriod } from '../../../lib/usagePeriod'
 import { aiFeedback } from '../../../services/administration'
 import type { FeedbackCounts, FeedbackItem, FeedbackReport, FeedbackVersion } from '../../../services/administration'
-import { todayIso } from '../../../services/api-pages'
 import { PeriodPicker } from '../usage/PeriodPicker'
+import { usePeriodRange } from '../usage/usePeriodRange'
 import { roleText, tierText } from '../usage/UsageParts'
 import type { Translate } from '../usage/UsageParts'
 import styles from './RealAnswers.module.css'
@@ -104,13 +101,13 @@ function Report({ report }: { report: FeedbackReport }) {
 
 export function RealAnswers() {
   const { t } = useI18n()
-  const [period, setPeriod] = useState<UsagePeriod>('week')
-  const { from, to } = periodRange(period, todayIso())
+  const period = usePeriodRange()
+  const { from, to } = period.range
   const report = useResource(() => aiFeedback(from, to), `feedback:${from}:${to}`)
   return (
     <Section title={t('Real answers')} note={t('What people asked and how they rated the answers with 👍 and 👎.')}>
       <Stack gap={16}>
-        <PeriodPicker value={period} onChange={setPeriod} />
+        <PeriodPicker value={period} />
         <AsyncContent
           resource={report}
           skeleton={<Skeleton><TableSkeleton /></Skeleton>}

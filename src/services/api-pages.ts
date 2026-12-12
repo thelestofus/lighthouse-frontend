@@ -9,9 +9,9 @@ function pagePath(path: string, page: number): string {
   return `${path}${separator}page=${page}&size=${PAGE_SIZE}`
 }
 
-export async function fetchAllPages<T>(path: string): Promise<T[]> {
+export async function fetchAllPages<T>(path: string, pageCap: number = PAGE_CAP): Promise<T[]> {
   const first = await apiJson<ApiPage<T>>(pagePath(path, 0))
-  const remaining = Math.min(first.totalPages, PAGE_CAP) - 1
+  const remaining = Math.min(first.totalPages, pageCap) - 1
   const rest = await Promise.all(Array.from({ length: Math.max(0, remaining) }, (_, index) => apiJson<ApiPage<T>>(pagePath(path, index + 1))))
   return [first, ...rest].flatMap((page) => page.items)
 }

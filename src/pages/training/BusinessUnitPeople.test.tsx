@@ -23,6 +23,20 @@ describe('Business unit people', () => {
     expect(within(table).getAllByRole('link').map((link) => link.textContent)).toEqual(['Diana Ferreira', 'Goncalo Delgado'])
   })
 
+  it('filters the people from the compliance split', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(pages, { role: 'Training', route: '/training/business-units/b7' })
+    const table = await screen.findByRole('table', { name: 'People of LCL' })
+    await user.click(screen.getByRole('button', { name: 'Employees compliant 4' }))
+    expect(screen.getByLabelText('State')).toHaveValue('conforming')
+    expect(within(table).getAllByRole('row').slice(1).map((row) => within(row).getByRole('link').textContent)).toHaveLength(4)
+    expect(within(table).queryByText('Non-Compliant')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Non-Compliant 71' }))
+    expect(screen.getByLabelText('State')).toHaveValue('Non-Compliant')
+    expect(screen.getByText(/^Showing 1.10 of 71$/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Not determinable/ })).not.toBeInTheDocument()
+  })
+
   it('finds a person by name and opens their mandatory trainings', async () => {
     const user = userEvent.setup()
     await renderWithProviders(pages, { role: 'Training', route: '/training/business-units/b7' })

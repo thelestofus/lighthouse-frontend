@@ -12,6 +12,25 @@ export interface SplitPart {
   value: number
   display: string
   tone: SplitTone
+  onSelect?: () => void
+}
+
+function LegendItem({ part }: { part: SplitPart }) {
+  const content = (
+    <>
+      <span aria-hidden="true" className={cx(styles.swatch, styles[part.tone])} />
+      {part.legend ?? <span>{part.label}</span>}
+      <b className={styles.number}>{part.display}</b>
+    </>
+  )
+  if (part.onSelect && part.value > 0) {
+    return (
+      <button type="button" aria-label={`${part.label} ${part.display}`} onClick={part.onSelect} className={cx(styles.item, styles.itemButton)}>
+        {content}
+      </button>
+    )
+  }
+  return <span className={styles.item}>{content}</span>
 }
 
 export function SplitBar({ label, parts }: { label: string; parts: readonly SplitPart[] }) {
@@ -21,16 +40,16 @@ export function SplitBar({ label, parts }: { label: string; parts: readonly Spli
     <figure className={styles.figure}>
       <div role="img" aria-label={`${label}: ${shown.map((part) => `${part.label} ${part.display}`).join(', ')}`} className={styles.bar}>
         {shown.map((part) => (
-          <span key={part.key} className={cx(styles.part, styles[part.tone], widths[`w${Math.max(1, Math.round((part.value / Math.max(total, 1)) * 100))}`])} />
+          <span
+            key={part.key}
+            onClick={part.onSelect}
+            className={cx(styles.part, styles[part.tone], part.onSelect && styles.partSelectable, widths[`w${Math.max(1, Math.round((part.value / Math.max(total, 1)) * 100))}`])}
+          />
         ))}
       </div>
       <figcaption className={styles.legend}>
         {parts.map((part) => (
-          <span key={part.key} className={styles.item}>
-            <span aria-hidden="true" className={cx(styles.swatch, styles[part.tone])} />
-            {part.legend ?? <span>{part.label}</span>}
-            <b className={styles.number}>{part.display}</b>
-          </span>
+          <LegendItem key={part.key} part={part} />
         ))}
       </figcaption>
     </figure>

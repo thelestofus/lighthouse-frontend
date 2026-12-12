@@ -1,12 +1,24 @@
 import { UPLOAD_TIMEOUT_MS, apiFetch, apiJson } from './api'
+import { ApiError } from './api-error'
+import { maskedEmail } from '../lib/text'
 import { datasetKind, datasetTitle, diagnosticText, outcomeText } from './imports-text'
-import type { ImportBatchWire, ImportDiagnosticWire, ImportFileWire, ImportBatchSummaryWire, Page } from './types/compliance-api'
+import type { ImportBatchWire, ImportDiagnosticWire, ImportFileWire, ImportBatchSummaryWire, Page, UnmatchedRowWire } from './types/compliance-api'
 import type { ImportDiagnostic, ImportFile, ImportProgress, ImportsData } from './types/training-ops'
 
 const BASE = '/api/compliance/imports'
 const DIAGNOSTIC_PAGE_SIZE = 200
 const DIAGNOSTIC_PAGE_CAP = 5
 const DIAGNOSTIC_SEVERITIES = ['ERROR', 'WARNING'] as const
+const SAMPLE_ROWS = 5
+
+export const UNRESOLVED_PERSON = 'Unresolved person'
+
+const UNRESOLVED_RULE = 'The provider email is matched to HR after trimming and ignoring case. Names alone never match. No match keeps the row as unresolved.'
+const UNRESOLVED_NEXT = 'The row stays visible in the provider history and is left out of employee numbers until a person is matched. It is never merged by name.'
+const UNRESOLVED_RAW: Readonly<Record<UnmatchedRowWire['status'], string>> = {
+  UNRESOLVED: 'Email address: {0} (masked), not found in HR',
+  CONFLICT: 'Email address: {0} (masked), matches more than one person in HR',
+}
 
 const UPLOAD_HINTS = [
   'Rows already imported are skipped, so nothing is duplicated.',
@@ -41,6 +53,21 @@ export function mapImportDiagnostic(item: ImportDiagnosticWire): ImportDiagnosti
   }
 }
 
+export function mapUnmatchedRow(row: UnmatchedRowWire): ImportDiagnostic {
+  return {
+    id: `unmatched:${row.fileId}:${row.rowNumber}`,
+    type: UNRESOLVED_PERSON,
+    file: row.fileName,
+    row: row.rowNumber,
+    raw: UNRESOLVED_RAW[row.status],
+    rawValues: [maskedEmail(row.sourceEmail)],
+    outcome: 'Unresolved',
+    rule: UNRESOLVED_RULE,
+    next: UNRESOLVED_NEXT,
+    activity: { courseId: row.contentId, course: row.contentName, date: row.activityDate, hours: row.observedHours, completed: row.completed },
+  }
+}
+
 export function mapImportProgress(batch: ImportBatchSummaryWire): ImportProgress {
   return { batchId: batch.id, status: batch.status, filesTotal: batch.filesTotal, filesProcessed: batch.filesProcessed }
 }
@@ -71,14 +98,35 @@ async function fetchAllDiagnostics(batchId: string): Promise<ImportDiagnosticWir
   return bySeverity.flat()
 }
 
-function unresolvedOf(batch: ImportBatchWire): ImportsData['unresolved'] {
+async function fetchUnmatched(batchId: string): Promise<UnmatchedRowWire[]> {
+  const items: UnmatchedRowWire[] = []
+  for (let page = 0; page < DIAGNOSTIC_PAGE_CAP; page++) {
+    const result = await apiJson<Page<UnmatchedRowWire>>(`${BASE}/${batchId}/unmatched?page=${page}&size=${DIAGNOSTIC_PAGE_SIZE}`)
+    items.push(...result.items)
+    if (page + 1 >= result.totalPages) break
+  }
+  return items
+}
+
+async function fetchUnmatchedIfServed(batchId: string): Promise<UnmatchedRowWire[]> {
+  try {
+    return await fetchUnmatched(batchId)
+  } catch (error: unknown) {
+    if (error instanceof ApiError && error.kind === 'notFound') return []
+    throw error
+  }
+}
+
+function unresolvedOf(batch: ImportBatchWire, rows: readonly UnmatchedRowWire[]): ImportsData['unresolved'] {
   const source = batch.files.find((file) => (file.counts.unmatched ?? 0) > 0)
+  const count = batch.totals.unmatched ?? 0
+  const sample = rows.slice(0, SAMPLE_ROWS).map((row) => row.rowNumber)
   return {
-    count: batch.totals.unmatched ?? 0,
+    count,
     how: 'IFCAM rows whose email matches no person in the HR file. They stay visible as unresolved and never count for anyone.',
-    file: source?.fileName ?? '',
-    sampleRows: [],
-    moreRows: 0,
+    file: rows[0]?.fileName ?? source?.fileName ?? '',
+    sampleRows: sample,
+    moreRows: Math.max(0, count - sample.length),
   }
 }
 
@@ -86,13 +134,17 @@ export async function fetchImports(): Promise<ImportsData> {
   const latest = await apiJson<Page<ImportBatchSummaryWire>>(`${BASE}?page=0&size=1`)
   const summary = latest.items[0]
   if (!summary) return emptyImports()
-  const [batch, diagnostics] = await Promise.all([apiJson<ImportBatchWire>(`${BASE}/${summary.id}`), fetchAllDiagnostics(summary.id)])
+  const [batch, diagnostics, unmatched] = await Promise.all([
+    apiJson<ImportBatchWire>(`${BASE}/${summary.id}`),
+    fetchAllDiagnostics(summary.id),
+    fetchUnmatchedIfServed(summary.id),
+  ])
   const files = batch.files.map(mapImportFile)
-  const mapped = diagnostics.map(mapImportDiagnostic)
+  const mapped = [...unmatched.map(mapUnmatchedRow), ...diagnostics.map(mapImportDiagnostic)]
   return {
     files,
     diagnostics: mapped,
-    unresolved: unresolvedOf(batch),
+    unresolved: unresolvedOf(batch, unmatched),
     uploadHints: UPLOAD_HINTS,
     initial: { fileId: files[0]?.id ?? '', diagnosticId: mapped[0]?.id ?? '' },
   }

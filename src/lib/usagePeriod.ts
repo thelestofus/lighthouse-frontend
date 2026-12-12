@@ -1,9 +1,22 @@
-export type UsagePeriod = 'today' | 'week' | 'month'
+export type UsagePreset = 'today' | 'week' | 'month'
+export type UsagePeriod = UsagePreset | 'custom'
+export type UsageRange = { from: string; to: string }
+export type UsageRangeProblem = 'order' | 'future' | 'tooLong'
 
-const DAYS: Record<UsagePeriod, number> = { today: 1, week: 7, month: 30 }
+const DAYS: Record<UsagePreset, number> = { today: 1, week: 7, month: 30 }
+const MS_PER_DAY = 86_400_000
 
-export function periodRange(period: UsagePeriod, today: string): { from: string; to: string } {
+export const MAX_USAGE_DAYS = 92
+
+export function periodRange(period: UsagePreset, today: string): UsageRange {
   const start = new Date(`${today}T00:00:00Z`)
   start.setUTCDate(start.getUTCDate() - (DAYS[period] - 1))
   return { from: start.toISOString().slice(0, 10), to: today }
+}
+
+export function checkUsageRange(range: UsageRange, today: string): UsageRangeProblem | null {
+  if (range.from > range.to) return 'order'
+  if (range.to > today) return 'future'
+  const days = (Date.parse(`${range.to}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / MS_PER_DAY + 1
+  return days > MAX_USAGE_DAYS ? 'tooLong' : null
 }

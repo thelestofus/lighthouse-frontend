@@ -27,6 +27,28 @@ describe('Imports', () => {
     expect(within(panel).getByText('33 rows')).toBeInTheDocument()
   })
 
+  it('leads from the unresolved count to the unresolved people in Diagnostics', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })
+    await user.click(await screen.findByRole('button', { name: '33' }))
+    expect(screen.getByRole('button', { name: 'Diagnostics 19' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByLabelText('Type')).toHaveValue('Unresolved person')
+    expect(screen.getByText(/^Showing 1.6 of 6$/)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Unresolved person' })).toHaveLength(6)
+  })
+
+  it('leads from the unresolved people panel to Diagnostics', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })
+    await user.click(await screen.findByRole('button', { name: 'IFCAM activity extract' }))
+    const dialog = await screen.findByRole('dialog', { name: 'IFCAM activity extract' })
+    await user.click(within(dialog).getByRole('button', { name: 'See the unresolved rows' }))
+    const panel = await screen.findByRole('complementary', { name: 'Details' })
+    await user.click(within(panel).getByRole('button', { name: 'Show them in Diagnostics' }))
+    expect(screen.getByLabelText('Type')).toHaveValue('Unresolved person')
+    expect(screen.getByText(/^Showing 1.6 of 6$/)).toBeInTheDocument()
+  })
+
   it('opens a diagnostic with its rule and next step', async () => {
     const user = userEvent.setup()
     await renderWithProviders(<Imports />, { role: 'Training', route: '/training/imports' })

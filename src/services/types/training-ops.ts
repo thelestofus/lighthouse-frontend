@@ -264,15 +264,25 @@ export interface ImportFile {
   secondImport: { added: number; skipped: number }
 }
 
+export interface UnmatchedActivity {
+  courseId: string | null
+  course: string | null
+  date: string | null
+  hours: number | null
+  completed: boolean
+}
+
 export interface ImportDiagnostic {
   id: string
   type: string
   file: string
   row: number | null
   raw: string
+  rawValues?: string[]
   outcome: string
   rule: string
   next: string
+  activity?: UnmatchedActivity
 }
 
 export interface UnresolvedPeople {

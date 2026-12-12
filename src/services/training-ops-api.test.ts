@@ -47,6 +47,16 @@ const summary = { items: [{ id: batch.id, status: 'COMPLETED', filesTotal: 20, f
 const diagnosticPage = { items: diagnostics.items, page: 0, size: 200, totalItems: diagnostics.items.length, totalPages: 1 }
 const emptyPage = { items: [], page: 0, size: 200, totalItems: 0, totalPages: 0 }
 
+const UNMATCHED = `GET ${BATCH}/unmatched?page=0&size=200`
+const IFCAM_FILE = '20261118_Extract_IFCAM - Copia.csv'
+
+function unmatchedRow(rowNumber: number, status: 'UNRESOLVED' | 'CONFLICT', sourceEmail: string | null) {
+  return { fileId: 'f-ifcam', fileName: IFCAM_FILE, rowNumber, status, provider: 'IFCAM', sourceEmail, contentId: 'FOR-3154', contentName: 'Sanctions', activityDate: '2026-03-27', observedHours: 0.55, completed: true }
+}
+
+const unmatchedRows = [1127, 1128, 1129, 1589, 1590, 1591].map((row, index) => unmatchedRow(row, index === 5 ? 'CONFLICT' : 'UNRESOLVED', index === 4 ? null : 'helena.example@example.invalid'))
+const unmatchedPage = { items: unmatchedRows, page: 0, size: 200, totalItems: unmatchedRows.length, totalPages: 1 }
+
 describe('imports in api mode', () => {
   it('opens the latest batch with its files and diagnostics', async () => {
     const spy = stubFetch({
@@ -54,16 +64,53 @@ describe('imports in api mode', () => {
       [`GET ${BATCH}`]: { body: batch },
       [`GET ${BATCH}/diagnostics?severity=ERROR&page=0&size=200`]: { body: emptyPage },
       [`GET ${BATCH}/diagnostics?severity=WARNING&page=0&size=200`]: { body: diagnosticPage },
+      [UNMATCHED]: { body: emptyPage },
     })
     const { getImports } = await load(() => import('./imports'))
     const data = await getImports()
-    expect(calls(spy)).toHaveLength(4)
+    expect(calls(spy)).toHaveLength(5)
     expect(data.files).toHaveLength(20)
     expect(data.files[0]).toMatchObject({ title: 'IFCAM activity extract', dataset: 'Reference', rowsRead: 3870, unmatched: 33, secondImport: { added: 0, skipped: 3870 } })
     expect(data.diagnostics).toHaveLength(20)
     expect(data.diagnostics[0]).toMatchObject({ type: 'Ambiguous number', row: 527, raw: '1,249', outcome: 'Read as thousands' })
-    expect(data.unresolved).toMatchObject({ count: 33, file: '20261118_Extract_IFCAM - Copia.csv' })
+    expect(data.unresolved).toMatchObject({ count: 33, file: IFCAM_FILE })
     expect(data.initial).toEqual({ fileId: batch.files[0].id, diagnosticId: String(data.diagnostics[0].id) })
+  })
+
+  it('lists the rows that match nobody as unresolved people with a masked email', async () => {
+    stubFetch({
+      'GET /api/compliance/imports?page=0&size=1': { body: summary },
+      [`GET ${BATCH}`]: { body: batch },
+      [`GET ${BATCH}/diagnostics?severity=ERROR&page=0&size=200`]: { body: emptyPage },
+      [`GET ${BATCH}/diagnostics?severity=WARNING&page=0&size=200`]: { body: diagnosticPage },
+      [UNMATCHED]: { body: unmatchedPage },
+    })
+    const { getImports } = await load(() => import('./imports'))
+    const data = await getImports()
+    const unresolved = data.diagnostics.filter((item) => item.type === 'Unresolved person')
+    expect(data.diagnostics).toHaveLength(26)
+    expect(unresolved.map((item) => item.row)).toEqual([1127, 1128, 1129, 1589, 1590, 1591])
+    expect(unresolved[0]).toMatchObject({ file: IFCAM_FILE, raw: 'Email address: {0} (masked), not found in HR', rawValues: ['hel***'], outcome: 'Unresolved' })
+    expect(unresolved[0].activity).toEqual({ courseId: 'FOR-3154', course: 'Sanctions', date: '2026-03-27', hours: 0.55, completed: true })
+    expect(unresolved[4].rawValues).toEqual(['—'])
+    expect(unresolved[5].raw).toBe('Email address: {0} (masked), matches more than one person in HR')
+    expect(JSON.stringify(data)).not.toContain('helena.example')
+    expect(data.unresolved).toMatchObject({ count: 33, file: IFCAM_FILE, sampleRows: [1127, 1128, 1129, 1589, 1590], moreRows: 28 })
+  })
+
+  it('keeps the overview when the service does not list unmatched rows yet', async () => {
+    const problem = { title: 'Not Found', status: 404, detail: 'No static resource', instance: '/x', correlationId: 'c' }
+    stubFetch({
+      'GET /api/compliance/imports?page=0&size=1': { body: summary },
+      [`GET ${BATCH}`]: { body: batch },
+      [`GET ${BATCH}/diagnostics?severity=ERROR&page=0&size=200`]: { body: emptyPage },
+      [`GET ${BATCH}/diagnostics?severity=WARNING&page=0&size=200`]: { body: diagnosticPage },
+      [UNMATCHED]: { status: 404, body: problem },
+    })
+    const { getImports } = await load(() => import('./imports'))
+    const data = await getImports()
+    expect(data.diagnostics).toHaveLength(20)
+    expect(data.unresolved).toMatchObject({ count: 33, sampleRows: [], moreRows: 33 })
   })
 
   it('reads every page of diagnostics', async () => {
@@ -74,6 +121,7 @@ describe('imports in api mode', () => {
       [`GET ${BATCH}/diagnostics?severity=ERROR&page=0&size=200`]: { body: emptyPage },
       [`GET ${BATCH}/diagnostics?severity=WARNING&page=0&size=200`]: { body: twoPages },
       [`GET ${BATCH}/diagnostics?severity=WARNING&page=1&size=200`]: { body: { ...twoPages, page: 1, items: [] } },
+      [UNMATCHED]: { body: emptyPage },
     })
     const { getImports } = await load(() => import('./imports'))
     await getImports()

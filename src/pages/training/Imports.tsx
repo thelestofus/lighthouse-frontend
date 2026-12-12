@@ -4,6 +4,7 @@ import { ErrorState } from '../../components/Async/ErrorState'
 import { Button } from '../../components/Button/Button'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
+import { NumButton } from '../../components/NumButton/NumButton'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { TabPanel, Tabs } from '../../components/Tabs/Tabs'
@@ -13,8 +14,9 @@ import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { useImports } from '../../hooks/useImports'
 import { useImportUpload } from '../../hooks/useImportUpload'
 import { useI18n } from '../../i18n/useI18n'
+import { UNRESOLVED_PERSON } from '../../services/imports-api'
 import type { ImportsData } from '../../services/types/training-ops'
-import { DiagnosticsTable } from './imports/DiagnosticsTable'
+import { DIAGNOSTIC_TYPE_FILTER, DiagnosticsTable, useDiagnosticsTable } from './imports/DiagnosticsTable'
 import { DiagnosticDialog, FileDialog, UploadDialog } from './imports/ImportDialogs'
 import { FilesTable } from './imports/FilesTable'
 import styles from './imports/Imports.module.css'
@@ -30,7 +32,7 @@ function ImportsSkeleton() {
 }
 
 function ImportsContent({ data, onImported }: { data: ImportsData; onImported: () => void }) {
-  const { t, fmt } = useI18n()
+  const { t, tr, fmt } = useI18n()
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const [fileId, setFileId] = useState(data.initial.fileId)
   const [diagnosticId, setDiagnosticId] = useState(data.initial.diagnosticId)
@@ -45,10 +47,21 @@ function ImportsContent({ data, onImported }: { data: ImportsData; onImported: (
     setOverlay(next)
   }
   const sampleRows = `${unresolved.sampleRows.join(', ')} and ${unresolved.moreRows} more`
+  const diagnosticsTable = useDiagnosticsTable(data.diagnostics, (id) => open(id, setDiagnosticId, 'diagnostic'))
+  const listed = data.diagnostics.some((item) => item.type === UNRESOLVED_PERSON)
+  const showUnresolved = () => {
+    diagnosticsTable.table.setFilter(DIAGNOSTIC_TYPE_FILTER, UNRESOLVED_PERSON)
+    setTab('diagnostics')
+    close()
+  }
   return (
     <>
       <PageHeader
-        title={t('{0} files loaded, {1} rows need a person', data.files.length, unresolved.count)}
+        title={
+          listed
+            ? tr('{0} files loaded, {1} rows need a person', data.files.length, <NumButton onClick={showUnresolved}>{unresolved.count}</NumButton>)
+            : t('{0} files loaded, {1} rows need a person', data.files.length, unresolved.count)
+        }
         subtitle={t('Importing the same files again adds nothing.')}
         actions={
           <Button
@@ -78,7 +91,7 @@ function ImportsContent({ data, onImported }: { data: ImportsData; onImported: (
           )}
           {tab === 'diagnostics' && (
             <Section title={t('Diagnostics')} note={t('Every row links to its file and row. Select one for the rule applied and what happens next.')}>
-              <DiagnosticsTable diagnostics={data.diagnostics} onOpen={(id) => open(id, setDiagnosticId, 'diagnostic')} />
+              <DiagnosticsTable model={diagnosticsTable} onOpen={(id) => open(id, setDiagnosticId, 'diagnostic')} />
             </Section>
           )}
         </TabPanel>
@@ -87,7 +100,18 @@ function ImportsContent({ data, onImported }: { data: ImportsData; onImported: (
       <DiagnosticDialog item={diagnostic} open={overlay === 'diagnostic'} onClose={close} />
       <UploadDialog open={overlay === 'upload'} hints={data.uploadHints} upload={upload} onClose={close} />
       <Drawer open={overlay === 'unresolved'} onClose={close} title={t('Unresolved people')}>
-        <EvidencePanel big={t('{0} rows', fmt.integer(unresolved.count))} how={t(unresolved.how)} source={[unresolved.sampleRows.length > 0 ? t(`${unresolved.file}, rows ${sampleRows}`) : unresolved.file]} />
+        <EvidencePanel
+          big={t('{0} rows', fmt.integer(unresolved.count))}
+          how={t(unresolved.how)}
+          source={[unresolved.sampleRows.length > 0 ? t(`${unresolved.file}, rows ${sampleRows}`) : unresolved.file]}
+          extra={
+            listed && (
+              <Button kind="out" onClick={showUnresolved}>
+                {t('Show them in Diagnostics')}
+              </Button>
+            )
+          }
+        />
       </Drawer>
     </>
   )
