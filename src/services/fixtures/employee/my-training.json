@@ -134,69 +134,76 @@
       "durationHours": null
     }
   ],
-  "path": {
-    "id": "LP001",
-    "title": "Integrated Professional Development",
-    "assignedOn": "2026-11-20",
-    "dueOn": "2026-12-20",
-    "mandatoryModules": 5,
-    "completedModules": 3,
-    "percent": 60,
-    "state": "In Progress",
-    "evidenceId": "lp",
-    "modules": [
-      {
-        "number": 1,
-        "code": "LM01",
-        "courseId": "C00043",
-        "title": "Identify the most important project constraint",
-        "provider": "LinkedIn Learning",
-        "state": "Completed",
-        "completedOn": "2026-11-25",
-        "evidence": "Supplementary activity"
-      },
-      {
-        "number": 2,
-        "code": "LM02",
-        "courseId": "C00044",
-        "title": "Project Management Foundations: Communication",
-        "provider": "LinkedIn Learning",
-        "state": "Completed",
-        "completedOn": "2026-11-25",
-        "evidence": "Supplementary activity"
-      },
-      {
-        "number": 3,
-        "code": "LM03",
-        "courseId": "C00045",
-        "title": "Introduction to Prompt Engineering for Generative AI",
-        "provider": "LinkedIn Learning",
-        "state": "Completed",
-        "completedOn": "2026-11-25",
-        "evidence": "Supplementary activity"
-      },
-      {
-        "number": 4,
-        "code": "LM04",
-        "courseId": "C00046",
-        "title": "Monitor near-critical paths",
-        "provider": "LinkedIn Learning",
-        "state": "Not Started",
-        "completedOn": null,
-        "evidence": null
-      },
-      {
-        "number": 5,
-        "code": "LM05",
-        "courseId": "C00047",
-        "title": "Generative AI: From Prompts to Partnership",
-        "provider": "LinkedIn Learning",
-        "state": "Not Started",
-        "completedOn": null,
-        "evidence": null
-      }
-    ]
-  },
+  "paths": [
+    {
+      "id": "LP001",
+      "title": "Integrated Professional Development",
+      "assignedOn": "2026-11-20",
+      "dueOn": "2026-12-20",
+      "mandatoryModules": 5,
+      "completedModules": 3,
+      "percent": 60,
+      "state": "In Progress",
+      "evidenceId": "lp",
+      "modules": [
+        {
+          "number": 1,
+          "code": "LM01",
+          "courseId": "C00043",
+          "title": "Identify the most important project constraint",
+          "provider": "LinkedIn Learning",
+          "state": "Completed",
+          "completedOn": "2026-11-25",
+          "evidence": "Supplementary activity",
+          "completion": null
+        },
+        {
+          "number": 2,
+          "code": "LM02",
+          "courseId": "C00044",
+          "title": "Project Management Foundations: Communication",
+          "provider": "LinkedIn Learning",
+          "state": "Completed",
+          "completedOn": "2026-11-25",
+          "evidence": "Supplementary activity",
+          "completion": null
+        },
+        {
+          "number": 3,
+          "code": "LM03",
+          "courseId": "C00045",
+          "title": "Introduction to Prompt Engineering for Generative AI",
+          "provider": "LinkedIn Learning",
+          "state": "Completed",
+          "completedOn": "2026-11-25",
+          "evidence": "Supplementary activity",
+          "completion": null
+        },
+        {
+          "number": 4,
+          "code": "LM04",
+          "courseId": "C00046",
+          "title": "Monitor near-critical paths",
+          "provider": "LinkedIn Learning",
+          "state": "Not Started",
+          "completedOn": null,
+          "evidence": null,
+          "completion": null
+        },
+        {
+          "number": 5,
+          "code": "LM05",
+          "courseId": "C00047",
+          "title": "Generative AI: From Prompts to Partnership",
+          "provider": "LinkedIn Learning",
+          "state": "Not Started",
+          "completedOn": null,
+          "evidence": null,
+          "completion": null
+        }
+      ]
+    }
+  ],
   "completed": [
     {
       "id": "C00006",
@@ -229,6 +236,7 @@
       "evidenceId": "c004"
     }
   ],
+  "voluntary": [],
   "access": [
     {
       "platform": "IFCAM",
@@ -243,7 +251,8 @@
         "open": 3
       },
       "licenceEvidenceId": "lic",
-      "recordsEvidenceId": "ifc"
+      "recordsEvidenceId": "ifc",
+      "activity": null
     },
     {
       "platform": "LinkedIn Learning",
@@ -258,7 +267,8 @@
         "open": 3
       },
       "licenceEvidenceId": null,
-      "recordsEvidenceId": null
+      "recordsEvidenceId": null,
+      "activity": null
     },
     {
       "platform": "Pluralsight",
@@ -273,7 +283,8 @@
         "open": 0
       },
       "licenceEvidenceId": null,
-      "recordsEvidenceId": null
+      "recordsEvidenceId": null,
+      "activity": null
     }
   ],
   "openOnPlatformWithoutLicence": {

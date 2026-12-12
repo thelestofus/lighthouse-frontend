@@ -38,32 +38,36 @@ export function DashboardTiles({ kpis, status, onOpen }: DashboardTilesProps) {
   const statusKpi = find('status')
   return (
     <section className={styles.activity}>
-      <Subheading title={t('Training activity')} note={t('Select a number to see how it is calculated')} />
-      <Grid min={220} gap={12}>
-        {TILES.map(({ key, label }) => {
-          const kpi = find(key)
-          return (
-            <div key={key} className={styles.tile}>
-              <div className={styles.tileLabel}>{t(label)}</div>
-              <div className={styles.tileValue}>{kpi && <NumButton onClick={() => onOpen(key)}>{tileText(kpi, fmt, t)}</NumButton>}</div>
+      <Subheading title={t('Training activity')} note={kpis.length > 0 ? t('Select a number to see how it is calculated') : undefined} />
+      {kpis.length === 0 ? (
+        <p className={styles.status}>{t('Training activity is calculated for the whole company, one business unit, or internal or external people, not for a mix of them.')}</p>
+      ) : (
+        <Grid min={220} gap={12}>
+          {TILES.map(({ key, label }) => {
+            const kpi = find(key)
+            return (
+              <div key={key} className={styles.tile}>
+                <div className={styles.tileLabel}>{t(label)}</div>
+                <div className={styles.tileValue}>{kpi && <NumButton onClick={() => onOpen(key)}>{tileText(kpi, fmt, t)}</NumButton>}</div>
+              </div>
+            )
+          })}
+          <div className={styles.tile}>
+            <div className={styles.tileLabel}>
+              {`${t('Training status')}, `}
+              {statusKpi && <NumButton onClick={() => onOpen('status')}>{tileText(statusKpi, fmt, t)}</NumButton>}
             </div>
-          )
-        })}
-        <div className={styles.tile}>
-          <div className={styles.tileLabel}>
-            {`${t('Training status')}, `}
-            {statusKpi && <NumButton onClick={() => onOpen('status')}>{tileText(statusKpi, fmt, t)}</NumButton>}
+            <div className={styles.statusList}>
+              {statusRows.map(([state, count]) => (
+                <span key={state} className={styles.statusRow}>
+                  <StateBadge state={state} />
+                  <b className={styles.statusCount}>{count === null ? 'N/A' : fmt.integer(count)}</b>
+                </span>
+              ))}
+            </div>
           </div>
-          <div className={styles.statusList}>
-            {statusRows.map(([state, count]) => (
-              <span key={state} className={styles.statusRow}>
-                <StateBadge state={state} />
-                <b className={styles.statusCount}>{count === null ? 'N/A' : fmt.integer(count)}</b>
-              </span>
-            ))}
-          </div>
-        </div>
-      </Grid>
+        </Grid>
+      )}
       {status && (
         <p className={styles.coverage}>
           {t('Coverage: IFCAM extract of 18/11/2026 · LinkedIn 30/09/2026 – 31/10/2026 · Pluralsight 10/2026. {0} records have missing hours.', fmt.integer(status.missingHours))}

@@ -1,6 +1,6 @@
 import { isWholeNumberText } from '../../../services/rules'
 import type { RulePreview, RulesData, RuleUnit } from '../../../services/types/training-ops'
-import type { I18n } from '../../../i18n/I18nProvider'
+import type { I18n } from '../../../i18n/context'
 
 export interface Draft {
   dateIndex: number

@@ -26,6 +26,7 @@ export const NAV: Record<Role, readonly NavItem[]> = {
   Admin: [
     { label: 'Users', to: paths.admin.users, icon: 'users', end: true },
     { label: 'AI settings', to: paths.admin.policy, icon: 'sliders' },
+    { label: 'AI quality', to: paths.admin.quality, icon: 'shield' },
   ],
   Training: [
     { label: 'Dashboard', to: paths.training.dashboard, icon: 'chart', end: true },
@@ -37,7 +38,6 @@ export const NAV: Record<Role, readonly NavItem[]> = {
     { label: 'Imports', to: paths.training.imports, icon: 'upload' },
     { label: 'Rules', to: paths.training.rules, icon: 'sliders' },
     { label: 'Audit trail', to: paths.training.audit, icon: 'list' },
-    { label: 'AI quality', to: paths.training.quality, icon: 'shield' },
     { label: 'Acceptance', to: paths.training.acceptance, icon: 'board' },
     { label: 'Ask Lighthouse', to: paths.training.assistant, icon: 'spark' },
   ],

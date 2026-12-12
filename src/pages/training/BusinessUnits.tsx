@@ -1,4 +1,5 @@
 import { paths } from '../../app/paths'
+import { rateText, unitsReference } from '../../lib/rate'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BarList } from '../../components/Charts/BarList'
@@ -88,7 +89,7 @@ function Content({ data }: { data: DashboardData }) {
       <Grid min={200} gap={16}>
         <StatTile label={t('Business units')} value={fmt.integer(totals.units)} />
         <StatTile label={t('Active people')} value={fmt.integer(totals.people)} />
-        <StatTile label={t('Employees compliant')} value={fmt.percent(totals.rate)} note={t('{0} of {1}', fmt.integer(totals.compliant), fmt.integer(totals.determinable))} />
+        <StatTile label={t('Employees compliant')} value={rateText(totals.rate, fmt, t('N/A'))} note={t('{0} of {1}', fmt.integer(totals.compliant), fmt.integer(totals.determinable))} />
         <StatTile label={t('Hours to clear')} value={`${fmt.integer(Math.round(totals.hours))} h`} />
       </Grid>
       <ChartCard title={t('Employees compliant by business unit')} note={t('Highest rate first. The dashed line is the rate of all business units together.')}>
@@ -97,7 +98,7 @@ function Content({ data }: { data: DashboardData }) {
           labelHeader={t('Business unit')}
           valueLabel={t('Employees compliant')}
           items={byRate(data.businessUnits).map((row) => ({ key: row.id, label: t(row.name), value: row.compliantRate ?? 0, display: fmt.percent(row.compliantRate ?? 0), href: paths.training.businessUnit(row.id) }))}
-          reference={{ value: totals.rate, label: t('All business units: {0}', fmt.percent(totals.rate)) }}
+          reference={unitsReference(totals.rate, fmt, t)}
         />
       </ChartCard>
       <Section title={t('All business units')}>
@@ -109,7 +110,7 @@ function Content({ data }: { data: DashboardData }) {
 
 export default function BusinessUnits() {
   const { t } = useI18n()
-  const dashboard = useDashboard('all')
+  const dashboard = useDashboard()
   return (
     <Page title={t('Lighthouse · Business units')} width="wide">
       <AsyncContent resource={dashboard} skeleton={<TablePageSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>

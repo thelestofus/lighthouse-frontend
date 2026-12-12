@@ -1,6 +1,9 @@
+import type { TraceScope } from '../lib/dashboardScope'
 import { getKpiTrace } from '../services/dashboard'
+import type { DateRange } from '../services/types/training-ops'
 import { useResource } from './useResource'
 
-export function useKpiTrace(kpi: string, businessUnit: string | null) {
-  return useResource(() => getKpiTrace(kpi, businessUnit), `kpi-trace:${kpi}:${businessUnit ?? 'all'}`)
+export function useKpiTrace(kpi: string, scope: TraceScope | null, period: DateRange | null = null) {
+  const periodKey = period ? `${period.from}..${period.to}` : 'reporting'
+  return useResource(() => getKpiTrace(kpi, scope, period), `kpi-trace:${kpi}:${scope ? `${scope.type}:${scope.key}` : 'all'}:${periodKey}`)
 }

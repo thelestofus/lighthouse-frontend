@@ -25,6 +25,7 @@ import { PathPanel } from './training/PathPanel'
 import { RecommendedPanel } from './training/RecommendedPanel'
 import { AcceptAllModal, AcceptOneModal } from './training/RecommendationModals'
 import { TodoPanel } from './training/TodoPanel'
+import { VoluntaryPanel } from './training/VoluntaryPanel'
 import { TrainingTabs, tabFromRoute } from './training/TrainingTabs'
 import styles from './training/MyTraining.module.css'
 
@@ -114,6 +115,7 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
               <>
                 <Intro text={t('Mandatory. Each one counts for your compliance.')} />
                 <TodoPanel rows={view.todo} sort={view.initial.sorts.todo} pageSize={view.initial.pageSize} openEvidence={setPanelId} />
+                {view.voluntary.length > 0 && <VoluntaryPanel rows={view.voluntary} />}
               </>
             )}
             {tab === 'rec' && (
@@ -138,7 +140,10 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
             {tab === 'path' && (
               <>
                 <Intro text={t('Progress counts completed mandatory courses only.')} />
-                {view.path ? <PathPanel path={view.path} openEvidence={setPanelId} /> : <EmptyState title={t('No learning path')} text={t('No learning path is assigned to you.')} />}
+                {view.paths.length === 0 && <EmptyState title={t('No learning path')} text={t('No learning path is assigned to you.')} />}
+                {view.paths.map((path) => (
+                  <PathPanel key={path.id} path={path} openEvidence={setPanelId} />
+                ))}
               </>
             )}
             {tab === 'done' && (

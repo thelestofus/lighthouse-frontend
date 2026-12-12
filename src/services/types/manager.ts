@@ -224,7 +224,6 @@ export interface DirectReportDetail {
 export interface OutsideTeamNotice {
   kind: 'outside-team'
   personId: string
-  personName: string
   manager: string
   directReports: number
 }
@@ -311,7 +310,3 @@ export interface ApprovalDetailView {
   decisions: LastDecision[]
 }
 
-export interface OutsideSample {
-  id: string
-  name: string
-}

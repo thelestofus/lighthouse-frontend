@@ -16,10 +16,11 @@ function Screens() {
 }
 
 describe('SignIn', () => {
-  it('shows the four demo sessions with their scope', async () => {
+  it('shows the demo sessions with their scope', async () => {
     await renderWithProviders(<Screens />, { route: '/sign-in' })
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
     const sessions = screen.getByRole('navigation', { name: 'Demo sessions' })
+    expect(sessions).toHaveTextContent('User accounts and AI settings')
     expect(sessions).toHaveTextContent('Adriana Ramos · 56 direct reports and their approvals')
     expect(sessions).toHaveTextContent('Pedro Almeida Luar · paid requests only')
   })

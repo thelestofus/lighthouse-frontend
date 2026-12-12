@@ -1,3 +1,4 @@
+import { apiJson } from './api'
 import { todayIso } from './api-pages'
 import { getCatalogueAdminData } from './catalogue-admin'
 import { fetchCourse, mapCourseRecord } from './catalogue-api'
@@ -8,7 +9,9 @@ import type {
   CourseAdminDetailData,
   CourseAdminExtras,
   CourseHistoryEntry,
-  CourseObligations,
+  CourseObligationCounts,
+  CourseRecords,
+  CourseUsageTotals,
   CourseObligationsView,
   WarningWindow,
 } from './types/training-admin'
@@ -24,9 +27,9 @@ export function warningWindowOf(durationHours: number | null): WarningWindow {
   return long ? { days: 30, kind: 'long' } : { days: 15, kind: 'short' }
 }
 
-function obligationsView(obligations: CourseObligations): CourseObligationsView {
+function obligationsView(obligations: CourseObligationCounts, referenceDate: string): CourseObligationsView {
   const countedAsCompliant = obligations.completed + obligations.compliant + obligations.atRisk
-  return { ...obligations, countedAsCompliant, ratePercent: (100 * countedAsCompliant) / obligations.total }
+  return { ...obligations, referenceDate, countedAsCompliant, ratePercent: obligations.total > 0 ? (100 * countedAsCompliant) / obligations.total : null }
 }
 
 function historyOf(course: CatalogueAdminCourse, extras: CourseAdminExtras | undefined): CourseHistoryEntry[] {
@@ -43,16 +46,22 @@ async function getCourseAdminDetailFromApi(courseId: string): Promise<CourseAdmi
   const found = await fetchCourse(courseId)
   if (!found) return null
   const course = { ...mapCourseRecord(found), line: null }
+  const id = encodeURIComponent(courseId)
+  const identity = new URLSearchParams({ provider: course.provider, contentId: course.providerContentId })
+  const [usage, records] = await Promise.all([
+    apiJson<CourseUsageTotals>(`/api/learning/catalog/${id}/usage`),
+    apiJson<CourseRecords>(`/api/compliance/courses/${id}/records?${identity}`),
+  ])
   return {
     referenceDate: todayIso(),
     reviewer: '',
     course,
     url: found.url,
     warningWindow: warningWindowOf(course.durationHours),
-    description: null,
-    obligations: null,
-    usage: null,
-    activity: null,
+    description: found.description ? { text: found.description, status: 'approved', source: 'human' } : null,
+    obligations: records.obligations ? obligationsView(records.obligations, records.obligations.referenceDate) : null,
+    usage: { ...usage, piforCodes: records.piforCodes, importedVoluntary: records.importedVoluntary },
+    activity: records.activity,
     history: [],
     version: found.version,
   }
@@ -73,7 +82,7 @@ export async function getCourseAdminDetail(courseId: string): Promise<CourseAdmi
     url: extras?.url ?? null,
     warningWindow: warningWindowOf(course.durationHours),
     description: extras?.description ?? null,
-    obligations: extras ? obligationsView(extras.obligations) : null,
+    obligations: extras ? { ...obligationsView(extras.obligations, detail.referenceDate), pifor: extras.obligations } : null,
     usage: extras?.usage ?? null,
     activity: extras?.activity ?? null,
     history: historyOf(course, extras),

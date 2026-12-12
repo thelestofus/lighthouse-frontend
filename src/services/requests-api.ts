@@ -16,7 +16,7 @@ interface ApiDecision {
   sequence: number
   role: ApiRole
   outcome: 'APPROVE' | 'REJECT'
-  decider: string
+  decider: string | null
   comment: string | null
   date: string
 }
@@ -102,7 +102,7 @@ export function mapRequest(request: ApiRequest): EmployeeRequest {
 function decisionEvent(decision: ApiDecision): HistoryEvent {
   const approved = decision.outcome === 'APPROVE'
   const role = ROLES[decision.role]
-  return { date: day(decision.date), actor: decision.decider, what: approved ? APPROVED_EVENTS[role] : REJECTED_LABELS[role], state: approved ? 'Approved' : 'Rejected' }
+  return { date: day(decision.date), actor: decision.decider ?? role, what: approved ? APPROVED_EVENTS[role] : REJECTED_LABELS[role], state: approved ? 'Approved' : 'Rejected' }
 }
 
 function waitingEvent(request: ApiRequest): HistoryEvent[] {

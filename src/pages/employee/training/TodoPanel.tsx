@@ -75,7 +75,6 @@ export function TodoPanel({ rows, sort, pageSize, openEvidence }: TodoPanelProps
       searchPlaceholder={t('Search trainings')}
       filters={filters}
       rowTarget={(row) => ({ href: paths.employee.course(row.id) })}
-      hidePager
     />
   )
 }

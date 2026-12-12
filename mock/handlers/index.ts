@@ -2,6 +2,7 @@ import type { MockRequest, MockRoute } from '../types.ts'
 import { assistantRoutes } from './assistant.ts'
 import { assignmentRoutes } from './learning-assignments.ts'
 import { catalogueRoutes } from './catalogue.ts'
+import { courseRecordRoutes } from './course-records.ts'
 import { dashboardRoutes } from './dashboard.ts'
 import { employeeRecordsRoutes } from './employee-records.ts'
 import { employeeRoutes } from './employee.ts'
@@ -32,4 +33,4 @@ export function mergeByRole(routes: MockRoute[]): MockRoute[] {
   })
 }
 
-export const handlerRoutes: MockRoute[] = mergeByRole([...dashboardRoutes, ...employeeRoutes, ...employeeRecordsRoutes, ...financeRoutes, ...managerRoutes, ...trainingAdminRoutes, ...trainingOpsRoutes, ...notificationRoutes, ...assistantRoutes, ...reminderRoutes, ...catalogueRoutes, ...assignmentRoutes])
+export const handlerRoutes: MockRoute[] = mergeByRole([...dashboardRoutes, ...employeeRoutes, ...employeeRecordsRoutes, ...financeRoutes, ...managerRoutes, ...trainingAdminRoutes, ...trainingOpsRoutes, ...notificationRoutes, ...assistantRoutes, ...reminderRoutes, ...catalogueRoutes, ...courseRecordRoutes, ...assignmentRoutes])

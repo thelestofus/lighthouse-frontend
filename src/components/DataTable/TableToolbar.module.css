@@ -29,6 +29,18 @@
   border-radius: var(--radius-10);
   background: var(--color-bg);
   color: var(--color-muted);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.box:focus-within {
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 var(--size-3) var(--color-focus-ring);
+}
+
+.input:focus-visible {
+  box-shadow: none;
 }
 
 .hidden {

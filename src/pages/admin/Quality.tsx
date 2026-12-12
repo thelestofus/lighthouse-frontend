@@ -7,9 +7,13 @@ import { Page } from '../../components/Page/Page'
 import { PageHeaderSkeleton, TableSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { useQuality } from '../../hooks/useQuality'
+import { useQualityRun } from '../../hooks/useQualityRun'
 import { useI18n } from '../../i18n/useI18n'
+import { qualityRunsLive } from '../../services/quality'
 import type { QualityData } from '../../services/types/training-ops'
 import { DataSharing, LayersTable, ModelsTable, SpeedAndCost } from './quality/QualityParts'
+import { NotExecuted } from '../training/NotExecuted'
+import { QualityRunView } from './quality/QualityRunView'
 
 function QualitySkeleton() {
   return (
@@ -42,14 +46,36 @@ function QualityContent({ data }: { data: QualityData }) {
   )
 }
 
-export default function Quality() {
-  const { t } = useI18n()
+function SampleQuality() {
   const quality = useQuality()
   return (
+    <AsyncContent resource={quality} skeleton={<QualitySkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
+      {(data) => <QualityContent data={data} />}
+    </AsyncContent>
+  )
+}
+
+function LiveQuality() {
+  const { t } = useI18n()
+  const quality = useQualityRun()
+  return (
+    <AsyncContent
+      resource={quality}
+      skeleton={<QualitySkeleton />}
+      error={(retry) => <ErrorState onRetry={retry} />}
+      isEmpty={(run) => run === null}
+      empty={<NotExecuted text={t('No AI quality run has been recorded yet.')} />}
+    >
+      {(run) => run && <QualityRunView run={run} />}
+    </AsyncContent>
+  )
+}
+
+export default function Quality() {
+  const { t } = useI18n()
+  return (
     <Page title={t('Lighthouse · AI quality')} width="medium">
-      <AsyncContent resource={quality} skeleton={<QualitySkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
-        {(data) => <QualityContent data={data} />}
-      </AsyncContent>
+      {qualityRunsLive() ? <LiveQuality /> : <SampleQuality />}
     </Page>
   )
 }

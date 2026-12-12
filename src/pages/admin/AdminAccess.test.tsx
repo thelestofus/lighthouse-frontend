@@ -6,23 +6,22 @@ import { renderWithProviders } from '../../test/render'
 
 function Screens() {
   return <Routes>
-    <Route element={<RoleLayout role="Admin" />}><Route path="/admin/ai" element={<p>AI settings page</p>} /></Route>
+    <Route element={<RoleLayout role="Admin" />}><Route path="/admin/quality" element={<p>Quality report</p>} /></Route>
     <Route element={<RoleLayout role="Training" />}><Route path="/training" element={<p>Training dashboard</p>} /></Route>
   </Routes>
 }
 
-describe('Admin access', () => {
-  it('redirects training from the admin URL and omits the admin navigation', async () => {
-    await renderWithProviders(<Screens />, { role: 'Training', route: '/admin/ai' })
+describe('AI quality access', () => {
+  it('redirects training from the admin URL and omits the quality navigation item', async () => {
+    await renderWithProviders(<Screens />, { role: 'Training', route: '/admin/quality' })
     expect(await screen.findByText('Training dashboard')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'AI settings' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'AI quality' })).not.toBeInTheDocument()
   })
 
-  it('opens the admin screens with their navigation for an admin', async () => {
-    await renderWithProviders(<Screens />, { role: 'Admin', route: '/admin/ai' })
-    expect(await screen.findByText('AI settings page')).toBeInTheDocument()
+  it('opens the quality report and administrative navigation for an admin', async () => {
+    await renderWithProviders(<Screens />, { role: 'Admin', route: '/admin/quality' })
+    expect(await screen.findByText('Quality report')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/admin')
     expect(screen.getByRole('link', { name: 'AI settings' })).toHaveAttribute('href', '/admin/ai')
-    expect(screen.queryByRole('link', { name: 'Ask' })).not.toBeInTheDocument()
   })
 })

@@ -72,7 +72,6 @@ export function CompletedPanel({ rows, sort, pageSize, openEvidence }: Completed
       searchPlaceholder={t('Search trainings')}
       filters={filters}
       rowTarget={(row) => ({ href: paths.employee.course(row.id) })}
-      hidePager
     />
   )
 }

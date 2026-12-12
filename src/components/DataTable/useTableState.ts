@@ -33,6 +33,7 @@ export interface TableState<Row extends { id: string }> {
   toggleSort: (columnId: string) => void
   ariaSort: (columnId: string) => AriaSort
   rows: Row[]
+  matching: Row[]
   total: number
   from: number
   to: number
@@ -140,6 +141,7 @@ export function useTableState<Row extends { id: string }>(allRows: readonly Row[
     toggleSort,
     ariaSort,
     rows,
+    matching: sorted,
     total,
     from: total ? page * pageSize + 1 : 0,
     to: Math.min(total, page * pageSize + pageSize),

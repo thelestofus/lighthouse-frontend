@@ -28,10 +28,23 @@ button {
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+input:is([type='checkbox'], [type='radio'], [type='range'], [type='file']):focus-visible {
   outline: 2px solid var(--color-teal);
   outline-offset: 2px;
+}
+
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea) {
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--size-3) var(--color-focus-ring);
+}
+
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):focus-visible {
+  border-color: var(--color-teal);
 }

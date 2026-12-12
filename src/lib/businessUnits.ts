@@ -5,7 +5,7 @@ export interface UnitTotals {
   people: number
   compliant: number
   determinable: number
-  rate: number
+  rate: number | null
   hours: number
 }
 
@@ -14,7 +14,7 @@ export function unitTotals(rows: readonly BusinessUnitRow[]): UnitTotals {
   const compliant = rows.reduce((sum, row) => sum + row.compliant, 0)
   const determinable = rows.reduce((sum, row) => sum + row.determinable, 0)
   const hours = rows.reduce((sum, row) => sum + (row.hoursToClear ?? 0), 0)
-  return { units: rows.length, people, compliant, determinable, rate: determinable > 0 ? (compliant / determinable) * 100 : 0, hours }
+  return { units: rows.length, people, compliant, determinable, rate: determinable > 0 ? (compliant / determinable) * 100 : null, hours }
 }
 
 export function byRate(rows: readonly BusinessUnitRow[]): BusinessUnitRow[] {

@@ -26,6 +26,14 @@ export interface CatalogueCourse {
   category: string
   durationHours: number | null
   costEur: number
+  obligation?: EmployeeCourseObligation
+}
+
+export interface EmployeeCourseObligation {
+  due: string | null
+  state: StateKey | null
+  trainingStatus: StateKey | null
+  completedOn: string | null
 }
 
 export interface CourseSuggestion {
@@ -123,6 +131,7 @@ export interface CourseDetail {
   record: CoursePersonalRecord | null
   similar: CatalogueCourse[]
   requestable: boolean
+  enrolment: 'available' | 'enrolled' | null
 }
 
 export type StepRole = 'Manager' | 'Training' | 'Finance'
