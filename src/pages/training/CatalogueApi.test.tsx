@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -55,6 +55,7 @@ describe('Course form against the Learning service', () => {
     const user = await fillNewCourse()
     await user.click(screen.getByRole('button', { name: 'Add course' }))
     expect(screen.getByRole('button', { name: 'Add course' })).toBeDisabled()
+    await waitFor(() => expect(writes).toHaveLength(1))
     finish(json({ ...course, id: 'C00002' }, 201))
     expect(await screen.findByText('Added to the catalogue as C00002')).toBeInTheDocument()
     expect(writes[0]).toMatchObject({ path: '/api/learning/catalog', method: 'POST', body: { courseId: 'C00002', title: 'Quantum safe cryptography', provider: 'IFCAM' } })
@@ -113,8 +114,9 @@ describe('Course admin detail against the Learning service', () => {
     const { user, dialog } = await openDetail()
     await user.click(within(dialog).getByRole('button', { name: 'Deactivate course' }))
     expect(within(dialog).getByRole('button', { name: 'Deactivate course' })).toBeDisabled()
+    await waitFor(() => expect(writes).toHaveLength(1))
     finish(json({ ...course, active: false, version: 5 }))
-    expect(await within(dialog).findByText('Deactivated')).toBeInTheDocument()
+    await waitFor(() => expect(within(screen.getByRole('dialog', { name: 'Deactivate Alpha course?' })).getByText('Deactivated')).toBeInTheDocument())
     expect(writes[0]).toMatchObject({ path: '/api/learning/catalog/C00001/deactivate', method: 'POST' })
   })
 
