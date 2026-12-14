@@ -43,6 +43,7 @@ const TOOLS: Record<string, string> = {
 }
 
 const ACTIONS: Record<string, string> = {
+  create_path: 'Creates a learning path from active catalogue courses, when asked',
   assign_path: 'Assigns an existing learning path to one person with a deadline, when asked',
   decide_request: 'Approves or rejects a request waiting for this role, when the person asks for it',
   decide_certification: 'Validates or rejects a certification, when the person asks for it',

@@ -779,6 +779,7 @@
  "Covers security fundamentals; a little longer.": "Couvre les fondamentaux de la sécurité ; un peu plus long.",
  "Create account": "Créer un compte",
  "Creates a catalogue course, when the person asks for it": "Crée un cours dans le catalogue, quand la personne le demande",
+ "Creates a learning path from active catalogue courses, when asked": "Crée un parcours de formation à partir des cours actifs du catalogue sur demande",
  "Currency": "Devise",
  "Current step": "Étape en cours",
  "Custom period": "Période personnalisée",
