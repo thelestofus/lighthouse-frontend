@@ -17,4 +17,5 @@ function route(pattern: string, name: string): MockRoute {
 export const employeeRoutes: MockRoute[] = [
   route('/api/compliance/me/home', 'home.json'),
   route('/api/compliance/me/obligations', 'obligations.json'),
+  { method: 'GET', pattern: '/api/compliance/me/platform-activity', roles: ROLES, handle: () => ({ status: 200, body: [] }) },
 ]
