@@ -43,4 +43,14 @@ describe('Training approvals of a certification request', () => {
     expect(await screen.findByRole('heading', { name: 'Certification: Cloud Architect Professional', level: 1 }, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Certification: Cloud Architect Professional' })).toHaveAttribute('href', '/training/certifications/CRT-77')
   })
+
+  it('links the business unit of the request', async () => {
+    await renderWithProviders(
+      <Routes>
+        <Route path="/training/approvals/:requestId" element={<RequestDetail />} />
+      </Routes>,
+      { role: 'Training', route: '/training/approvals/REQ-CERT1' },
+    )
+    expect(await screen.findByRole('link', { name: 'LCL' }, { timeout: 3000 })).toHaveAttribute('href', '/training/business-units/LCL')
+  })
 })

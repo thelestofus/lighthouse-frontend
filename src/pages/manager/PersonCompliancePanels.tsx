@@ -1,3 +1,4 @@
+import { CellLink } from '../../components/DataTable'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
 import { Lines } from '../../components/Layout/Blocks'
@@ -12,7 +13,7 @@ export type CompliancePanel = 'plan' | 'obl'
 
 export type ComplianceFigures = Pick<PersonDetailRecord, 'headline' | 'recoveryPlan' | 'obligations'>
 
-function ObligationPanel({ record, id, reference }: { record: ComplianceFigures; id: string; reference: string }) {
+function ObligationPanel({ record, id, reference, coursePath }: { record: ComplianceFigures; id: string; reference: string; coursePath?: (courseId: string) => string }) {
   const { t, fmt } = useI18n()
   const item = record.obligations.find((candidate) => candidate.id === id) ?? record.obligations[0]
   if (!item) return null
@@ -39,6 +40,11 @@ function ObligationPanel({ record, id, reference }: { record: ComplianceFigures;
         <div className={styles.label}>{t('Source')}</div>
         <div>{translateSource(item.source, t)}</div>
       </div>
+      {coursePath && (
+        <div>
+          <CellLink to={coursePath(item.courseId)}>{t('Open the course')}</CellLink>
+        </div>
+      )}
       <p className={styles.small}>{t('Reference date {0}', reference)}</p>
     </div>
   )
@@ -50,9 +56,10 @@ interface CompliancePanelsProps {
   panel: CompliancePanel | null
   pick: string
   close: () => void
+  coursePath?: (courseId: string) => string
 }
 
-export function CompliancePanels({ record, referenceDate, panel, pick, close }: CompliancePanelsProps) {
+export function CompliancePanels({ record, referenceDate, panel, pick, close, coursePath }: CompliancePanelsProps) {
   const { t, fmt } = useI18n()
   const reference = fmt.date(referenceDate)
   const ranked = record.recoveryPlan.filter((step) => step.rank !== null)
@@ -70,7 +77,7 @@ export function CompliancePanels({ record, referenceDate, panel, pick, close }: 
           source={[t('Training_Catalogue.csv, {0}, {1} and {2}', ...ranked.map((step) => step.courseId)), t('Reference date {0}', reference)]}
         />
       )}
-      {panel === 'obl' && <ObligationPanel record={record} id={pick} reference={reference} />}
+      {panel === 'obl' && <ObligationPanel record={record} id={pick} reference={reference} coursePath={coursePath} />}
     </Drawer>
   )
 }

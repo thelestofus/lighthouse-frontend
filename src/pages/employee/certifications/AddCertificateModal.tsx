@@ -75,7 +75,7 @@ function ReviewStep({ draft, tried, suggested, askRoleRelevant, roleRelevant, on
     <div className={styles.stack}>
       {suggested && (
         <div className={styles.hint}>
-          <Icon name="spark" size={16} strokeWidth={1.5} />
+          <Icon name="rocky" size={16} strokeWidth={1.5} />
           <span>{t('Suggested by AI from the file. Please confirm each field.')}</span>
         </div>
       )}
@@ -119,7 +119,7 @@ function ReadingStep({ fileName, onRemove }: { fileName: string; onRemove: () =>
   return (
     <div className={styles.stack}>
       <div className={styles.hint} role="status">
-        <Icon name="spark" size={16} strokeWidth={1.5} />
+        <Icon name="rocky" size={16} strokeWidth={1.5} />
         <span>{t('Reading the certificate…')}</span>
       </div>
       <FileRow name={fileName} onRemove={onRemove} />

@@ -87,7 +87,14 @@ describe('employee services in api mode', () => {
     expect(view.todo[3]).toMatchObject({ provider: 'LinkedIn Learning', origin: 'Assignment target date', durationHours: null })
     expect(view.completed.map((row) => row.id)).toEqual(['C00006', 'C00005', 'C00004'])
     expect(view.summary).toMatchObject({ completed: 3, total: 9, overdue: 4 })
-    expect(view.tabs.map((tab) => tab.count)).toEqual([6, 2, 2, 3, 0])
+    expect(view.tabs.map((tab) => [tab.key, tab.count])).toEqual([
+      ['todo', 6],
+      ['rec', 2],
+      ['vol', 1],
+      ['path', 2],
+      ['done', 3],
+      ['acc', 0],
+    ])
     const evidence = view.evidence.find((item) => item.id === view.todo[3].evidenceId)
     expect(evidence).toMatchObject({ headline: { type: 'date', value: '2026-12-01' }, referenceDate: '2026-12-10' })
     expect(evidence?.how).toMatchObject({ type: 'template', values: [{ type: 'date', value: '2026-12-02' }] })

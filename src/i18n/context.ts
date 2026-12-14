@@ -9,6 +9,7 @@ export interface I18n {
   pending: boolean
   setLang: (lang: Lang) => void
   t: (key: string, ...values: TextValue[]) => string
+  has: (key: string) => boolean
   tr: (key: string, ...values: ReactNode[]) => ReactNode
   fmt: Formatter
 }

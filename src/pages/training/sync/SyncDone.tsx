@@ -78,13 +78,13 @@ export function SyncDone({ data }: { data: SyncData }) {
         </Grid>
         {result.insight !== null && (
           <div className={styles.insight}>
-            <Icon name="spark" size={16} strokeWidth={1.5} />
+            <Icon name="rocky" size={16} strokeWidth={1.5} />
             <span>{t(result.insight)}</span>
           </div>
         )}
         {written && (
           <div className={styles.insight}>
-            <Icon name="spark" size={16} strokeWidth={1.5} />
+            <Icon name="rocky" size={16} strokeWidth={1.5} />
             <span>{written.insight}</span>
           </div>
         )}

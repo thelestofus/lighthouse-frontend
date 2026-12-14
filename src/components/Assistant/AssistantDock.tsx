@@ -67,9 +67,20 @@ function useDockWidth() {
 
 function useFollowThread(count: number, last: unknown) {
   const ref = useRef<HTMLDivElement>(null)
+  const following = useRef(true)
   useEffect(() => {
     const node = ref.current
-    if (node) node.scrollTop = node.scrollHeight
+    if (!node) return
+    const track = () => {
+      following.current = node.scrollHeight - node.clientHeight - node.scrollTop < 80
+    }
+    node.addEventListener('scroll', track)
+    return () => node.removeEventListener('scroll', track)
+  }, [])
+  useEffect(() => { following.current = true }, [count])
+  useEffect(() => {
+    const node = ref.current
+    if (node && following.current) node.scrollTop = node.scrollHeight
   }, [count, last])
   return ref
 }
@@ -77,7 +88,7 @@ function useFollowThread(count: number, last: unknown) {
 function Thread({ session, proposal }: { session: AssistantSession; proposal?: Proposal }) {
   const { t } = useI18n()
   const last = session.turns.at(-1)
-  const ref = useFollowThread(session.turns.length, last?.status)
+  const ref = useFollowThread(session.turns.length, last)
   return (
     <div ref={ref} className={styles.thread} data-voice-aside="">
       {session.turns.length === 0 ? (
@@ -134,11 +145,11 @@ function DockPanel({ role, session, proposal }: { role: DockRole; session: Assis
 
   if (!open) {
     return (
-      <aside aria-label={t('Lighthouse side chat')} className={styles.rail}>
+      <aside aria-label={t('Rocky side chat')} className={styles.rail}>
         <button type="button" className={cx(styles.railButton, 'quiet')} aria-label={t('Open the side chat')} title={t('Open the side chat')} onClick={() => change(true)}>
-          <Icon name="spark" size={20} strokeWidth={1.6} />
+          <Icon name="rocky" size={20} strokeWidth={1.6} />
         </button>
-        <Link to={ASSISTANT[role]} className={cx(styles.railButton, 'quiet')} aria-label={t('Open in Ask Lighthouse')} title={t('Open in Ask Lighthouse')}>
+        <Link to={ASSISTANT[role]} className={cx(styles.railButton, 'quiet')} aria-label={t('Open in Ask Rocky')} title={t('Open in Ask Rocky')}>
           <Icon name="expand" size={18} strokeWidth={1.6} />
         </Link>
       </aside>
@@ -146,7 +157,7 @@ function DockPanel({ role, session, proposal }: { role: DockRole; session: Assis
   }
 
   return (
-    <aside ref={panelRef} aria-label={t('Lighthouse side chat')} className={styles.dock}>
+    <aside ref={panelRef} aria-label={t('Rocky side chat')} className={styles.dock}>
       <div
         role="separator"
         aria-orientation="vertical"
@@ -161,12 +172,12 @@ function DockPanel({ role, session, proposal }: { role: DockRole; session: Assis
         <span aria-hidden="true" className={styles.grip} />
       </div>
       <header className={styles.header}>
-        <Icon name="spark" size={18} strokeWidth={1.6} className={styles.mark} />
-        <span className={styles.title}>Lighthouse</span>
+        <Icon name="rocky" size={18} strokeWidth={1.6} className={styles.mark} />
+        <span className={styles.title}>Rocky</span>
         <button type="button" className={cx(styles.iconButton, 'quiet')} aria-label={t('New conversation')} title={t('New conversation')} onClick={session.startNew}>
           <Icon name="edit" size={18} strokeWidth={1.5} />
         </button>
-        <Link to={ASSISTANT[role]} className={cx(styles.iconButton, 'quiet')} aria-label={t('Open in Ask Lighthouse')} title={t('Open in Ask Lighthouse')}>
+        <Link to={ASSISTANT[role]} className={cx(styles.iconButton, 'quiet')} aria-label={t('Open in Ask Rocky')} title={t('Open in Ask Rocky')}>
           <Icon name="expand" size={18} strokeWidth={1.6} />
         </Link>
         <button type="button" className={cx(styles.iconButton, 'quiet')} aria-label={t('Collapse the side chat')} title={t('Collapse the side chat')} onClick={() => change(false)}>
@@ -175,7 +186,7 @@ function DockPanel({ role, session, proposal }: { role: DockRole; session: Assis
       </header>
       <Thread session={session} proposal={proposal} />
       <div className={styles.composer}>
-        <Composer placeholder={t('Ask Lighthouse')} disabled={busy || session.opening} onSubmit={(text) => void session.ask(text)} />
+        <Composer placeholder={t('Ask Rocky')} disabled={session.opening} cancelFailed={session.cancelFailed} onCancel={busy ? session.cancel : undefined} onSubmit={(text) => void session.ask(text)} />
       </div>
     </aside>
   )

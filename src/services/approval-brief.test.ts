@@ -117,6 +117,34 @@ describe('getBriefRecords for Training', () => {
     expect(records.otherRequests).toEqual([])
   })
 
+  it('reads a course that is both PIFOR and mandatory as one mandatory obligation', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path: string) => {
+        if (path === '/api/learning/catalog/C00295') return json(course('C00295', 'SQL Essential Training', 0, 'Data'))
+        if (path.startsWith('/api/compliance/people/person-1'))
+          return json({
+            person: { id: 'person-1', name: 'Vasco Henriques' },
+            referenceDate: '2026-12-12',
+            detail: {
+              profile: { entryDate: null },
+              headline: { dueSoon: { count: 0, inDays: null }, shortestThreeHours: 0 },
+              recoveryPlan: [],
+              obligations: [
+                { id: 'o0', courseId: 'C00295', title: 'SQL', kind: 'PIFOR', provider: 'LinkedIn', durationHours: 1, dueDate: '2027-03-01', completedOn: null, daysUntilDue: 70, deadlineOrigin: 'ENTRY_PLUS_DAYS', windowDays: 15, state: 'Compliant' },
+                { id: 'o1', courseId: 'C00295', title: 'SQL', kind: 'PIFOR_AND_MANDATORY', provider: 'LinkedIn', durationHours: 1, dueDate: '2021-08-12', completedOn: '2021-08-03', daysUntilDue: null, deadlineOrigin: 'ENTRY_PLUS_DAYS', windowDays: 15, state: 'Compliant' },
+              ],
+            },
+          })
+        if (path.startsWith('/api/learning/approvals?state=')) return json(page([]))
+        if (path.startsWith('/api/learning/catalog?active=true')) return json(page([]))
+        return json({ title: 'Not found', status: 404 }, 404)
+      }),
+    )
+    const records = await getBriefRecords(SUBJECT, 'training')
+    expect(records.obligation).toEqual({ kind: 'PIFOR + Mandatory', dueDate: '2021-08-12', completedOn: '2021-08-03' })
+  })
+
   it('leaves the obligation out when the role cannot read the person', async () => {
     vi.stubGlobal(
       'fetch',

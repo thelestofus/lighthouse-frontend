@@ -112,16 +112,20 @@ function Content({ data, unit }: { data: DashboardData; unit: BusinessUnitRow })
   )
 }
 
+function unitOf(units: readonly BusinessUnitRow[], unitId: string): BusinessUnitRow | undefined {
+  return units.find((row) => row.id === unitId) ?? units.find((row) => row.name === unitId)
+}
+
 export default function BusinessUnitDetail() {
   const { t } = useI18n()
   const { unitId = '' } = useParams()
   const dashboard = useDashboard()
-  const unit = dashboard.data?.businessUnits.find((row) => row.id === unitId)
+  const unit = dashboard.data ? unitOf(dashboard.data.businessUnits, unitId) : undefined
   return (
     <Page title={t('Lighthouse · {0}', unit ? t(unit.name) : t('Business units'))} width="wide">
       <AsyncContent resource={dashboard} skeleton={<DetailSkeleton />} error={(retry) => <ErrorState onRetry={retry} />}>
         {(data) => {
-          const found = data.businessUnits.find((row) => row.id === unitId)
+          const found = unitOf(data.businessUnits, unitId)
           if (!found) {
             return (
               <Stack gap={24}>

@@ -11,7 +11,7 @@ export function AssistantSessionProvider({ children }: { children: ReactNode }) 
     for (const listener of listeners.current) listener()
   }, [])
   const session = useAskAssistant(notify)
-  useVoiceAssistant((question) => void session.ask(question), session.turns)
+  useVoiceAssistant(session)
   const onAnswered = useCallback((listener: () => void) => {
     listeners.current.add(listener)
     return () => {

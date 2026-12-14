@@ -234,7 +234,7 @@ function DetailsCards({ review, decision, relOn }: { review: Review; decision: D
         <Facts
           items={[
             { label: t('Certificate ID'), value: certificate.id },
-            { label: t('Person'), value: certificate.person },
+            { label: t('Person'), value: review.personId ? <CellLink to={paths.training.person(review.personId)}>{certificate.person}</CellLink> : certificate.person },
             { label: t('Issuer'), value: certificate.issuer },
             { label: t('Obtained'), value: fmt.date(certificate.obtained) },
             {

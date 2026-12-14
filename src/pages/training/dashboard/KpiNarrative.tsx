@@ -12,7 +12,7 @@ export function KpiNarrative({ kpi, scope, period }: { kpi: DashboardKpi; scope:
   if (text)
     return (
       <div className={styles.narrative}>
-        <Icon name="spark" size={16} strokeWidth={1.5} />
+        <Icon name="rocky" size={16} strokeWidth={1.5} />
         <span>{text}</span>
       </div>
     )

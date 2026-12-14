@@ -4,9 +4,9 @@ import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { AnswerContent } from '../../components/Assistant/AnswerContent'
 import { BackLink } from '../../components/BackLink/BackLink'
-import { Button, ButtonLink } from '../../components/Button/Button'
+import { ButtonLink } from '../../components/Button/Button'
+import { PrintButton } from '../../components/Button/PrintButton'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
-import { Icon } from '../../components/Icon/Icon'
 import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
@@ -46,18 +46,12 @@ function ReportBody({ report }: { report: ConversationReport }) {
   const back = useAssistantPath()
   const { turn } = report
   const dataDate = turn.reply.dataAsOf ? t('Data as of {0}', fmt.date(turn.reply.dataAsOf)) : t('Data date not available')
-  const actions = (
-    <Button onClick={() => window.print()}>
-      <Icon name="download" />
-      {t('Print or save as PDF')}
-    </Button>
-  )
   return (
     <article className={styles.report}>
       <div className={styles.screenOnly}>
         <BackLink to={back}>{t('Back to the assistant')}</BackLink>
       </div>
-      <PageHeader title={report.title} subtitle={turn.question === report.title ? undefined : turn.question} actions={<div className={styles.screenOnly}>{actions}</div>} />
+      <PageHeader title={report.title} subtitle={turn.question === report.title ? undefined : turn.question} actions={<div className={styles.screenOnly}><PrintButton /></div>} />
       <p className={styles.meta}>
         {dataDate} · {t('Asked on {0}', fmt.date(turn.askedAt))}
       </p>

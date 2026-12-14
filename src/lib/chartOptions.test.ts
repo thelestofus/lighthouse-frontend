@@ -62,6 +62,16 @@ describe('axis charts', () => {
     expect(bar).toMatchObject({ type: 'bar', name: 'overdue', barMaxWidth: 24, itemStyle: { borderRadius: [0, 4, 4, 0] }, data: [3, 5], label: { show: true, position: 'right', color: '#1b3a4b' } })
   })
 
+  it('keeps room on the right for the direct labels of horizontal bars and hides overlapping ticks', () => {
+    const labelled = chartOption(chart({ rows: [['Sales', 14900], ['IT', 3800]] }), theme, text)
+    expect(labelled.grid).toMatchObject({ right: 57 })
+    expect(labelled.xAxis).toMatchObject({ axisLabel: { hideOverlap: true } })
+    const columns = chartOption(chart({ type: 'column' }), theme, text)
+    expect(columns.grid).toMatchObject({ right: 24 })
+    const stacked = chartOption(chart({ type: 'stacked_bar', series: 'state', columns: ['unit', 'state', 'overdue'], rows: [['Sales', 'OPEN', 14900], ['Sales', 'LATE', 1]] }), theme, text)
+    expect(stacked.grid).toMatchObject({ right: 24 })
+  })
+
   it('shows a legend, stacks and rounds only the last segment of stacked bars', () => {
     const stacked = chart({ type: 'stacked_bar', series: 'state', columns: ['unit', 'state', 'overdue'], rows: [['Sales', 'OPEN', 3], ['Sales', 'LATE', 1], ['IT', 'OPEN', 2]] })
     const option = chartOption(stacked, theme, text)
@@ -73,6 +83,17 @@ describe('axis charts', () => {
     ])
     expect(series[1].data).toEqual([1, null])
     expect(option.color).toEqual(['#257de0', '#f47230'])
+  })
+
+  it('stacks vertical columns and wraps every label of short category axes', () => {
+    const option = chartOption(chart({ type: 'stacked_column', x: 'month', series: 'state', columns: ['month', 'state', 'overdue'], rows: [['2026-10', 'OPEN', 3], ['2026-10', 'LATE', 1], ['2026-11', 'OPEN', 2]] }), theme, text)
+    expect(option.xAxis).toMatchObject({ type: 'category', inverse: false, axisLabel: { interval: 0, overflow: 'break', width: 88, hideOverlap: false } })
+    expect(seriesOf(option).map((item) => [item.stack, (item.itemStyle as { borderRadius: unknown }).borderRadius])).toEqual([
+      ['total', 0],
+      ['total', [4, 4, 0, 0]],
+    ])
+    const long = chartOption(chart({ type: 'column', rows: Array.from({ length: 13 }, (_, index) => [`2026-${index}`, index]) }), theme, text)
+    expect(long.xAxis).toMatchObject({ axisLabel: { overflow: 'truncate', hideOverlap: true } })
   })
 
   it('colors status categories with the status colors and keeps their labels', () => {

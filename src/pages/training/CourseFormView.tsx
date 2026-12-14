@@ -107,7 +107,7 @@ export function CourseFormView({ form }: { form: CourseForm }) {
           <CourseSection form={form} state={state} />
           <DurationSection state={state} />
           <DescriptionSection state={state} />
-          <CourseImageSection />
+          <CourseImageSection cover={state.cover} />
           <AvailabilitySection form={form} state={state} />
           <FormActions form={form} state={state} />
         </div>

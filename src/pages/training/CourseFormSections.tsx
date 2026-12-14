@@ -173,7 +173,7 @@ export function DescriptionSection({ state }: { state: CourseFormState }) {
         <TextAreaInput id="f_desc" rows={4} value={state.values.description} onChange={(event) => state.setField('description', event.target.value)} />
         <div className={styles.suggest}>
           <Button kind="out" size="sm" busy={state.suggesting} onClick={state.suggest}>
-            <Icon name="spark" size={16} strokeWidth={1.5} />
+            <Icon name="rocky" size={16} strokeWidth={1.5} />
             {t('Suggest with AI')}
           </Button>
           <FieldNote>{t('Uses only the fields above. It never invents a URL or content.')}</FieldNote>

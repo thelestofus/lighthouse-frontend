@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { paths } from '../../../app/paths'
-import { Cover } from '../../../components/Cover/Cover'
+import { CourseCover } from '../../../components/Cover/CourseCover'
 import { useI18n } from '../../../i18n/useI18n'
 import { cx } from '../../../lib/cx'
 import { providerLabel } from '../../../services/types/employee-records'
@@ -29,7 +29,7 @@ export function CourseCard({ course, why }: { course: CatalogueCourse; why: stri
   const { t } = i18n
   return (
     <Link to={paths.employee.course(course.id)} title={course.title} className={cx('quiet', styles.card)}>
-      <Cover provider={course.provider} radius={0} />
+      <CourseCover course={course} radius={0} />
       <div className={styles.body}>
         <h3 className={styles.title}>{course.title}</h3>
         {course.obligation && <p className={styles.why}>{obligationLabel(course.obligation, i18n)}</p>}

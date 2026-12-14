@@ -4,6 +4,7 @@ import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
+import { CellLink } from '../../components/DataTable'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Facts, Lines, SideCard, Stack, TwoColumns } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
@@ -27,7 +28,7 @@ function Obligations({ name, detail, onPanel }: { name: string; detail: Training
     <>
       {recoveryPlan.length > 0 && (
         <Section title={t('Overdue trainings, shortest first')}>
-          <RecoveryPlan steps={recoveryPlan} hours={headline.shortestThreeHours} ranked={headline.shortestThree} onOpenHours={() => onPanel('plan')} />
+          <RecoveryPlan steps={recoveryPlan} hours={headline.shortestThreeHours} ranked={headline.shortestThree} onOpenHours={() => onPanel('plan')} coursePath={paths.training.course} />
         </Section>
       )}
       <Section
@@ -44,7 +45,7 @@ function Obligations({ name, detail, onPanel }: { name: string; detail: Training
   )
 }
 
-function Details({ view }: { view: TrainingPersonView }) {
+function Details({ view, unitPath }: { view: TrainingPersonView; unitPath: string }) {
   const { t, fmt } = useI18n()
   const { person, detail } = view
   const missing = t('missing')
@@ -53,7 +54,7 @@ function Details({ view }: { view: TrainingPersonView }) {
       <SideCard title={t('Details')}>
         <Facts
           items={[
-            { label: t('Business unit'), value: t(person.businessUnit) },
+            { label: t('Business unit'), value: <CellLink to={unitPath}>{t(person.businessUnit)}</CellLink> },
             { label: t('Employee type'), value: t(employeeType(person.category) ?? 'missing') },
             { label: t('Job title'), value: person.jobTitle ?? missing },
             { label: t('Team'), value: detail?.profile.team ?? missing },
@@ -78,12 +79,13 @@ function Details({ view }: { view: TrainingPersonView }) {
   )
 }
 
-function Content({ unitId, view }: { unitId: string; view: TrainingPersonView }) {
+function Content({ unitId, view }: { unitId: string | undefined; view: TrainingPersonView }) {
   const { t } = useI18n()
   const { person, detail } = view
   const [panel, setPanel] = useState<CompliancePanel | null>(null)
   const [pick, setPick] = useState('')
   const name = person.name ?? t('missing')
+  const unitPath = paths.training.businessUnit(unitId ?? person.businessUnit)
   const open = (next: CompliancePanel, id = '') => {
     setPick(id)
     setPanel(next)
@@ -91,23 +93,23 @@ function Content({ unitId, view }: { unitId: string; view: TrainingPersonView })
   return (
     <>
       <Stack gap={24}>
-        <BackLink to={paths.training.businessUnit(unitId)}>{t(person.businessUnit)}</BackLink>
+        <BackLink to={unitPath}>{t(person.businessUnit)}</BackLink>
         <PageHeader status={person.state} title={name} subtitle={detail ? <PersonHeadline record={detail} onOpenPlan={() => open('plan')} /> : person.jobTitle} />
         <TwoColumns
           main={detail ? <Obligations name={name} detail={detail} onPanel={open} /> : <EmptyState title={t('Mandatory trainings')} text={t('The mandatory trainings of this person are not in the demo data.')} />}
-          side={<Details view={view} />}
+          side={<Details view={view} unitPath={unitPath} />}
         />
       </Stack>
-      {detail && <CompliancePanels record={detail} referenceDate={view.referenceDate} panel={panel} pick={pick} close={() => setPanel(null)} />}
+      {detail && <CompliancePanels record={detail} referenceDate={view.referenceDate} panel={panel} pick={pick} close={() => setPanel(null)} coursePath={paths.training.course} />}
     </>
   )
 }
 
-function NotFound({ unitId }: { unitId: string }) {
+function NotFound({ unitId }: { unitId: string | undefined }) {
   const { t } = useI18n()
   return (
     <Stack gap={24}>
-      <BackLink to={paths.training.businessUnit(unitId)}>{t('Business unit')}</BackLink>
+      <BackLink to={unitId ? paths.training.businessUnit(unitId) : paths.training.businessUnits}>{unitId ? t('Business unit') : t('Business units')}</BackLink>
       <EmptyState title={t('Person not found')} text={t('This person is not active in the selected calculation.')} />
     </Stack>
   )
@@ -124,7 +126,7 @@ function PersonSkeleton() {
 
 export default function BusinessUnitPerson() {
   const { t } = useI18n()
-  const { unitId = '', personId = '' } = useParams()
+  const { unitId, personId = '' } = useParams()
   const person = useTrainingPerson(personId)
   const name = person.data?.person.name
   return (

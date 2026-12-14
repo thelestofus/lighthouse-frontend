@@ -9,7 +9,7 @@ import styles from './Policy.module.css'
 
 export const SECTION_LIMIT = 8000
 const CATALOG = 'catalog'
-const VARIABLES = ['{{role}}', '{{decisionStage}}', '{{actionTools}}', '{{maxTableRows}}', '{{chartTool}}']
+const VARIABLES = ['{{role}}', '{{decisionStage}}', '{{actionTools}}', '{{maxTableRows}}', '{{chartTool}}', '{{reportTool}}']
 
 const TITLES: Record<string, string> = {
   identity: 'Identity',

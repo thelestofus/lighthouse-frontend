@@ -5,6 +5,7 @@ import { ASSISTANT } from '../../app/paths'
 import { useVoiceCapture } from '../../hooks/useVoiceCapture'
 import type { Utterance } from '../../hooks/useVoiceCapture'
 import { useI18n } from '../../i18n/useI18n'
+import { answerSpeech } from '../../lib/answerSpeech'
 import { prepareSpeech, speak, spokenText, stopSpeaking } from '../../lib/speech'
 import { ACKNOWLEDGEMENTS, acknowledgementFor, addressed, fixedCommandOf, voiceLangOf } from '../../lib/voiceCommands'
 import type { FixedCommand, VoiceLang } from '../../lib/voiceCommands'
@@ -49,8 +50,10 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
   const bridge = useRef<AssistantBridge | null>(null)
   const paused = useRef(false)
   const awaitingAnswer = useRef(false)
+  const narration = useRef<ReturnType<typeof answerSpeech> | null>(null)
   const lastAnswer = useRef<readonly string[]>([])
-  const queue = useRef(Promise.resolve())
+  const revision = useRef(0)
+  const transcription = useRef<AbortController | null>(null)
   const talkTimer = useRef(0)
   const stopTalking = useRef<() => void>(() => undefined)
 
@@ -62,36 +65,47 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
     [t],
   )
 
-  useEffect(() => () => window.clearTimeout(talkTimer.current), [])
+  const silence = useCallback(() => {
+    revision.current += 1
+    awaitingAnswer.current = false
+    narration.current?.cancel()
+    narration.current = null
+    transcription.current?.abort()
+    transcription.current = null
+    window.clearTimeout(talkTimer.current)
+    stopSpeaking()
+  }, [])
+
+  useEffect(() => silence, [silence])
 
   const say = useCallback(
     async (phase: VoicePhase, text: string, detail = text) => {
       if (talkingRef.current) return
+      const started = ++revision.current
       show(phase, detail)
       if (voiceLang) await speak(text, voiceLang)
+      if ((phase === 'speaking' || phase === 'heard') && started === revision.current) show('listening')
     },
     [show, voiceLang],
   )
 
   const askAssistant = (question: string) => {
+    silence()
     awaitingAnswer.current = true
     if (voiceLang) void say('asking', acknowledgementFor(voiceLang, Date.now()), question)
     else show('asking', question)
     if (bridge.current) bridge.current.ask(question)
-    else navigate(ASSISTANT[role], { state: { question } })
+    else navigate(ASSISTANT[role], { state: { question, spoken: true } })
   }
 
   const runFixed = (command: FixedCommand) => {
     if (paused.current && command !== 'resume' && command !== 'turnOff') return
     const actions: Record<FixedCommand, () => void> = {
-      stop: () => {
-        stopSpeaking()
-        show('listening')
-      },
+      stop,
       help: () => setHelpOpen(true),
       pause: () => {
         paused.current = true
-        stopSpeaking()
+        silence()
         show('paused')
       },
       resume: () => {
@@ -99,7 +113,10 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
         show('listening')
       },
       turnOff: () => disable(),
-      readAll: () => void say('speaking', spokenText(lastAnswer.current, true)),
+      readAll: () => {
+        silence()
+        narrate(lastAnswer.current, true)
+      },
     }
     actions[command]()
   }
@@ -112,46 +129,63 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
 
   const route = (text: string, language: VoiceLang) => {
     const call = addressed(text)
-    if (call?.text === '') void say('heard', t('Yes?'))
-    else if (call) handleText(call.text, call.lang)
-    else handleText(text, language)
+    if (call === '') void say('heard', t('Yes?'))
+    else handleText(call ?? text, language)
   }
 
-  const handleUtterance = (utterance: Utterance) => {
+  const handleUtterance = async (utterance: Utterance) => {
     if (!voiceLang) return
-    const language = voiceLang
-    queue.current = queue.current.then(async () => {
-      const shown = !paused.current
-      if (shown) show('transcribing')
-      try {
-        const vocabulary = screenVocabulary(document)
-        const text = await transcribe(utterance.audio, 'auto', vocabulary)
-        if (text !== '' && !echoesVocabulary(text, vocabulary)) route(text, language)
-        else if (shown) show('listening')
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 429) show('unavailable', t('Too many requests. Try again in {0} seconds.', error.retryAfterSeconds ?? 60))
-        else if (error instanceof ApiError && error.status === 400) show('missed')
-        else show('unavailable')
-      }
-    })
+    transcription.current?.abort()
+    const controller = new AbortController()
+    transcription.current = controller
+    const shown = !paused.current
+    if (shown) show('transcribing')
+    try {
+      const vocabulary = screenVocabulary(document)
+      const text = await transcribe(utterance.audio, 'auto', vocabulary, controller.signal)
+      if (controller.signal.aborted) return
+      if (text !== '' && !echoesVocabulary(text, vocabulary)) route(text, voiceLang)
+      else if (shown) show('listening')
+    } catch (error) {
+      if (controller.signal.aborted) return
+      if (error instanceof ApiError && error.status === 429) show('unavailable', t('Too many requests. Try again in {0} seconds.', error.retryAfterSeconds ?? 60))
+      else if (error instanceof ApiError && error.status === 400) show('missed')
+      else show('unavailable')
+    } finally {
+      if (transcription.current === controller) transcription.current = null
+    }
   }
 
   const visible = usePageVisible()
   const capture = useVoiceCapture({ active: enabled && visible && talking && voiceLang !== null && !setupOpen, onUtterance: handleUtterance })
-  const { flush } = capture
+  const { flush, discard } = capture
+
+  const interrupt = useCallback(() => {
+    if (!enabled) return
+    silence()
+    discard?.()
+    talkingRef.current = false
+    setTalking(false)
+    if (enabled && voiceLang) show(paused.current ? 'paused' : 'listening')
+  }, [silence, discard, enabled, voiceLang, show])
+
+  const stop = useCallback(() => {
+    if (bridge.current?.cancel) bridge.current.cancel()
+    else interrupt()
+  }, [interrupt])
 
   const changeTalking = useCallback(
     (next: boolean) => {
+      if (next) stop()
       talkingRef.current = next
       setTalking(next)
       window.clearTimeout(talkTimer.current)
       if (next) {
-        stopSpeaking()
         talkTimer.current = window.setTimeout(() => stopTalking.current(), MAX_TALK_MS)
       }
       show('listening')
     },
-    [show],
+    [show, stop],
   )
 
   useEffect(() => {
@@ -171,12 +205,10 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
 
   const disable = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY)
-    stopSpeaking()
-    talkingRef.current = false
-    setTalking(false)
+    interrupt()
     setHelpOpen(false)
     setEnabled(false)
-  }, [])
+  }, [interrupt])
 
   const showRef = useRef(show)
 
@@ -190,7 +222,7 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
     if (!voiceLang) update('language')
     else if (capture.status === 'starting') update('starting')
     else if (capture.status === 'live') update(paused.current ? 'paused' : 'listening')
-    else if (capture.status === 'idle') update('listening')
+    else if (capture.status === 'idle' && !transcription.current && !awaitingAnswer.current) update('listening')
     else if (capture.status === 'blocked' || capture.status === 'denied' || capture.status === 'unsupported') update(capture.status)
   }, [enabled, voiceLang, capture.status])
 
@@ -201,12 +233,24 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
     return () => window.removeEventListener('pointerdown', resume)
   }, [capture])
 
+  const narrate = useCallback((paragraphs: readonly string[], final: boolean) => {
+    if (!voiceLang || talkingRef.current || paused.current) return
+    narration.current ??= answerSpeech(voiceLang, (text) => show('speaking', text), () => {
+      narration.current = null
+      show('listening')
+    })
+    narration.current.update(paragraphs, final)
+  }, [show, voiceLang])
+
   const value = useMemo<Voice>(
     () => ({
       enabled,
       status,
       hearing: capture.hearing,
       talking,
+      busy: enabled && (talking || ['transcribing', 'asking', 'speaking', 'heard'].includes(status.phase)),
+      interrupt,
+      stop,
       talk: () => {
         if (talkingRef.current) stopTalking.current()
         else changeTalking(true)
@@ -230,19 +274,22 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
           if (bridge.current === next) bridge.current = null
         }
       },
+      assistantDraft: (paragraphs) => {
+        if (enabled && awaitingAnswer.current) narrate(paragraphs, false)
+      },
       assistantAnswered: (paragraphs) => {
         if (!enabled || !awaitingAnswer.current) return
         awaitingAnswer.current = false
         if (paragraphs === null) {
+          silence()
           void say('missed', t('The assistant could not answer. Nothing was changed.'))
           return
         }
         lastAnswer.current = paragraphs
-        const first = spokenText(paragraphs, false)
-        void say('speaking', first).then(() => show('listening'))
+        narrate(paragraphs, true)
       },
     }),
-    [enabled, status, capture.hearing, talking, changeTalking, helpOpen, setupOpen, disable, say, show, t],
+    [enabled, status, capture.hearing, talking, changeTalking, interrupt, stop, helpOpen, setupOpen, disable, say, narrate, silence, t],
   )
 
   return <VoiceContext.Provider value={value}>{children}</VoiceContext.Provider>

@@ -48,6 +48,20 @@ describe('LiveBrief', () => {
     expect(screen.getByText(NOTE)).toBeInTheDocument()
   })
 
+  it('names a course that is both PIFOR and mandatory', async () => {
+    const records: BriefRecords = { ...RECORDS, obligation: { kind: 'PIFOR + Mandatory', dueDate: '2021-08-12', completedOn: '2021-08-03' } }
+    await renderWithProviders(<LiveBrief subject={SUBJECT} records={records} insight={resource('error')} note={NOTE} />)
+    expect(screen.getByText('PIFOR + Mandatory, due 12/08/2021')).toBeInTheDocument()
+    expect(screen.getByText('03/08/2021')).toBeInTheDocument()
+  })
+
+  it('links the person when their page is known', async () => {
+    await renderWithProviders(<LiveBrief subject={SUBJECT} records={RECORDS} insight={resource('error')} note={NOTE} personPath="/training/people/vasco.henriques" />)
+    const link = screen.getByRole('link', { name: 'Vasco Henriques' })
+    expect(link).toHaveAttribute('href', '/training/people/vasco.henriques')
+    expect(link.parentElement).toHaveTextContent('Other requests from Vasco Henriques')
+  })
+
   it('keeps the records and says the AI is unavailable when the brief fails', async () => {
     await renderWithProviders(<LiveBrief subject={SUBJECT} records={RECORDS} insight={resource('error')} note={NOTE} />)
     expect(screen.getByText('Requested cost')).toBeInTheDocument()

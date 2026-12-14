@@ -3,14 +3,18 @@ import { Link } from 'react-router'
 import { paths } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
+import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
+import { ReportsTab } from '../../components/Reports/ReportsTab'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
+import { Tabs } from '../../components/Tabs/Tabs'
 import { Toast } from '../../components/Toast/Toast'
 import { useManagerActions } from '../../hooks/useManagerActions'
 import { useTeam } from '../../hooks/useTeam'
 import { useI18n } from '../../i18n/useI18n'
+import type { ReportId } from '../../services/types/analytics'
 import type { ManagerActions, Team as TeamData } from '../../services/types/manager'
 import { ActionModals } from './ActionModals'
 import type { ActionKind, ActionTarget } from './ActionModals'
@@ -20,12 +24,17 @@ import type { TeamPanel } from './TeamPanels'
 import { BulkBar, StateChips, TeamTable, useTeamTable } from './TeamTable'
 import styles from './Team.module.css'
 
+type TeamTab = 'reports' | 'analytics'
+
+const REPORTS: readonly ReportId[] = ['team_overview', 'learning_activity']
+
 function TeamContent({ team, actions }: { team: TeamData; actions: ManagerActions }) {
   const { t, fmt } = useI18n()
   const { table, columns } = useTeamTable(team)
   const [panel, setPanel] = useState<TeamPanel | null>(null)
   const [modal, setModal] = useState<ActionKind | null>(null)
   const [toast, setToast] = useState('')
+  const [tab, setTab] = useState<TeamTab>('reports')
   const nonCompliant = team.stateCounts[0]?.count ?? 0
 
   const chosen = team.rows.filter((row) => table.isSelected(row.id))
@@ -50,18 +59,25 @@ function TeamContent({ team, actions }: { team: TeamData; actions: ManagerAction
           </>
         }
       />
-      <section aria-label={t('Direct reports')} className={styles.section}>
-        <StateChips team={team} table={table} />
-        <TeamTable team={team} table={table} columns={columns} />
-        {table.selectedCount > 0 && !modal && (
-          <BulkBar table={table} onRecommend={() => setModal('rec')} onAssign={() => setModal('assign')} />
+      <Stack gap={24}>
+        <Tabs items={[{ key: 'reports', label: t('Direct reports') }, { key: 'analytics', label: t('Analytics') }]} active={tab} onSelect={(key) => setTab(key === 'analytics' ? 'analytics' : 'reports')} />
+        {tab === 'analytics' ? (
+          <ReportsTab ids={REPORTS} />
+        ) : (
+          <section aria-label={t('Direct reports')} className={styles.section}>
+            <StateChips team={team} table={table} />
+            <TeamTable team={team} table={table} columns={columns} />
+            {table.selectedCount > 0 && !modal && (
+              <BulkBar table={table} onRecommend={() => setModal('rec')} onAssign={() => setModal('assign')} />
+            )}
+            <div className={styles.elsewhere}>
+              <Link to={paths.manager.person('outside')} className={styles.elsewhereLink}>
+                {t('Looking for someone else?')}
+              </Link>
+            </div>
+          </section>
         )}
-        <div className={styles.elsewhere}>
-          <Link to={paths.manager.person('outside')} className={styles.elsewhereLink}>
-            {t('Looking for someone else?')}
-          </Link>
-        </div>
-      </section>
+      </Stack>
       <TeamPanels team={team} panel={panel} close={() => setPanel(null)} />
       <ActionModals kind={modal} targets={targets} showTargets actions={actions} onClose={() => setModal(null)} onDone={done} />
       <Toast open={toast !== ''} dismissible onClose={() => setToast('')}>

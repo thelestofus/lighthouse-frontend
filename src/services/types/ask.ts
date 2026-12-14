@@ -46,7 +46,7 @@ export interface ApiOtherProposal {
   type: 'ACCEPT_RECOMMENDATIONS' | 'CERTIFICATION_REVIEW' | 'PAID_REQUEST_REVIEW'
 }
 
-export const CHART_TYPES = ['bar', 'column', 'stacked_bar', 'line', 'area', 'heatmap', 'scatter', 'funnel', 'treemap', 'sankey', 'segmented', 'kpi'] as const
+export const CHART_TYPES = ['bar', 'column', 'stacked_bar', 'stacked_column', 'line', 'area', 'heatmap', 'scatter', 'funnel', 'treemap', 'sankey', 'segmented', 'kpi'] as const
 
 export type ChartType = (typeof CHART_TYPES)[number]
 
@@ -60,6 +60,7 @@ export interface ApiChart {
   id: string
   type: ChartType
   title: string
+  note?: string
   unit: ChartUnit
   x: string
   y: string[]
@@ -146,7 +147,7 @@ export interface AskedReply {
   turnId: string | null
 }
 
-export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'build_chart' | 'other'
+export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'build_chart' | 'build_report' | 'other'
 
 export type AskOutcome = 'success' | 'rejected' | 'failed'
 

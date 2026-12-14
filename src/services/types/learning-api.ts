@@ -105,6 +105,7 @@ export interface ApiCourse {
   active: boolean
   url: string | null
   version: number
+  cover?: string | null
 }
 
 export interface ApiCourseCommand {

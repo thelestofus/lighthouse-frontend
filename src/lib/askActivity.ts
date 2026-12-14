@@ -16,7 +16,3 @@ export function groupActivity(steps: readonly AskProgress[]): ActivityGroup[] {
     return [...groups, { activity: step.activity, outcome: step.outcome, count: 1, elapsedMs: step.elapsedMs }]
   }, [])
 }
-
-export function wholeSeconds(ms: number): number {
-  return Math.max(0, Math.round(ms / 1000))
-}

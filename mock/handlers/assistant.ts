@@ -57,10 +57,6 @@ function commandOf(body: Buffer): AskCommand | null {
   }
 }
 
-function pause(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
 function answerOf(role: string, question: string): Record<string, unknown> {
   const body = {
     investigationId: crypto.randomUUID(),
@@ -102,6 +98,12 @@ function pageOf(items: MockConversation[], request: MockRequest): MockReply {
 
 function routesOf(role: string): MockRoute[] {
   const conversations = new Map<string, MockConversation>()
+  const pending = new Map<string, () => void>()
+
+  const cancel = (request: MockRequest): MockReply => {
+    pending.get(request.params.id ?? '')?.()
+    return { status: 204 }
+  }
 
   const remember = (command: AskCommand, answer: unknown): string => {
     const now = new Date().toISOString()
@@ -121,7 +123,17 @@ function routesOf(role: string): MockRoute[] {
     if (command.conversationId !== null && !conversations.has(command.conversationId)) return { status: 404, body: 'Conversation not found.' }
     if (/\bbusy\b/i.test(command.question)) return { status: 429, body: 'The assistant is busy. Try again later.', headers: { 'Retry-After': String(BUSY_RETRY_SECONDS) } }
     if (/\bunavailable\b/i.test(command.question)) return { status: 503, body: 'The assistant is not available right now.' }
-    if (/\bslow\b/i.test(command.question)) await pause(SLOW_MS)
+    if (/\bslow\b/i.test(command.question)) {
+      const cancelled = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), SLOW_MS)
+        pending.set(request.correlationId, () => {
+          clearTimeout(timer)
+          resolve(true)
+        })
+      })
+      pending.delete(request.correlationId)
+      if (cancelled) return { status: 204 }
+    }
     const answer = answerOf(role, command.question)
     return { status: 200, body: { ...answer, conversationId: remember(command, answer) } }
   }
@@ -134,6 +146,7 @@ function routesOf(role: string): MockRoute[] {
   }
 
   return [
+    { method: 'POST', pattern: '/api/learning/assistant/questions/:id/cancel', roles: [role], handle: cancel },
     { method: 'POST', pattern: '/api/learning/assistant/questions', roles: [role], handle: ask },
     { method: 'GET', pattern: '/api/learning/assistant/conversations', roles: [role], handle: list },
     { method: 'GET', pattern: '/api/learning/assistant/conversations/:id', roles: [role], handle: read },

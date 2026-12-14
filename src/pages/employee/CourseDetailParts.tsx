@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { paths } from '../../app/paths'
 import { Button } from '../../components/Button/Button'
-import { Cover } from '../../components/Cover/Cover'
+import { CourseCover } from '../../components/Cover/CourseCover'
 import { Facts, Grid, Muted, SideCard } from '../../components/Layout/Blocks'
 import { Section } from '../../components/Layout/Section'
 import { NumButton } from '../../components/NumButton/NumButton'
@@ -53,7 +53,7 @@ export function AboutSection({ record, course }: { record: CoursePersonalRecord;
       <div className={styles.stackLeft}>
         <Tag tone="ai">{t('Generated, to review')}</Tag>
         <p className={styles.lead}>{t(record.description.text)}</p>
-        <p className={styles.aboutNote}>{t('The catalogue has no description, so Lighthouse wrote this from the title. Training has not reviewed it yet.')}</p>
+        <p className={styles.aboutNote}>{t('The catalogue has no description, so Rocky wrote this from the title. Training has not reviewed it yet.')}</p>
         <div className={styles.skills}>
           <span className={styles.skillsLabel}>{label}</span>
           {record.description.skills.map((skill) => (
@@ -108,7 +108,7 @@ export function CatalogueAboutSection({ course, catalogueDescription }: { course
       <div className={styles.stackLeft}>
         <Tag tone="ai">{t('Generated, to review')}</Tag>
         <p className={styles.lead}>{generated.text}</p>
-        <p className={styles.aboutNote}>{t('The catalogue has no description, so Lighthouse wrote this from the title. Training has not reviewed it yet.')}</p>
+        <p className={styles.aboutNote}>{t('The catalogue has no description, so Rocky wrote this from the title. Training has not reviewed it yet.')}</p>
       </div>
     </Section>
   )
@@ -237,7 +237,7 @@ export function SimilarCard({ course, enrolled, onEnrol }: { course: CatalogueCo
   const { t } = useI18n()
   return (
     <div className={styles.simCard}>
-      <Cover provider={course.provider} ratio="5 / 2" radius={0} />
+      <CourseCover course={course} ratio="5 / 2" radius={0} />
       <div className={styles.simBody}>
         <h3 className={styles.simTitle}>
           <Link to={paths.employee.course(course.id)}>{course.title}</Link>

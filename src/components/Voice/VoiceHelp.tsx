@@ -7,7 +7,7 @@ import styles from './Voice.module.css'
 const ANYWHERE: readonly (readonly [string, string])[] = [
   ['Press the mic', 'Starts recording: talk freely in English or Portuguese'],
   ['Press the mic again', 'Sends what you said to the assistant. Recording also stops after 1 minute'],
-  ['“Stop”, “cancel”', 'Stops reading'],
+  ['“Stop”, “cancel”', 'Stops the current answer and keeps the conversation'],
   ['“Read all”', 'Reads the whole last answer'],
 ]
 

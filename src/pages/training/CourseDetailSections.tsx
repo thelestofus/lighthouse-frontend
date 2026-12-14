@@ -220,7 +220,7 @@ export function ActivitySection({ detail }: { detail: CourseAdminDetail }) {
 }
 
 function baselineItem(entry: CourseHistoryEntry, t: (key: string, ...values: (string | number)[]) => string): HistoryItem {
-  if (entry.kind === 'descriptionGenerated') return { when: '', who: t('Lighthouse AI, from the course data · Baseline import'), what: t('Description generated, to review'), state: entry.state }
+  if (entry.kind === 'descriptionGenerated') return { when: '', who: t('Rocky, from the course data · Baseline import'), what: t('Description generated, to review'), state: entry.state }
   if (entry.kind === 'piforLinked') return { when: '', who: t('PIFOR_Course_Mapping.csv · Baseline import'), what: t('Linked to PIFOR {0}', entry.code ?? ''), state: entry.state }
   return { when: '', who: t('Training_Catalogue.csv, row {0} · Baseline import', entry.row ?? ''), what: t('Added to the catalogue, active'), state: entry.state }
 }

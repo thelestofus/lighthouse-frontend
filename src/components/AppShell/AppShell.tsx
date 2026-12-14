@@ -76,7 +76,7 @@ export function AppShell({ role, person, children }: AppShellProps) {
         <div className={styles.topBar}>
           {role !== 'Admin' && (
             <Link to={ASSISTANT[role]} className={cx(styles.ask, 'quiet')}>
-              <Icon name="spark" size={18} strokeWidth={1.5} />
+              <Icon name="rocky" size={18} strokeWidth={1.5} />
               {t('Ask')}
             </Link>
           )}

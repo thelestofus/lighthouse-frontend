@@ -64,8 +64,8 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
   const conversations = useConversations()
   const local = useAskAssistant(conversations.reload)
   const shared = useAssistantSession()
-  const { turns, conversationId, openFailed, opening, ask, retry, startNew, open } = shared ?? local
-  useVoiceAssistant(shared ? null : (question) => void ask(question), turns)
+  const { turns, conversationId, openFailed, opening, ask, retry, startNew, open, cancel, cancelFailed } = shared ?? local
+  useVoiceAssistant(shared ? null : local)
   const onSharedAnswer = shared?.onAnswered
   const reloadConversations = conversations.reload
   useEffect(() => onSharedAnswer?.(reloadConversations), [onSharedAnswer, reloadConversations])
@@ -82,8 +82,13 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
   useEffect(() => {
     const question = questionFrom(state)
     if (question === '' || started.current) return
-    started.current = true
-    void ask(question)
+    let active = true
+    queueMicrotask(() => {
+      if (!active) return
+      started.current = true
+      void ask(question, state.spoken === true)
+    })
+    return () => { active = false }
   })
 
   return (
@@ -126,7 +131,7 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
               </div>
             )}
           </div>
-          <Composer placeholder={placeholder} disabled={busy || opening} onSubmit={(text) => void ask(text)} />
+          <Composer placeholder={placeholder} disabled={opening} cancelFailed={cancelFailed} onCancel={busy ? cancel : undefined} onSubmit={(text) => void ask(text)} />
         </div>
       </section>
     </div>

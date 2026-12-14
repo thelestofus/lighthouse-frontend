@@ -67,4 +67,9 @@ describe('Training RequestDetail', () => {
     expect(await screen.findByText('Request not found', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('No request has this ID.')).toBeInTheDocument()
   })
+
+  it('links the business unit of the request', async () => {
+    await renderDetail('R010')
+    expect(await screen.findByRole('link', { name: 'Business Development' }, { timeout: 3000 })).toHaveAttribute('href', '/training/business-units/Business%20Development')
+  })
 })

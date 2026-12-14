@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -103,12 +103,65 @@ afterEach(() => {
 })
 
 describe('Assistant activity in api mode', () => {
+  it.each(['button', 'Escape', 'send'])('interrupts a pending turn with %s and keeps the previous conversation', async (method) => {
+    const path = '/api/learning/assistant/questions'
+    const stream = streamed()
+    fetchMock.mockResolvedValueOnce(json({ ...answer, conversationId: 'c1' }))
+      .mockResolvedValueOnce(stream.response)
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(json({ ...answer, answer: 'Replacement result.', conversationId: 'c1' }))
+    const user = await ask('Employee', 'First question')
+    expect(await screen.findByText(/You have 3 overdue trainings/)).toBeInTheDocument()
+    const input = screen.getByRole('textbox')
+    await user.type(input, 'Discard this{Enter}')
+    await screen.findByRole('button', { name: 'Stop Rocky' })
+    stream.send({ type: 'delta', text: 'Partial result' })
+    expect(await screen.findByText('Partial result')).toBeInTheDocument()
+    const init = posts(path)[1][1]
+    const id = new Headers(init?.headers).get('X-Correlation-Id')
+    await user.type(input, 'Replacement')
+    if (method === 'button') await user.click(screen.getByRole('button', { name: 'Stop Rocky' }))
+    if (method === 'Escape') await user.keyboard('{Escape}')
+    expect(input).toHaveValue('Replacement')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Replacement result.')).toBeInTheDocument()
+    expect(init?.signal?.aborted).toBe(true)
+    expect(posts(`${path}/${id}/cancel`)).toHaveLength(1)
+    expect(JSON.parse(String(posts(path)[2][1]?.body))).toEqual({ question: 'Replacement', conversationId: 'c1' })
+    await act(async () => {
+      stream.send(progress('run_sql', 'success', 4200))
+      stream.send({ ...answer, type: 'answer', answer: 'Stale result.', conversationId: 'wrong' })
+      stream.end()
+    })
+    expect(screen.queryByText('Discard this')).toBeNull()
+    expect(screen.queryByText('Partial result')).toBeNull()
+    expect(screen.queryByText('Stale result.')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByText('First question')).toBeInTheDocument()
+  })
+
+  it('renders Markdown as text arrives and replaces the draft with the final answer', async () => {
+    const stream = streamed()
+    fetchMock.mockResolvedValueOnce(stream.response)
+    await ask('Employee', 'What is overdue?')
+    stream.send({ type: 'delta', text: 'You have **3' })
+    expect(await screen.findByText('Writing the answer')).toBeInTheDocument()
+    stream.send({ type: 'delta', text: '** overdue trainings.' })
+    expect((await screen.findByText('3')).tagName).toBe('STRONG')
+    expect(screen.queryByText('How I got this')).toBeNull()
+    stream.send({ type: 'answer', ...answer, conversationId: 'c1' })
+    stream.end()
+    expect(await screen.findByText('You have 3 overdue trainings.')).toBeInTheDocument()
+    expect(screen.queryByText('Writing the answer')).toBeNull()
+    expect(screen.queryByText('3')).toBeNull()
+  })
+
   it('asks for a stream and shows each real step as it arrives, grouping repeats', async () => {
     const stream = streamed()
     fetchMock.mockResolvedValueOnce(stream.response)
     await ask('Employee', 'What is overdue?')
     expect(await screen.findByText('Question sent')).toBeInTheDocument()
-    expect(stepTexts()).toEqual(['Question sent'])
+    expect(stepTexts()).toEqual(['Question sent', 'Working…'])
     const [, init] = posts('/api/learning/assistant/questions')[0] ?? []
     expect(new Headers(init?.headers).get('Accept')).toBe('application/x-ndjson, application/json')
 
@@ -119,7 +172,7 @@ describe('Assistant activity in api mode', () => {
     stream.send(progress('run_sql', 'rejected', 2100))
     stream.send(progress('run_sql', 'success', 3400))
     expect(await screen.findByText('Query finished')).toBeInTheDocument()
-    expect(stepTexts()).toEqual(['Question sent', 'Sources identified0 s', 'Structure checked×22 s', 'Query refused2 s', 'Query finished3 s'])
+    expect(stepTexts()).toEqual(['Question sent', 'Sources identified0.4 s', 'Structure checked×21.6 s', 'Query refused2.1 s', 'Query finished3.4 s', 'Working…'])
     expect(screen.getByRole('status')).toHaveTextContent('Looking through your data')
   })
 
@@ -137,9 +190,12 @@ describe('Assistant activity in api mode', () => {
 
     expect(await screen.findByText('You have 3 overdue trainings.')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    const toggle = screen.getByText('View activity · 20 s')
+    const toggle = screen.getByText('Answered in 20.4 s · 1 step')
+    expect(toggle.closest('details')).not.toHaveAttribute('open')
+    expect(toggle.compareDocumentPosition(screen.getByText('You have 3 overdue trainings.')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await user.click(toggle)
-    expect(stepTexts()).toEqual(['Question sent', 'Query finished1 s'])
+    expect(toggle.closest('details')).toHaveAttribute('open')
+    expect(stepTexts()).toEqual(['Question sent', 'Query finished1.2 s'])
   })
 
   it('keeps the steps and the retry after a timeout in the stream', async () => {
@@ -152,7 +208,7 @@ describe('Assistant activity in api mode', () => {
     stream.end()
 
     expect(await screen.findByText('The assistant did not answer in time. Nothing was changed. Try again.')).toBeInTheDocument()
-    expect(stepTexts()).toEqual(['Question sent', 'Sources identified0 s', 'Query failed61 s'])
+    expect(stepTexts()).toEqual(['Question sent', 'Sources identified0.3 s', 'Query failed61.0 s'])
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('You have 3 overdue trainings.')).toBeInTheDocument()
   })
@@ -165,7 +221,18 @@ describe('Assistant activity in api mode', () => {
     stream.send(progress('build_chart', 'success', 2100))
     stream.send(progress('build_chart', 'failed', 3300))
     expect(await screen.findByText('Chart failed')).toBeInTheDocument()
-    expect(stepTexts()).toEqual(['Question sent', 'Chart refused1 s', 'Chart built2 s', 'Chart failed3 s'])
+    expect(stepTexts()).toEqual(['Question sent', 'Chart refused0.8 s', 'Chart built2.1 s', 'Chart failed3.3 s', 'Working…'])
+  })
+
+  it('names the report steps', async () => {
+    const stream = streamed()
+    fetchMock.mockResolvedValueOnce(stream.response)
+    await ask('Manager', 'Team dashboard')
+    stream.send(progress('build_report', 'rejected', 700))
+    stream.send(progress('build_report', 'success', 4200))
+    stream.send(progress('build_report', 'failed', 5100))
+    expect(await screen.findByText('Report failed')).toBeInTheDocument()
+    expect(stepTexts()).toEqual(['Question sent', 'Report refused0.7 s', 'Report built4.2 s', 'Report failed5.1 s', 'Working…'])
   })
 
   it('treats a stream that ends without an answer as unavailable', async () => {
@@ -176,7 +243,7 @@ describe('Assistant activity in api mode', () => {
     stream.end()
 
     expect(await screen.findByText('The assistant is not available right now. Nothing was changed. Try again in a moment.')).toBeInTheDocument()
-    expect(stepTexts()).toEqual(['Question sent', 'Sources identified0 s'])
+    expect(stepTexts()).toEqual(['Question sent', 'Sources identified0.3 s'])
   })
 })
 
@@ -254,6 +321,8 @@ describe('Assistant in api mode', () => {
   it('sends a manager reminder proposal after removing one person and editing the message', async () => {
     fetchMock.mockImplementation((url) => Promise.resolve(url === '/api/learning/reminders' ? json({ id: 'r1' }, 201) : json({ ...answer, proposal })))
     const user = await ask('Manager', 'Remind who has a course due by Friday')
+    expect(await screen.findByText('Prepared by Rocky · nothing is sent until you confirm')).toBeInTheDocument()
+    expect(posts('/api/learning/reminders')).toHaveLength(0)
     await user.click(await screen.findByRole('button', { name: 'Review and send' }))
     const dialog = await screen.findByRole('dialog', { name: 'Send a reminder' })
     await user.click(within(dialog).getByRole('button', { name: 'Remove Rui Duarte' }))

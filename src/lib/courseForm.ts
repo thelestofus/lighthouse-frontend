@@ -156,3 +156,9 @@ export function fieldProblems(values: CourseFormValues): FieldProblem[] {
 export function isLongCourse(minutes: number): boolean {
   return minutes > LONG_COURSE_MINUTES
 }
+
+const COMPLETE_FIELDS = ['title', 'provider', 'providerContentId', 'category', 'cost', 'url', 'description'] as const
+
+export function isCourseFormComplete(values: CourseFormValues): boolean {
+  return COMPLETE_FIELDS.every((field) => values[field].trim() !== '') && parseCourseForm(values).durationKnown && fieldProblems(values).length === 0
+}

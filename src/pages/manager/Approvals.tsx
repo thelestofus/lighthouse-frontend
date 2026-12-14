@@ -7,6 +7,7 @@ import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../co
 import type { Column, TableFilter } from '../../components/DataTable'
 import { Icon } from '../../components/Icon/Icon'
 import { PageHeader } from '../../components/Layout/PageHeader'
+import { ReportsTab } from '../../components/Reports/ReportsTab'
 import { Page } from '../../components/Page/Page'
 import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
@@ -17,12 +18,15 @@ import { useReviewer } from '../../hooks/useReviewer'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
 import { textSortValue } from '../../lib/sort'
+import type { ReportId } from '../../services/types/analytics'
 import type { ApprovalBucket, ApprovalRow, Approvals as ApprovalsData, EvidenceDocument } from '../../services/types/manager'
 import { EvidenceModal } from './EvidenceModal'
 import { sourceText } from './managerText'
 import styles from './Approvals.module.css'
 
-type Tab = ApprovalBucket | 'all'
+type Tab = ApprovalBucket | 'all' | 'analytics'
+
+const REPORTS: readonly ReportId[] = ['requests_pipeline']
 
 const STATUS_RANK: Record<string, number> = { 'Waiting for you': 1, 'Waiting for Training': 2, 'Waiting for Finance': 3, Approved: 4, 'Rejected by Manager': 5, 'Rejected by Training': 6, 'Rejected by Finance': 7 }
 const STATUSES = ['Waiting for you', 'Waiting for Training', 'Approved', 'Rejected by Training']
@@ -34,10 +38,11 @@ const FILTERS: readonly TableFilter<ApprovalRow>[] = [
 
 function TabBar({ data, tab, onSelect }: { data: ApprovalsData; tab: Tab; onSelect: (tab: Tab) => void }) {
   const { t } = useI18n()
-  const items: { key: Tab; label: string; count: number }[] = [
+  const items: { key: Tab; label: string; count?: number }[] = [
     { key: 'wait', label: t('Waiting for you'), count: data.waiting },
     { key: 'done', label: t('Decided'), count: data.decided },
     { key: 'all', label: t('All'), count: data.rows.length },
+    { key: 'analytics', label: t('Analytics') },
   ]
   return (
     <div role="group" aria-label={t('Show requests')} className={styles.tabs}>
@@ -46,7 +51,7 @@ function TabBar({ data, tab, onSelect }: { data: ApprovalsData; tab: Tab; onSele
         return (
           <button key={item.key} type="button" aria-pressed={on} className={cx(on ? styles.tabOn : cx('quiet', styles.tabOff), styles.tab)} onClick={() => onSelect(item.key)}>
             {item.label}
-            <span className={cx(styles.count, on ? styles.countOn : styles.countOff)}>{item.count}</span>
+            {item.count !== undefined && <span className={cx(styles.count, on ? styles.countOn : styles.countOff)}>{item.count}</span>}
           </button>
         )
       })}
@@ -164,7 +169,7 @@ function ApprovalsContent({ data }: { data: ApprovalsData }) {
       />
       <section aria-label={t('Requests')} className={styles.section}>
         <TabBar data={data} tab={tab} onSelect={setTab} />
-        <ApprovalsTable key={tab} rows={rows} manager={manager} onOpen={setDocument} />
+        {tab === 'analytics' ? <ReportsTab ids={REPORTS} /> : <ApprovalsTable key={tab} rows={rows} manager={manager} onOpen={setDocument} />}
       </section>
       <EvidenceModal document={document} intro={intro} onDownload={download} onClose={() => setDocument(null)} />
       {notice}

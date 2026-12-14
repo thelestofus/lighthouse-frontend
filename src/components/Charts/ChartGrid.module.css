@@ -1,0 +1,31 @@
+.container {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.cell {
+  display: grid;
+  min-width: 0;
+}
+
+@container (min-width: 52rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

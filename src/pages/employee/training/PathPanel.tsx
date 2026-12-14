@@ -37,7 +37,7 @@ function useCourseColumns(): Column<PathModule>[] {
       render: (module) => (
         <>
           <CellLink to={paths.employee.course(module.courseId)}>{module.title}</CellLink>
-          <CellSub>{module.code}</CellSub>
+          <CellSub>{module.code}{module.mandatory === false && ' · ' + t('Optional')}</CellSub>
         </>
       ),
       sortValue: (module) => module.number,
@@ -92,7 +92,7 @@ function PathCourses({ path }: { path: LearningPath }) {
 
 export function PathPanel({ path, openEvidence }: { path: LearningPath; openEvidence: (evidenceId: string) => void }) {
   const { t, tr, fmt } = useI18n()
-  const next = path.modules.find((module) => module.completedOn === null)
+  const next = path.modules.find((module) => module.mandatory !== false && module.completedOn === null)
   return (
     <>
       <div className={styles.pathCard}>

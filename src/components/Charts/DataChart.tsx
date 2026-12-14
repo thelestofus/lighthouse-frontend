@@ -3,7 +3,7 @@ import type { ECharts } from 'echarts/core'
 import { useI18n } from '../../i18n/useI18n'
 import type { I18n } from '../../i18n/context'
 import { drawable, keyOf, numberOf } from '../../lib/answerCharts'
-import { TERMS } from '../../lib/answerTerms'
+import { CHART_LABELS, TERMS } from '../../lib/answerTerms'
 import { cellText, chartOption, chartSize } from '../../lib/chartOptions'
 import type { ChartTheme, ChartText, StatusTone } from '../../lib/chartOptions'
 import { csvBlob, toCsv } from '../../lib/csv'
@@ -11,13 +11,12 @@ import { cx } from '../../lib/cx'
 import { saveBlob } from '../../lib/fileDownload'
 import type { AnswerChart as Chart, ChartUnit } from '../../services/types/ask'
 import { Button } from '../Button/Button'
-import { StatTile } from '../Charts/StatTile'
 import { Icon } from '../Icon/Icon'
 import { VisuallyHidden } from '../Layout/Blocks'
 import { isStateKey, STATES } from '../StateBadge/StateBadge'
 import type { StateKey, StateTone } from '../StateBadge/StateBadge'
-import answerStyles from './AnswerContent.module.css'
-import styles from './AnswerChart.module.css'
+import { StatTile } from './StatTile'
+import styles from './DataChart.module.css'
 
 const NO_VALUE = '—'
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?$/
@@ -26,7 +25,7 @@ const CURRENCY = 'EUR'
 const MAX_KPIS = 8
 const PRINT_WIDTH = 600
 
-const loadRuntime = () => import('../Charts/echartsRuntime')
+const loadRuntime = () => import('./echartsRuntime')
 
 function stateOf(key: string): StateKey | null {
   if (isStateKey(key)) return key
@@ -50,6 +49,7 @@ function chartText({ t, fmt }: Pick<I18n, 't' | 'fmt'>, unit: ChartUnit): ChartT
       const state = stateOf(key)
       if (state) return t(state)
       if (TERMS[key]) return t(TERMS[key].label)
+      if (CHART_LABELS.has(key)) return t(key)
       if (ISO_DATE.test(key)) return fmt.date(key)
       return key === '' ? NO_VALUE : key
     },
@@ -168,7 +168,7 @@ function KpiRow({ chart }: { chart: Chart }) {
   const xIndex = chart.columns.indexOf(chart.x)
   const byColumn = chart.rows.length === 1 && chart.y.length > 1
   const tiles = byColumn
-    ? chart.y.map((name) => ({ label: name, value: numberOf(chart.rows[0][chart.columns.indexOf(name)]) }))
+    ? chart.y.map((name) => ({ label: text.label(name), value: numberOf(chart.rows[0][chart.columns.indexOf(name)]) }))
     : chart.rows.map((row) => ({ label: text.label(keyOf(row[xIndex])), value: numberOf(row[chart.columns.indexOf(chart.y[0])]) }))
   return (
     <div className={styles.kpis}>
@@ -179,11 +179,11 @@ function KpiRow({ chart }: { chart: Chart }) {
   )
 }
 
-function DataTable({ chart }: { chart: Chart }) {
+function ChartTable({ chart }: { chart: Chart }) {
   const text = useChartText(chart.unit)
   return (
-    <div className={answerStyles.tableWrap}>
-      <table className={answerStyles.table}>
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
         <caption><VisuallyHidden>{chart.title}</VisuallyHidden></caption>
         <thead>
           <tr>
@@ -197,7 +197,7 @@ function DataTable({ chart }: { chart: Chart }) {
             <tr key={rowIndex}>
               {row.map((cell, index) => {
                 const content = cellText(chart, index, cell, text)
-                if (index === 0) return <th key={index} scope="row" className={answerStyles.rowHead}>{content}</th>
+                if (index === 0) return <th key={index} scope="row" className={styles.rowHead}>{content}</th>
                 return <td key={index} className={cx(numberOf(cell) !== null && styles.number)}>{content}</td>
               })}
             </tr>
@@ -212,8 +212,17 @@ function exportCsv(chart: Chart) {
   saveBlob(csvBlob(toCsv(chart.columns, chart.rows.map((row) => row.map(keyOf)))), 'lighthouse-chart.csv')
 }
 
-export function AnswerChart({ chart }: { chart: Chart }) {
+function useShownChart(chart: Chart): Chart {
+  const { t, has } = useI18n()
+  return useMemo(() => {
+    const known = (text: string) => (has(text) ? t(text) : text)
+    return { ...chart, title: known(chart.title), ...(chart.note ? { note: known(chart.note) } : {}) }
+  }, [chart, t, has])
+}
+
+export function DataChart({ chart: source }: { chart: Chart }) {
   const { t } = useI18n()
+  const chart = useShownChart(source)
   const titleId = useId()
   const [showTable, setShowTable] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -240,7 +249,7 @@ export function AnswerChart({ chart }: { chart: Chart }) {
           {t('Export CSV')}
         </Button>
       </div>
-      {tableOpen && <DataTable chart={chart} />}
+      {tableOpen && <ChartTable chart={chart} />}
     </figure>
   )
 }

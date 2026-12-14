@@ -5,7 +5,7 @@ import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
 import { Button, buttonClass } from '../../components/Button/Button'
-import { Cover } from '../../components/Cover/Cover'
+import { CourseCover } from '../../components/Cover/CourseCover'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
@@ -70,7 +70,7 @@ function Header({ detail, enrolment, onRequest }: { detail: CourseDetailData; en
   return (
     <div className={styles.top}>
       <div className={styles.cover}>
-        <Cover provider={course.provider} radius={12} />
+        <CourseCover course={course} radius={12} />
       </div>
       <div className={styles.headline}>
         <PageHeader

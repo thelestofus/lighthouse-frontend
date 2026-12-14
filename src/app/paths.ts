@@ -2,7 +2,7 @@ import type { Role } from '../services/session'
 
 const id = (value: string): string => encodeURIComponent(value)
 
-export type TrainingTab = 'todo' | 'recommended' | 'path' | 'completed' | 'access'
+export type TrainingTab = 'todo' | 'recommended' | 'voluntary' | 'path' | 'completed' | 'access' | 'progress'
 
 export const paths = {
   signIn: '/sign-in',
@@ -32,6 +32,7 @@ export const paths = {
     businessUnits: '/training/business-units',
     businessUnit: (unitId: string) => `/training/business-units/${id(unitId)}`,
     businessUnitPerson: (unitId: string, personId: string) => `/training/business-units/${id(unitId)}/people/${id(personId)}`,
+    person: (personId: string) => `/training/people/${id(personId)}`,
     sync: '/training/sync',
     approvals: '/training/approvals',
     approval: (requestId: string) => `/training/approvals/${id(requestId)}`,

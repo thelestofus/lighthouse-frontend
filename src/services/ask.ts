@@ -48,7 +48,7 @@ export function replyFromApi(answer: ApiAssistantAnswer): AskReply {
 
 const QUESTIONS_PATH = '/api/learning/assistant/questions'
 const NDJSON = 'application/x-ndjson'
-const ACTIVITIES: readonly AskActivity[] = ['list_views', 'describe_view', 'run_sql', 'build_chart']
+const ACTIVITIES: readonly AskActivity[] = ['list_views', 'describe_view', 'run_sql', 'build_chart', 'build_report']
 const OUTCOMES: readonly AskOutcome[] = ['success', 'rejected', 'failed']
 
 function progressOf(event: Record<string, unknown>): AskProgress {
@@ -77,13 +77,29 @@ async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> 
   if (buffer.trim() !== '') yield buffer
 }
 
-async function readStream(response: Response, onProgress: (progress: AskProgress) => void, correlationId: string): Promise<AskedReply> {
+export type AskDraft = Pick<AskReply, 'paragraphs' | 'charts'>
+
+interface AskRequest {
+  id: string
+  signal: AbortSignal
+  onDraft?: (draft: AskDraft) => void
+}
+
+async function readStream(response: Response, onProgress: (progress: AskProgress) => void, correlationId: string, request?: AskRequest): Promise<AskedReply> {
   const fail = (status: number) => statusError(status, 'The assistant could not answer', QUESTIONS_PATH, correlationId)
   if (!response.body) throw fail(503)
+  let text = ''
+  let charts: AskDraft['charts'] = []
   try {
     for await (const line of lines(response.body)) {
+      request?.signal.throwIfAborted()
       const event = JSON.parse(line) as Record<string, unknown>
       if (event.type === 'progress') onProgress(progressOf(event))
+      if (event.type === 'delta' && typeof event.text === 'string' && request?.onDraft) {
+        text += event.text
+        if (event.charts) charts = chartsOf(event.charts)
+        request.onDraft({ paragraphs: text.split('\n'), charts })
+      }
       if (event.type === 'answer') return askedOf(event as unknown as ApiAskedAnswer)
       if (event.type === 'error') throw fail(typeof event.status === 'number' ? event.status : 503)
     }
@@ -99,20 +115,26 @@ function questionBody(question: string, conversationId: string | null, scenarioI
   return JSON.stringify({ question, ...(conversationId === null ? {} : { conversationId }), ...(scenarioId === null ? {} : { scenarioId }) })
 }
 
+export async function cancelQuestion(id: string): Promise<void> {
+  await apiFetch(`${QUESTIONS_PATH}/${id}/cancel`, { method: 'POST', timeoutMs: 2000 })
+}
+
 export async function askAssistant(
   question: string,
   conversationId: string | null,
   onProgress: (progress: AskProgress) => void = () => undefined,
   scenarioId: string | null = null,
+  request?: AskRequest,
 ): Promise<AskedReply> {
-  const correlationId = crypto.randomUUID()
+  const correlationId = request?.id ?? crypto.randomUUID()
   const response = await apiFetch(QUESTIONS_PATH, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: `${NDJSON}, application/json` },
     body: questionBody(question, conversationId, scenarioId),
     timeoutMs: ASSISTANT_TIMEOUT_MS,
+    signal: request?.signal,
     correlationId,
   })
   if (!response.headers.get('Content-Type')?.includes(NDJSON)) return askedOf((await response.json()) as ApiAskedAnswer)
-  return readStream(response, onProgress, correlationId)
+  return readStream(response, onProgress, correlationId, request)
 }

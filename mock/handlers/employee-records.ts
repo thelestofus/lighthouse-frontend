@@ -6,6 +6,7 @@ import { listCourses, sharedCourses } from './catalogue.ts'
 import type { MockCourse } from './catalogue.ts'
 import { sharedRequests } from './finance.ts'
 import type { LearningRequest } from './finance.ts'
+import { createPathRoutes } from './learning-paths.ts'
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'services', 'fixtures', 'employee')
 const ROLES = ['employee']
@@ -162,7 +163,7 @@ function formFile(body: string, name: string): StoredEvidence | null {
   return match ? { fileName: match[1], contentType: match[2] ?? 'application/octet-stream', content: match[3] } : null
 }
 
-function pathsOf(): unknown[] {
+function pathsOf() {
   const { paths: [learningPath] } = fixture<TrainingFixture>('my-training.json')
   const modules = learningPath.modules.map((module) => ({
     number: module.number,
@@ -370,7 +371,7 @@ export function createEmployeeRecordsRoutes(requests: LearningRequest[] = [], co
     },
     { method: 'POST', pattern: '/api/learning/certifications', roles: ROLES, handle: createCertification },
     { method: 'GET', pattern: '/api/learning/certifications/:id/evidence', roles: [...ROLES, 'manager'], handle: readEvidence },
-    { method: 'GET', pattern: '/api/learning/paths/mine', roles: ROLES, handle: () => ({ status: 200, body: pathsOf() }) },
+    ...createPathRoutes(courses, pathsOf()[0]),
     { method: 'GET', pattern: '/api/learning/platform-access/mine', roles: ROLES, handle: () => ({ status: 200, body: accessOf() }) },
   ]
 }

@@ -3,12 +3,14 @@ import { useAiDuplicates, useDescriptionSuggestion } from '../../hooks/useCourse
 import { problemOf } from '../../hooks/useFinanceDecision'
 import type { DecisionProblem } from '../../hooks/useFinanceDecision'
 import { useI18n } from '../../i18n/useI18n'
-import { fieldProblems, findDuplicates, isLongCourse, parseCourseForm } from '../../lib/courseForm'
+import { fieldProblems, findDuplicates, isCourseFormComplete, isLongCourse, parseCourseForm } from '../../lib/courseForm'
 import type { DuplicateMatch, FieldProblem, ParsedCourseForm } from '../../lib/courseForm'
 import { nextCourseId } from '../../services/catalogue-admin'
 import { dataSource } from '../../services/client'
-import { saveCourseForm, serverProblemsOf } from '../../services/course-form'
+import { blankToNull, saveCourseForm, serverProblemsOf } from '../../services/course-form'
 import type { CourseForm, CourseFormValues } from '../../services/types/training-admin'
+import { useCourseCover } from './useCourseCover'
+import type { CourseCoverState } from './useCourseCover'
 
 export type DescriptionTag = '' | 'generated' | 'suggested'
 
@@ -33,6 +35,8 @@ export interface CourseFormState {
   newCourseId: string
   durationHint: string
   changes: FormChange[]
+  cover: CourseCoverState
+  coverFailed: boolean
   setField: (field: keyof CourseFormValues, value: string) => void
   toggleActive: () => void
   dismissDuplicates: () => void
@@ -61,6 +65,7 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
   const [serverProblems, setServerProblems] = useState<FieldProblem[]>([])
   const [failure, setFailure] = useState<DecisionProblem | null>(null)
   const [newCourseId, setNewCourseId] = useState(form.nextCourseId)
+  const [coverFailed, setCoverFailed] = useState(false)
 
   const edit = form.mode === 'edit'
   const parsed = parseCourseForm(values)
@@ -69,6 +74,10 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
   const aiDuplicates = useAiDuplicates(parsed.title, form.candidates, form.courseId)
   const duplicates = parsed.title === dismissed ? [] : (aiDuplicates ?? findDuplicates(parsed.title, form.candidates, form.courseId))
   const describer = useDescriptionSuggestion()
+  const coverFacts = isCourseFormComplete(values)
+    ? { title: parsed.title, provider: values.provider.trim(), description: values.description.trim(), category: blankToNull(values.category), durationHours: parsed.minutes / 60 }
+    : null
+  const cover = useCourseCover(form.courseId, form.cover, coverFacts, form.courseId ?? newCourseId)
 
   const durationText = (source: ParsedCourseForm) => (source.durationKnown ? fmt.duration(source.minutes / 60) : t('missing'))
   const costText = (source: ParsedCourseForm, raw: string) => {
@@ -95,6 +104,7 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
   const changes = Object.keys(after)
     .filter((label) => after[label] !== before[label])
     .map((label) => ({ label: t(label), text: label === 'Description' ? t('new text') : `${shown(before[label])} → ${shown(after[label])}` }))
+  if (cover.change !== 'none') changes.push({ label: t('Cover image'), text: cover.change === 'replaced' ? t('new image') : t('removed') })
 
   const setField = (field: keyof CourseFormValues, value: string) => {
     setValues((previous) => ({ ...previous, [field]: value }))
@@ -169,8 +179,12 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     }
     setSaving(true)
     setFailure(null)
+    setCoverFailed(false)
     void saveCourseForm({ ...form, nextCourseId: newCourseId }, values)
-      .then(() => setSaved(true))
+      .then(async (course) => {
+        await cover.persist(course?.id ?? form.courseId ?? newCourseId).catch(() => setCoverFailed(true))
+        setSaved(true)
+      })
       .catch(rejected)
       .finally(() => setSaving(false))
   }
@@ -186,6 +200,8 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     setTitleNeeded(false)
     setServerProblems([])
     setFailure(null)
+    setCoverFailed(false)
+    cover.reset()
   }
 
   return {
@@ -204,6 +220,8 @@ export function useCourseFormState(form: CourseForm): CourseFormState {
     newCourseId,
     durationHint,
     changes,
+    cover,
+    coverFailed,
     setField,
     toggleActive: () => {
       setValues((previous) => ({ ...previous, active: !previous.active }))

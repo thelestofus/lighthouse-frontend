@@ -6,6 +6,7 @@ import { Button } from '../../components/Button/Button'
 import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../components/DataTable'
 import type { Column, FilterControl } from '../../components/DataTable'
 import { PageHeader } from '../../components/Layout/PageHeader'
+import { ReportsTab } from '../../components/Reports/ReportsTab'
 import { Page } from '../../components/Page/Page'
 import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
@@ -13,13 +14,15 @@ import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useTrainingApprovals } from '../../hooks/useTrainingApprovals'
 import { useI18n } from '../../i18n/useI18n'
 import { cx } from '../../lib/cx'
+import type { ReportId } from '../../services/types/analytics'
 import type { TrainingApprovalRow, TrainingApprovals } from '../../services/types/training-admin'
 import styles from './Approvals.module.css'
 
-type Tab = 'wait' | 'all'
+type Tab = 'wait' | 'all' | 'analytics'
 type Translate = ReturnType<typeof useI18n>['t']
 
 const SEARCH_KEYS = ['person', 'course', 'id'] as const
+const REPORTS: readonly ReportId[] = ['requests_pipeline']
 
 const dateKey = (iso: string): number => Number(iso.replaceAll('-', ''))
 
@@ -126,16 +129,17 @@ function RequestsTable({ data, rows, units, includeStatus, sortKey, caption }: R
 
 function Tabs({ tab, data, onSelect }: { tab: Tab; data: TrainingApprovals; onSelect: (tab: Tab) => void }) {
   const { t } = useI18n()
-  const items: { key: Tab; label: string; count: number }[] = [
+  const items: { key: Tab; label: string; count?: number }[] = [
     { key: 'wait', label: t('Waiting for Training'), count: data.waitingCount },
     { key: 'all', label: t('All requests'), count: data.rows.length },
+    { key: 'analytics', label: t('Analytics') },
   ]
   return (
     <div role="group" aria-label={t('Show requests')} className={styles.tabbar}>
       {items.map((item) => (
         <button key={item.key} type="button" aria-current={item.key === tab ? 'true' : undefined} className={cx(item.key === tab ? 'main' : 'quiet', styles.tab, item.key === tab && styles.tabActive)} onClick={() => onSelect(item.key)}>
           {item.label}
-          <span className={styles.count}>{item.count}</span>
+          {item.count !== undefined && <span className={styles.count}>{item.count}</span>}
         </button>
       ))}
     </div>
@@ -153,11 +157,9 @@ function ApprovalsContent({ data }: { data: TrainingApprovals }) {
       />
       <div className={styles.tables}>
         <Tabs tab={tab} data={data} onSelect={setTab} />
-        {tab === 'wait' ? (
-          <RequestsTable key="wait" data={data} rows={data.waiting} units={data.businessUnits.waiting} includeStatus={false} sortKey="since" caption={t('Requests waiting for Training')} />
-        ) : (
-          <RequestsTable key="all" data={data} rows={data.rows} units={data.businessUnits.all} includeStatus sortKey="req" caption={t('All requests')} />
-        )}
+        {tab === 'wait' && <RequestsTable key="wait" data={data} rows={data.waiting} units={data.businessUnits.waiting} includeStatus={false} sortKey="since" caption={t('Requests waiting for Training')} />}
+        {tab === 'all' && <RequestsTable key="all" data={data} rows={data.rows} units={data.businessUnits.all} includeStatus sortKey="req" caption={t('All requests')} />}
+        {tab === 'analytics' && <ReportsTab ids={REPORTS} />}
       </div>
     </>
   )

@@ -9,6 +9,7 @@ export interface CoverProps {
   provider: string
   ratio?: CoverRatio
   radius?: CoverRadius
+  image?: string | null
 }
 
 function providerClass(provider: string): string {
@@ -18,11 +19,11 @@ function providerClass(provider: string): string {
   return styles.fallback
 }
 
-export function Cover({ provider, ratio = '16 / 9', radius = 10 }: CoverProps) {
+export function Cover({ provider, ratio = '16 / 9', radius = 10, image = null }: CoverProps) {
   const shape = cx(ratio === '16 / 9' ? styles.wide : styles.banner, styles[`radius${radius}`])
   return (
     <div aria-hidden="true" className={cx(styles.cover, shape, providerClass(provider))}>
-      <Icon name="book" size={36} strokeWidth={1.3} />
+      {image ? <img src={image} alt="" className={styles.image} /> : <Icon name="book" size={36} strokeWidth={1.3} />}
     </div>
   )
 }

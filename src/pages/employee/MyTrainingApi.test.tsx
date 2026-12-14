@@ -64,13 +64,24 @@ describe('My training in api mode', () => {
     expect(screen.getByText('2 activities, counted once')).toBeInTheDocument()
   })
 
-  it('lists voluntary enrolments apart from the obligations, labelled voluntary', async () => {
+  it('keeps voluntary enrolments out of the mandatory tab', async () => {
     await renderAt('/employee/training')
-    const heading = await screen.findByRole('heading', { name: 'Voluntary enrolments' }, { timeout: 3000 })
-    const section = heading.parentElement as HTMLElement
-    expect(within(section).getByText('Free extra course')).toBeInTheDocument()
-    expect(within(section).getByText('Voluntary')).toBeInTheDocument()
-    expect(within(screen.getAllByRole('table')[0]).queryByText('Free extra course')).toBeNull()
+    const mandatory = await screen.findByRole('table', { name: 'Mandatory trainings to do' }, { timeout: 3000 })
+    expect(within(mandatory).queryByText('Free extra course')).toBeNull()
+    expect(screen.queryByRole('table', { name: 'Voluntary enrolments' })).toBeNull()
+    expect(screen.getByRole('link', { name: /^Voluntary enrolments\s*1$/ })).toHaveAttribute('href', '/employee/training/voluntary')
+  })
+
+  it('lists voluntary enrolments in their own tab, enrolled and outside compliance', async () => {
+    await renderAt('/employee/training/voluntary')
+    const table = await screen.findByRole('table', { name: 'Voluntary enrolments' }, { timeout: 3000 })
+    const row = within(table).getByText('Free extra course').closest('tr') as HTMLElement
+    expect(within(row).getByText('IFCAM')).toBeInTheDocument()
+    expect(within(row).getByText('03/12/2026')).toBeInTheDocument()
+    expect(within(row).getByText('2 h')).toBeInTheDocument()
+    expect(within(row).getByText('Enrolled')).toBeInTheDocument()
+    expect(screen.getByText('Free courses you joined yourself. They do not count for your compliance.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Provider')).toBeInTheDocument()
   })
 
   it('shows observed activity next to an Unknown licence without turning it into Active', async () => {

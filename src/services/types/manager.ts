@@ -109,7 +109,7 @@ export interface RecoveryStep {
   durationHours: number | null
 }
 
-export type ObligationKind = 'PIFOR' | 'Mandatory' | 'Certification'
+export type ObligationKind = 'PIFOR' | 'Mandatory' | 'PIFOR + Mandatory' | 'Certification'
 
 export interface Obligation {
   id: string
@@ -181,7 +181,7 @@ export interface PersonDetailRecord {
   platformNote?: string | null
 }
 
-export type ApiObligationKind = 'PIFOR' | 'MANDATORY' | 'CERTIFICATION'
+export type ApiObligationKind = 'PIFOR' | 'MANDATORY' | 'PIFOR_AND_MANDATORY' | 'CERTIFICATION'
 
 export interface ApiObligation {
   id: string

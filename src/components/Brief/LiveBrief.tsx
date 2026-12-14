@@ -5,6 +5,7 @@ import { REQUESTER } from '../../lib/briefFacts'
 import type { BriefRecords, BriefSubject } from '../../services/approval-brief'
 import { restoreNames } from '../../services/insights'
 import type { ApprovalBrief } from '../../services/types/insights'
+import { CellLink } from '../DataTable'
 import { Lines } from '../Layout/Blocks'
 import { Skeleton, SkeletonBar } from '../Skeleton/Skeleton'
 import styles from './LiveBrief.module.css'
@@ -14,14 +15,15 @@ export interface LiveBriefProps {
   records: BriefRecords
   insight: Resource<ApprovalBrief | null>
   note: string
+  personPath?: string
 }
 
 export function briefPending(insight: Resource<ApprovalBrief | null>): boolean {
   return insight.phase === 'waiting' || insight.phase === 'skeleton'
 }
 
-export function LiveBrief({ subject, records, insight, note }: LiveBriefProps) {
-  const { t, fmt } = useI18n()
+export function LiveBrief({ subject, records, insight, note, personPath }: LiveBriefProps) {
+  const { t, tr, fmt } = useI18n()
   const names = { [REQUESTER]: subject.person }
   const brief = insight.phase === 'ready' ? insight.data : null
   const failed = insight.phase === 'error'
@@ -32,12 +34,12 @@ export function LiveBrief({ subject, records, insight, note }: LiveBriefProps) {
     const course = byId.get(pick.courseId)
     return course ? [{ course, why: restoreNames(pick.why, names) }] : []
   })
-  const lines: { label: string; value: ReactNode }[] = [
+  const lines: { label: ReactNode; value: ReactNode }[] = [
     { label: t('Requested cost'), value: fmt.money(subject.costEur, 'EUR') },
     { label: t('Catalogue price'), value: records.cataloguePriceEur === null ? missing : fmt.money(records.cataloguePriceEur, 'EUR') },
     { label: t('Already assigned'), value: obligation ? t('{0}, due {1}', t(obligation.kind), fmt.date(obligation.dueDate)) : t('Not assigned') },
     { label: t('Completed this course'), value: obligation?.completedOn ? fmt.date(obligation.completedOn) : t('Not completed') },
-    { label: t('Other requests from {0}', subject.person), value: records.otherRequests.length === 0 ? t('None') : records.otherRequests.join(', ') },
+    { label: personPath ? tr('Other requests from {0}', <CellLink to={personPath}>{subject.person}</CellLink>) : t('Other requests from {0}', subject.person), value: records.otherRequests.length === 0 ? t('None') : records.otherRequests.join(', ') },
   ]
   return (
     <div className={styles.brief}>

@@ -357,6 +357,7 @@ export interface CourseForm {
   candidates: DuplicateCandidate[]
   pifor: CourseFormPifor | null
   version: number | null
+  cover?: string
 }
 
 export type ValidationState = 'Validated' | 'Pending' | 'Rejected'
@@ -476,6 +477,7 @@ export interface CertificationReview {
   referenceDate: string
   reviewer: string
   certificate: CertificateRow
+  personId: string | null
   cost: number
   request?: CertificationRequestLink | null
   windowDays: number

@@ -8,6 +8,7 @@ import { useSession } from '../../session/useSession'
 import { Button, ButtonLink } from '../Button/Button'
 import { Icon } from '../Icon/Icon'
 import { AIAnswer } from './AIAnswer'
+import assistantStyles from './Assistant.module.css'
 import { AnswerFeedback } from './AnswerFeedback'
 import { AnswerContent } from './AnswerContent'
 import answerStyles from './AnswerContent.module.css'
@@ -72,7 +73,7 @@ function ReportLink({ reply, report }: { reply: AskReply; report: string | null 
   )
 }
 
-function Answer({ reply, proposal, report }: { reply: AskReply; proposal?: Proposal; report: string | null }) {
+function Answer({ reply, proposal, report, feedback }: { reply: AskReply; proposal?: Proposal; report: string | null; feedback?: ReactNode }) {
   const { t, fmt } = useI18n()
   const trace = reply.evidence.map((item) => (item.sources.length > 0 ? t('{0} · {1} records', item.label, item.sources.length) : item.label))
   const scope = reply.dataAsOf ? t('Data as of {0}', fmt.date(reply.dataAsOf)) : t('Data date not available')
@@ -82,7 +83,7 @@ function Answer({ reply, proposal, report }: { reply: AskReply; proposal?: Propo
       <ReportLink reply={reply} report={report} />
     </>
   )
-  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} charts={reply.charts} />} blocks={blocks} trace={trace} scope={scope} />
+  return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} charts={reply.charts} />} blocks={blocks} trace={trace} scope={scope} feedback={feedback} />
 }
 
 function useReportPath(conversationId: string | null, turnId: string | undefined): string | null {
@@ -105,12 +106,16 @@ export function Turn({ turn, conversationId, proposal, onRetry }: TurnProps) {
   return (
     <div className={styles.turn}>
       <div className={styles.bubble}>{turn.question}</div>
-      {turn.status === 'asking' && <AskActivity log={turn.activity} phase="running" />}
+      {turn.status === 'asking' && <AskActivity log={turn.activity} phase={turn.draft ? 'writing' : 'running'} />}
+      {turn.status === 'asking' && turn.draft && (
+        <div className={assistantStyles.answer} aria-busy="true">
+          <AnswerContent lines={turn.draft.paragraphs} charts={turn.draft.charts} />
+        </div>
+      )}
       {turn.status === 'answered' && (
         <>
-          <Answer reply={turn.reply} proposal={proposal} report={report} />
-          {turn.turnId && !turn.stored && <AnswerFeedback turnId={turn.turnId} />}
           <AskActivity log={turn.activity} phase="done" />
+          <Answer reply={turn.reply} proposal={proposal} report={report} feedback={turn.turnId && !turn.stored ? <AnswerFeedback turnId={turn.turnId} /> : undefined} />
         </>
       )}
       {turn.status === 'failed' && (

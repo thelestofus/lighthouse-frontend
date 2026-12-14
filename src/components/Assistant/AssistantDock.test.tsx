@@ -6,7 +6,7 @@ import { AssistantDock } from './AssistantDock'
 import { AssistantSessionProvider } from './AssistantSessionProvider'
 
 vi.mock('../../services/client', async (original) => ({ ...(await original<typeof import('../../services/client')>()), dataSource: () => 'api' }))
-vi.mock('../Voice/voiceContext', async (original) => ({ ...(await original<typeof import('../Voice/voiceContext')>()), useVoice: () => ({ enabled: true }) }))
+vi.mock('../Voice/voiceContext', async (original) => ({ ...(await original<typeof import('../Voice/voiceContext')>()), useVoice: () => ({ enabled: true, registerAssistant: vi.fn(), interrupt: vi.fn() }) }))
 
 function renderDock(route = '/manager/team') {
   return renderWithProviders(
@@ -53,8 +53,8 @@ describe('AssistantDock', () => {
     expect(screen.getByRole('separator', { name: 'Resize the side chat' })).toBeInTheDocument()
   })
 
-  it('stays out of the way on Ask Lighthouse, where the conversation is the page', async () => {
+  it('stays out of the way on Ask Rocky, where the conversation is the page', async () => {
     await renderDock('/manager/assistant')
-    expect(screen.queryByRole('complementary', { name: 'Lighthouse side chat' })).toBeNull()
+    expect(screen.queryByRole('complementary', { name: 'Rocky side chat' })).toBeNull()
   })
 })

@@ -14,7 +14,7 @@ vi.mock('../../session/SessionProvider', async (original) => ({
 }))
 vi.mock('../../services/administration', async (original) => ({ ...(await original<object>()), ...service }))
 
-const TOOLS = ['list_views', 'describe_view', 'run_sql', 'get_evidence', 'build_chart']
+const TOOLS = ['list_views', 'describe_view', 'run_sql', 'get_evidence', 'build_chart', 'build_report']
 const SECTIONS = [
   { key: 'identity', title: 'Identity', condition: 'always', defaultText: 'You are Lighthouse.' },
   { key: 'catalog', title: 'Catalog', condition: 'run_sql', defaultText: '' },
@@ -47,7 +47,7 @@ describe('AI settings', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Employee' })).toBeInTheDocument()
     expect(service.policyFor).toHaveBeenCalledWith('employee')
     expect(screen.getByRole('button', { name: /^Employee/ })).toHaveAttribute('aria-current', 'true')
-    expect(screen.getByRole('switch', { name: 'Ask Lighthouse' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'Ask Rocky' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('default')
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Accept recommendations' })).toHaveAttribute('aria-checked', 'true')
@@ -58,6 +58,8 @@ describe('AI settings', () => {
     expect(screen.getByRole('switch', { name: 'run_sql' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: 'build_chart' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByText('Runs one read-only SELECT and turns the rows into a chart for the answer')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'build_report' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText('Builds a ready-made report of charts over the analytics views')).toBeInTheDocument()
     const history = screen.getByRole('complementary', { name: 'Version history' })
     expect(within(history).getAllByRole('listitem')).toHaveLength(2)
     expect(within(history).getByRole('button', { name: 'Load version 0' })).toBeInTheDocument()
@@ -101,7 +103,7 @@ describe('AI settings', () => {
     const next = { ...base, enabled: false }
     service.publishPolicy.mockResolvedValue(editor(next, [2, 1, 0]))
     await renderWithProviders(<Policies />, { role: 'Admin' })
-    await userEvent.click(await screen.findByRole('switch', { name: 'Ask Lighthouse' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Ask Rocky' }))
     await userEvent.click(screen.getByRole('button', { name: 'Publish version 2' }))
     expect(service.publishPolicy).toHaveBeenCalledWith('employee', 1, next)
     expect(await screen.findByRole('status')).toHaveTextContent('Version 2 published. It applies to the next questions of this role.')

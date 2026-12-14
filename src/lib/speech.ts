@@ -11,7 +11,7 @@ const TABLE_LINE = /^\s*\|/
 const MAX_SPOKEN_CHARS = 600
 const CACHE_LIMIT = 24
 
-const cache = new Map<string, Promise<Blob>>()
+const cache = new Map<string, { audio: Promise<Blob>; signal?: AbortSignal }>()
 let current: { audio: HTMLAudioElement; done: () => void } | null = null
 let generation = 0
 
@@ -43,14 +43,16 @@ function speakInBrowser(text: string, lang: VoiceLang): Promise<void> {
   })
 }
 
-function audioFor(text: string, lang: VoiceLang): Promise<Blob> {
+function audioFor(text: string, lang: VoiceLang, signal?: AbortSignal): Promise<Blob> {
   const key = `${lang}:${text}`
   const cached = cache.get(key)
-  if (cached) return cached
-  const request = synthesize(text, lang)
-  request.catch(() => cache.delete(key))
+  if (cached && !cached.signal?.aborted) return cached.audio
+  const request = synthesize(text, lang, signal)
+  request.catch(() => {
+    if (cache.get(key)?.audio === request) cache.delete(key)
+  })
   if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value ?? '')
-  cache.set(key, request)
+  cache.set(key, { audio: request, signal })
   return request
 }
 
@@ -70,23 +72,23 @@ function play(blob: Blob): Promise<void> {
   })
 }
 
-export function prepareSpeech(texts: readonly string[], lang: VoiceLang): void {
-  for (const text of texts) void audioFor(text, lang).catch(() => undefined)
+export function prepareSpeech(texts: readonly string[], lang: VoiceLang, signal?: AbortSignal): void {
+  for (const text of texts) void audioFor(text, lang, signal).catch(() => undefined)
 }
 
-export async function speak(text: string, lang: VoiceLang): Promise<void> {
+export async function speak(text: string, lang: VoiceLang, signal?: AbortSignal): Promise<void> {
   const spoken = text.trim().slice(0, MAX_SPOKEN_CHARS)
-  if (spoken === '') return
+  if (spoken === '' || signal?.aborted) return
   stopSpeaking()
   const turn = generation
   let blob: Blob
   try {
-    blob = await audioFor(spoken, lang)
+    blob = await audioFor(spoken, lang, signal)
   } catch {
-    if (turn === generation) await speakInBrowser(spoken, lang)
+    if (turn === generation && !signal?.aborted) await speakInBrowser(spoken, lang)
     return
   }
-  if (turn === generation) await play(blob)
+  if (turn === generation && !signal?.aborted) await play(blob)
 }
 
 export function stopSpeaking(): void {
@@ -99,6 +101,9 @@ export function stopSpeaking(): void {
 }
 
 export function spokenText(paragraphs: readonly string[], all: boolean): string {
-  const lines = paragraphs.filter((line) => !TABLE_LINE.test(line)).map((line) => line.replace(MARKDOWN, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim()).filter((line) => line !== '')
+  const lines = paragraphs.filter((line) => !TABLE_LINE.test(line)).map((line) => line
+    .replace(/\[\[(?:chart|requests):[^\]]*\]\]/gi, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(MARKDOWN, '').trim()).filter((line) => line !== '')
   return all ? lines.join(' ') : (lines[0] ?? '')
 }

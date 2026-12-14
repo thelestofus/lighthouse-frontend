@@ -33,14 +33,17 @@ const SKILLS: Record<string, readonly [string, string]> = {
 }
 
 const TOOLS: Record<string, string> = {
+  list_learning_paths: 'Lists learning paths and progress for people this role can see',
   list_views: 'Lists the analytics views with their columns',
   describe_view: 'Describes one analytics view: description and columns',
   run_sql: 'Runs one read-only SELECT over the analytics views',
   get_evidence: 'Fetches the rows of an analytics view by id',
   build_chart: 'Runs one read-only SELECT and turns the rows into a chart for the answer',
+  build_report: 'Builds a ready-made report of charts over the analytics views',
 }
 
 const ACTIONS: Record<string, string> = {
+  assign_path: 'Assigns an existing learning path to one person with a deadline, when asked',
   decide_request: 'Approves or rejects a request waiting for this role, when the person asks for it',
   decide_certification: 'Validates or rejects a certification, when the person asks for it',
   accept_recommendations: 'Accepts recommended courses, when the person asks for it',
@@ -83,8 +86,8 @@ function PolicySections({ editor, draft, change }: { editor: PolicyEditor; draft
   const { t } = useI18n()
   return (
     <>
-      <Card title={t('Assistant')} note={t('Turns Ask Lighthouse on or off for this role.')}>
-        <ToggleRow title={t('Ask Lighthouse')} note={t('When off, the assistant refuses the questions of this role.')}
+      <Card title={t('Assistant')} note={t('Turns Ask Rocky on or off for this role.')}>
+        <ToggleRow title={t('Ask Rocky')} note={t('When off, the assistant refuses the questions of this role.')}
           checked={draft.enabled} onChange={(enabled) => change({ enabled })} />
       </Card>
       <ModelCard editor={editor} model={draft.model} onPick={(model) => change({ model })} />

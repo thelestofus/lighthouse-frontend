@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { paths } from '../../app/paths'
+import { LearningPaths } from '../learningPaths/LearningPaths'
 import { LearningProblemText } from '../../components/Async/LearningProblemText'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
@@ -34,7 +35,7 @@ import { Certifications, ObligationsTable, PlatformAccessFacts, Recommendations,
 import { RecommendedCourseDrawer } from './RecommendedCourseDrawer'
 import styles from './PersonDetail.module.css'
 
-type PersonTab = 'mandatory' | 'certifications' | 'requests' | 'recommendations'
+type PersonTab = 'mandatory' | 'certifications' | 'requests' | 'recommendations' | 'paths'
 
 function Outside({ notice }: { notice: OutsideTeamNotice }) {
   const { t } = useI18n()
@@ -74,6 +75,7 @@ function Content({ view, record, actions, onChanged }: { view: DirectReportDetai
     { key: 'certifications', label: t('Certifications'), count: record.certifications.length },
     { key: 'requests', label: t('Requests'), count: record.request ? 1 : 0 },
     { key: 'recommendations', label: t('Recommendations'), count: record.recommendations.length },
+    ...(dataSource() === 'api' ? [{ key: 'paths', label: t('Learning paths') }] : []),
   ]
   const counts = (state: string) => record.obligations.filter((item) => item.state === state).length
   const done = (text: string) => {
@@ -101,6 +103,7 @@ function Content({ view, record, actions, onChanged }: { view: DirectReportDetai
           <div className={styles.tabbed}>
             <Tabs items={tabItems} active={tab} onSelect={(key) => setTab(key as PersonTab)} />
             <TabPanel>
+              {tab === 'paths' && <LearningPaths key={person.id} person={person} />}
               {tab === 'mandatory' && (
                 <>
                   {record.recoveryPlan.length > 0 && (

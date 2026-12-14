@@ -16,7 +16,7 @@ import { StateBadge } from '../StateBadge/StateBadge'
 import type { StateKey } from '../StateBadge/StateBadge'
 import { useAnswerEntities } from '../../hooks/useAnswerEntities'
 import { isTerm, TERMS } from '../../lib/answerTerms'
-import { AnswerChart } from './AnswerChart'
+import { DataChart } from '../Charts/DataChart'
 import { answerLinksFor } from './answerLinks'
 import { DecisionActions } from './DecisionActions'
 import type { AnswerLinks } from './answerLinks'
@@ -213,7 +213,7 @@ type Charts = ReadonlyMap<string, Chart>
 function Block({ block, links, decisions, charts }: { block: AnswerBlock; links: AnswerLinks; decisions: Decisions; charts: Charts }): ReactNode {
   if (block.kind === 'chart') {
     const chart = charts.get(block.id)
-    return chart ? <AnswerChart chart={chart} /> : null
+    return chart ? <DataChart chart={chart} /> : null
   }
   if (block.kind === 'heading') return <h3 className={styles.heading}><Inline text={block.text} links={links} /></h3>
   if (block.kind === 'paragraph') return <p className={styles.paragraph}><Inline text={block.text} links={links} /></p>
@@ -251,7 +251,7 @@ export function AnswerContent({ lines, decisions = NO_DECISIONS, charts = NO_CHA
         <Block key={index} block={block} links={links} decisions={byId} charts={chartsById} />
       ))}
       {charts.filter((chart) => !placed.has(chart.id)).map((chart) => (
-        <AnswerChart key={chart.id} chart={chart} />
+        <DataChart key={chart.id} chart={chart} />
       ))}
     </>
   )

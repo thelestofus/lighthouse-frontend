@@ -52,7 +52,7 @@ export function SaveDialog({ open, busy, lines, impact, onClose, onConfirm }: Sa
           <ChangeList lines={lines} />
           {impact && (
             <div className={styles.impact}>
-              <Icon name="spark" size={16} strokeWidth={1.5} />
+              <Icon name="rocky" size={16} strokeWidth={1.5} />
               <span>{impact}</span>
             </div>
           )}

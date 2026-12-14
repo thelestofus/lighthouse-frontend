@@ -7,6 +7,26 @@
   padding: var(--space-14) var(--space-16);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-12);
+  box-shadow: var(--shadow-segment);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.prepared {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--font-13);
+  color: var(--color-muted);
+}
+
+.title {
+  font-size: var(--font-16);
+  font-weight: var(--weight-semibold);
 }
 
 .lead {
