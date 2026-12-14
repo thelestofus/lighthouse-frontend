@@ -107,6 +107,9 @@ export function useVoiceCapture({ active, onUtterance }: CaptureOptions) {
   const [status, setStatus] = useState<CaptureStatus>('idle')
   const [hearing, setHearing] = useState(false)
   const handler = useRef(onUtterance)
+  const pending = useRef(0)
+  const discard = useCallback(() => { pending.current += 1 }, [])
+  useEffect(() => discard, [discard])
   const resumeRef = useRef<(() => void) | null>(null)
   const flushRef = useRef<(() => void) | null>(null)
 
@@ -145,8 +148,9 @@ export function useVoiceCapture({ active, onUtterance }: CaptureOptions) {
 
     const finish = (current: Recording, send: boolean) => {
       const keep = send && current.speechMs >= MIN_SPEECH_MS
+      const ticket = ++pending.current
       current.recorder.onstop = () => {
-        if (keep) handler.current({ audio: new Blob(current.chunks, { type: current.recorder.mimeType }) })
+        if (keep && ticket === pending.current) handler.current({ audio: new Blob(current.chunks, { type: current.recorder.mimeType }) })
       }
       if (current.recorder.state !== 'inactive') current.recorder.stop()
     }
@@ -211,5 +215,5 @@ export function useVoiceCapture({ active, onUtterance }: CaptureOptions) {
     flushRef.current?.()
   }, [])
 
-  return { status, hearing, unblock, flush }
+  return { status, hearing, unblock, flush, discard }
 }

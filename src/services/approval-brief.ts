@@ -3,8 +3,9 @@ import { fetchAllPages } from './api-pages'
 import { fetchActiveCourses, fetchCourse } from './catalogue-api'
 import { getTrainingPerson } from './people'
 import { getComplianceRecord } from './person-detail'
+import { OBLIGATION_KINDS } from './person-detail-api'
 import type { ApiCourse, ApiLearningRequest } from './types/learning-api'
-import type { ApiObligation, ObligationKind } from './types/manager'
+import type { ObligationKind } from './types/manager'
 
 export type BriefViewer = 'manager' | 'training'
 
@@ -41,7 +42,7 @@ export interface BriefRecords {
   candidates: BriefCandidate[]
 }
 
-const API_KINDS: Record<ApiObligation['kind'], ObligationKind> = { PIFOR: 'PIFOR', MANDATORY: 'Mandatory', CERTIFICATION: 'Certification' }
+const MANDATORY_KINDS: ReadonlySet<ObligationKind> = new Set(['Mandatory', 'PIFOR + Mandatory'])
 const MAX_CANDIDATES = 40
 const MIN_WORD = 3
 const STOP_WORDS = new Set(['the', 'and', 'for', 'des', 'les', 'une', 'del', 'los', 'las', 'with', 'from', 'your', 'into', 'about', 'pour', 'avec', 'dans', 'como', 'para', 'sobre', 'introduction', 'course'])
@@ -54,10 +55,10 @@ async function obligationFor(subject: BriefSubject, viewer: BriefViewer): Promis
   try {
     const items =
       viewer === 'manager'
-        ? ((await getComplianceRecord(subject.personId))?.obligations ?? []).map((item) => ({ courseId: item.courseId, kind: API_KINDS[item.kind], dueDate: item.dueDate, completedOn: item.completedOn }))
+        ? ((await getComplianceRecord(subject.personId))?.obligations ?? []).map((item) => ({ courseId: item.courseId, kind: OBLIGATION_KINDS[item.kind], dueDate: item.dueDate, completedOn: item.completedOn }))
         : ((await getTrainingPerson(subject.personId))?.detail?.obligations ?? [])
     const matching = items.filter((item) => item.courseId === subject.courseId)
-    const chosen = matching.find((item) => item.kind === 'Mandatory') ?? matching[0]
+    const chosen = matching.find((item) => MANDATORY_KINDS.has(item.kind)) ?? matching[0]
     return chosen ? { kind: chosen.kind, dueDate: chosen.dueDate, completedOn: chosen.completedOn } : null
   } catch (error) {
     if (unreadable(error)) return null

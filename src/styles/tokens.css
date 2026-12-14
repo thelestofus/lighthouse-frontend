@@ -43,6 +43,9 @@
   --color-backdrop: rgba(15, 28, 35, 0.45);
   --color-skeleton: #e9f0f2;
   --color-skeleton-shine: #f6f9fa;
+  --color-teal-tint: #e3f1f2;
+  --color-rocky-beam: rgba(0, 124, 137, 0.55);
+  --color-rocky-beam-clear: rgba(0, 124, 137, 0);
   --chart-1: #257de0;
   --chart-2: #f47230;
   --chart-3: #00b894;
@@ -241,6 +244,7 @@
   --dur-modal-out: 160ms;
   --dur-skeleton-shine: 1400ms;
   --delay-skeleton: 150ms;
+  --dur-beam: 2400ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --shift-menu: 4px;
@@ -275,6 +279,9 @@
   --color-warn-bg: #2d2614;
   --color-skeleton: #22343d;
   --color-skeleton-shine: #15262e;
+  --color-teal-tint: #173640;
+  --color-rocky-beam: rgba(92, 196, 207, 0.55);
+  --color-rocky-beam-clear: rgba(92, 196, 207, 0);
   --chart-1: #338ced;
   --chart-2: #e76624;
   --chart-3: #00a888;

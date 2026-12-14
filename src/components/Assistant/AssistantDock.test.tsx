@@ -6,7 +6,7 @@ import { AssistantDock } from './AssistantDock'
 import { AssistantSessionProvider } from './AssistantSessionProvider'
 
 vi.mock('../../services/client', async (original) => ({ ...(await original<typeof import('../../services/client')>()), dataSource: () => 'api' }))
-vi.mock('../Voice/voiceContext', async (original) => ({ ...(await original<typeof import('../Voice/voiceContext')>()), useVoice: () => ({ enabled: true }) }))
+vi.mock('../Voice/voiceContext', async (original) => ({ ...(await original<typeof import('../Voice/voiceContext')>()), useVoice: () => ({ enabled: true, registerAssistant: vi.fn(), interrupt: vi.fn() }) }))
 
 function renderDock(route = '/manager/team') {
   return renderWithProviders(

@@ -1,31 +1,20 @@
-import { useEffect, useRef } from 'react'
-import type { AskTurn } from '../../hooks/useAskAssistant'
+import { useEffect } from 'react'
+import type { useAskAssistant } from '../../hooks/useAskAssistant'
 import { useVoice } from './voiceContext'
 
-export function useVoiceAssistant(ask: ((question: string) => void) | null, turns: readonly AskTurn[]) {
+export function useVoiceAssistant(session: ReturnType<typeof useAskAssistant> | null) {
   const voice = useVoice()
-  const askRef = useRef(ask)
-  const settled = useRef(new Set<number>())
-  const registerAssistant = voice?.registerAssistant
-  const assistantAnswered = voice?.assistantAnswered
-
   useEffect(() => {
-    askRef.current = ask
-  }, [ask])
-
-  const enabled = ask !== null
-
-  useEffect(() => {
-    if (!registerAssistant || !enabled) return
-    return registerAssistant({ ask: (question) => askRef.current?.(question) })
-  }, [registerAssistant, enabled])
-
-  useEffect(() => {
-    if (!assistantAnswered || !enabled) return
-    for (const turn of turns) {
-      if (turn.status === 'asking' || settled.current.has(turn.id)) continue
-      settled.current.add(turn.id)
-      assistantAnswered(turn.status === 'answered' ? turn.reply.paragraphs : null)
+    if (!session) return
+    const unregister = voice?.registerAssistant({ ask: (question) => void session.ask(question, true), cancel: session.cancel })
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[aria-modal="true"]')) return
+      if (session.turns.some((turn) => turn.status === 'asking') || voice?.busy) session.cancel()
     }
-  }, [turns, assistantAnswered, enabled])
+    window.addEventListener('keydown', escape)
+    return () => {
+      unregister?.()
+      window.removeEventListener('keydown', escape)
+    }
+  }, [session, voice])
 }

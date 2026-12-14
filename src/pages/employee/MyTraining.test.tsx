@@ -39,6 +39,16 @@ describe('MyTraining', () => {
     expect(within(table).getAllByText('Not accepted')).toHaveLength(1)
   })
 
+  it('opens the voluntary tab even when there are no enrolments', async () => {
+    const user = userEvent.setup()
+    await renderAt('/employee/training')
+    const link = await screen.findByRole('link', { name: 'Voluntary enrolments' })
+    await user.click(link)
+    expect(link).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByText('No voluntary enrolments yet')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
   it('names the first tab Mandatory and filters it by state', async () => {
     const user = userEvent.setup()
     await renderAt('/employee/training')

@@ -25,6 +25,7 @@ export interface VoiceStatus {
 
 export interface AssistantBridge {
   ask: (question: string) => void
+  cancel?: () => void
 }
 
 export interface Voice {
@@ -32,6 +33,9 @@ export interface Voice {
   status: VoiceStatus
   hearing: boolean
   talking: boolean
+  busy: boolean
+  stop: () => void
+  interrupt: () => void
   talk: () => void
   helpOpen: boolean
   setupOpen: boolean
@@ -42,7 +46,8 @@ export interface Voice {
   closeHelp: () => void
   openHelp: () => void
   registerAssistant: (bridge: AssistantBridge) => () => void
-  assistantAnswered: (paragraphs: readonly string[] | null) => void
+  assistantDraft: (paragraphs: readonly string[]) => void
+  assistantAnswered: (paragraphs: readonly string[] | null, speech?: string) => void
 }
 
 export const VoiceContext = createContext<Voice | null>(null)

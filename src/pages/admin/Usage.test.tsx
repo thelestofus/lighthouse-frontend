@@ -14,6 +14,7 @@ vi.mock('../../session/SessionProvider', async (original) => ({
 }))
 vi.mock('../../services/administration', async (original) => ({ ...(await original<object>()), ...service }))
 vi.mock('../../services/api-pages', async (original) => ({ ...(await original<object>()), todayIso: () => '2026-12-12' }))
+vi.mock('../../components/Charts/echartsRuntime', () => ({ init: () => ({ setOption: vi.fn(), resize: vi.fn(), dispose: vi.fn() }) }))
 
 const group = { cachedInputTokens: 0, reasoningOutputTokens: 0 }
 
@@ -102,6 +103,43 @@ describe('AI usage and cost', () => {
     await renderWithProviders(<Usage />, { role: 'Admin' })
     expect(await screen.findByText('No questions in this period')).toBeInTheDocument()
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('draws the trends of the same period from the usage report', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Usage />, { role: 'Admin' })
+    await screen.findByText('50% read from the cache')
+    await user.click(screen.getByRole('button', { name: 'Trends' }))
+    expect(screen.getByRole('button', { name: 'Trends' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.queryByText('50% read from the cache')).toBeNull()
+    expect(screen.getAllByRole('figure').map((figure) => figure.querySelector('figcaption')?.textContent)).toEqual([
+      'Questions per day',
+      'Estimated cost per day (US$)',
+      'Output tokens per day',
+      'Share of questions by model',
+      'Share of questions by Auto route',
+      'Share of questions by role',
+    ])
+    const questions = screen.getByRole('figure', { name: 'Questions per day' })
+    await user.click(within(questions).getByRole('button', { name: 'Show data table' }))
+    expect(cells(within(questions).getByRole('table'))).toEqual([['11/12/2026', '0'], ['12/12/2026', '23']])
+    const models = screen.getByRole('figure', { name: 'Share of questions by model' })
+    await user.click(within(models).getByRole('button', { name: 'Show data table' }))
+    expect(within(models).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Model', 'Share of questions'])
+    expect(cells(within(models).getByRole('table'))).toEqual([['gpt-6.1-terra', '87%'], ['gpt-6.2-sol', '8.7%'], ['No model', '4.3%']])
+    const routes = screen.getByRole('figure', { name: 'Share of questions by Auto route' })
+    await user.click(within(routes).getByRole('button', { name: 'Show data table' }))
+    expect(cells(within(routes).getByRole('table'))).toEqual([['Fast', '87%'], ['Deterministic', '4.3%']])
+    expect(service.aiUsage).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves out the cost trend when no model has a price', async () => {
+    service.aiUsage.mockResolvedValue({ ...report, daily: report.daily.map((day) => ({ ...day, costUsd: null })) })
+    await renderWithProviders(<Usage />, { role: 'Admin' })
+    await screen.findByText('50% read from the cache')
+    await userEvent.click(screen.getByRole('button', { name: 'Trends' }))
+    expect(screen.getByRole('figure', { name: 'Questions per day' })).toBeInTheDocument()
+    expect(screen.queryByRole('figure', { name: 'Estimated cost per day (US$)' })).toBeNull()
   })
 
   it('offers a retry when the report fails', async () => {

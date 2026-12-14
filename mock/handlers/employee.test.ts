@@ -30,6 +30,7 @@ describe('employee Compliance routes', () => {
     const obligations = (await (await fetch(`${base}/api/compliance/me/obligations`)).json()) as { todo: unknown[] } & Record<string, unknown>
     expect(Object.keys(obligations)).toEqual(['context', 'summary', 'todo', 'completed', 'evidence'])
     expect(obligations.todo[0]).toMatchObject({ id: 'C00010', origin: 'ENTRY_PLUS_DAYS', windowDays: 15 })
+    expect(await (await fetch(`${base}/api/compliance/me/platform-activity`)).json()).toEqual([])
   })
 
   it('refuses Finance', async () => {

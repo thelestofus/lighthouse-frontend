@@ -10,6 +10,7 @@ import { Drawer } from '../../components/Drawer/Drawer'
 import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Page } from '../../components/Page/Page'
+import { ReportsTab } from '../../components/Reports/ReportsTab'
 import { PageHeaderSkeleton, TableSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
 import { Toast } from '../../components/Toast/Toast'
@@ -17,6 +18,7 @@ import { useLearningAction } from '../../hooks/useLearningAction'
 import { useMyTraining } from '../../hooks/useMyTraining'
 import { useI18n } from '../../i18n/useI18n'
 import { acceptRecommendations } from '../../services/recommendations'
+import type { ReportId } from '../../services/types/analytics'
 import type { MyTrainingView } from '../../services/types/employee-learning'
 import { EvidenceBody } from './learning/EvidenceBody'
 import { AccessPanel } from './training/AccessPanel'
@@ -30,6 +32,8 @@ import { TrainingTabs, tabFromRoute } from './training/TrainingTabs'
 import styles from './training/MyTraining.module.css'
 
 type Modals = 'one' | 'all' | null
+
+const REPORTS: readonly ReportId[] = ['my_progress', 'certifications']
 
 function MyTrainingSkeleton() {
   return (
@@ -167,6 +171,7 @@ function MyTrainingContent({ view }: { view: MyTrainingView }) {
                 <AccessPanel rows={view.access} withoutLicence={view.openOnPlatformWithoutLicence} openEvidence={setPanelId} />
               </>
             )}
+            {tab === 'progress' && <ReportsTab ids={REPORTS} />}
           </div>
         </div>
       <Drawer open={panelId !== null} onClose={() => setPanelId(null)} title={evidence ? t(evidence.heading) : ''}>

@@ -9,7 +9,7 @@ export interface ComplianceContext {
 
 type NarrativeContext = Omit<ComplianceContext, 'manager'>
 
-const KINDS: Record<ApiObligation['kind'], ObligationKind> = { PIFOR: 'PIFOR', MANDATORY: 'Mandatory', CERTIFICATION: 'Certification' }
+export const OBLIGATION_KINDS: Record<ApiObligation['kind'], ObligationKind> = { PIFOR: 'PIFOR', MANDATORY: 'Mandatory', PIFOR_AND_MANDATORY: 'PIFOR + Mandatory', CERTIFICATION: 'Certification' }
 const ORIGINS: Record<string, string> = {
   ENTRY_PLUS_DAYS: 'Entry date + 30 days',
   IFCAM_END_OF_REGISTRATION: 'IFCAM registration end',
@@ -80,7 +80,7 @@ function toObligation(item: ApiObligation, entryDate: string | null, context: Na
     id: item.id,
     courseId: item.courseId,
     title: item.title,
-    kind: KINDS[item.kind],
+    kind: OBLIGATION_KINDS[item.kind],
     provider: item.provider,
     durationHours: round(item.durationHours),
     dueDate: item.dueDate,

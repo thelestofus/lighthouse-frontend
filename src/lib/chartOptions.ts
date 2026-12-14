@@ -2,7 +2,7 @@ import type { DefaultLabelFormatterCallbackParams, TooltipComponentFormatterCall
 import type { BarSeriesOption, FunnelSeriesOption, HeatmapSeriesOption, LineSeriesOption, SankeySeriesOption, ScatterSeriesOption, TreemapSeriesOption } from 'echarts/charts'
 import type { GridComponentOption, LegendComponentOption, TooltipComponentOption, VisualMapComponentOption } from 'echarts/components'
 import type { ComposeOption } from 'echarts/core'
-import type { AnswerChart, ChartCell } from '../services/types/ask'
+import type { AnswerChart, ChartCell, ChartType } from '../services/types/ask'
 import { chartGrid, chartLinks, chartPoints, keyOf, numberOf } from './answerCharts'
 import type { ChartGrid } from './answerCharts'
 
@@ -56,6 +56,10 @@ const MARKER = 8
 const DIRECT_LABEL_LIMIT = 15
 const SYMBOL_LIMIT = 24
 const SEGMENT_LABEL_SHARE = 0.08
+const PLOT_RIGHT = 24
+const LABEL_CHAR_WIDTH = 7
+const LABEL_GAP = 8
+const MAX_LABEL_ROOM = 120
 const TOOLTIP_CSS = 'box-shadow: var(--shadow-menu); border-radius: var(--radius-8);'
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
@@ -148,7 +152,12 @@ function legend(names: readonly string[], theme: ChartTheme): LegendComponentOpt
 }
 
 function plotArea(top: number, bottom = 8): GridComponentOption {
-  return { left: 8, right: 24, top, bottom, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' }
+  return { left: 8, right: PLOT_RIGHT, top, bottom, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' }
+}
+
+function categoryLabel(theme: ChartTheme, count: number, horizontal: boolean) {
+  if (horizontal || count > WRAPPED_CATEGORIES) return { color: theme.muted, width: 160, overflow: 'truncate' as const, hideOverlap: true }
+  return { color: theme.muted, width: WRAPPED_WIDTH, overflow: 'break' as const, interval: 0, hideOverlap: false }
 }
 
 function axes(theme: ChartTheme, text: ChartText, categories: readonly string[], horizontal: boolean) {
@@ -158,24 +167,30 @@ function axes(theme: ChartTheme, text: ChartText, categories: readonly string[],
     inverse: horizontal,
     axisLine: { lineStyle: { color: theme.axis } },
     axisTick: { show: false },
-    axisLabel: { color: theme.muted, width: 160, overflow: 'truncate' as const, hideOverlap: true },
+    axisLabel: categoryLabel(theme, categories.length, horizontal),
   }
   const value = {
     type: 'value' as const,
     axisLine: { show: false },
     splitLine: { lineStyle: { color: theme.grid, width: 1 } },
-    axisLabel: { color: theme.muted, formatter: (tick: number) => text.axis(tick) },
+    axisLabel: { color: theme.muted, hideOverlap: true, formatter: (tick: number) => text.axis(tick) },
   }
   return horizontal ? { xAxis: value, yAxis: category } : { xAxis: category, yAxis: value }
 }
+
+const BARS: ReadonlySet<ChartType> = new Set(['bar', 'column', 'stacked_bar', 'stacked_column'])
+const VERTICAL: ReadonlySet<ChartType> = new Set(['column', 'stacked_column'])
+const STACKED: ReadonlySet<ChartType> = new Set(['stacked_bar', 'stacked_column'])
+const WRAPPED_CATEGORIES = 12
+const WRAPPED_WIDTH = 88
 
 function radius(horizontal: boolean): number[] {
   return horizontal ? [0, RADIUS, RADIUS, 0] : [RADIUS, RADIUS, 0, 0]
 }
 
 function barSeries(chart: AnswerChart, grid: ChartGrid, theme: ChartTheme, text: ChartText): BarSeriesOption[] {
-  const horizontal = chart.type !== 'column'
-  const stacked = chart.type === 'stacked_bar'
+  const horizontal = !VERTICAL.has(chart.type)
+  const stacked = STACKED.has(chart.type)
   const single = grid.series.length === 1
   const statusColors = single && grid.categories.every((category) => text.status(category) !== null) ? colorsFor(grid.categories, theme, text) : null
   return grid.series.map((series, index) => ({
@@ -186,7 +201,7 @@ function barSeries(chart: AnswerChart, grid: ChartGrid, theme: ChartTheme, text:
     itemStyle: { borderRadius: !stacked || index === grid.series.length - 1 ? radius(horizontal) : 0 },
     emphasis: { focus: 'series' },
     label: {
-      show: single && grid.categories.length <= DIRECT_LABEL_LIMIT,
+      show: directLabels(grid),
       position: horizontal ? 'right' : 'top',
       color: theme.ink,
       formatter: (params: DefaultLabelFormatterCallbackParams) => text.value(series.values[params.dataIndex] ?? null),
@@ -219,17 +234,27 @@ function axisTooltip(grid: ChartGrid, text: ChartText) {
   }
 }
 
+function directLabels(grid: ChartGrid): boolean {
+  return grid.series.length === 1 && grid.categories.length <= DIRECT_LABEL_LIMIT
+}
+
+function labelRoom(grid: ChartGrid, text: ChartText): number {
+  const longest = Math.max(0, ...grid.series.flatMap((series) => series.values.map((value) => text.value(value).length)))
+  return Math.min(MAX_LABEL_ROOM, Math.max(PLOT_RIGHT, longest * LABEL_CHAR_WIDTH + LABEL_GAP))
+}
+
 function axisChart(chart: AnswerChart, theme: ChartTheme, text: ChartText): ChartOption {
   const grid = chartGrid(chart)
-  const bars = chart.type === 'bar' || chart.type === 'column' || chart.type === 'stacked_bar'
+  const bars = BARS.has(chart.type)
+  const horizontal = bars && !VERTICAL.has(chart.type)
   const names = grid.series.map((series) => text.label(series.name))
   const shownLegend = legend(names, theme)
   return {
     ...base(theme, axisTooltip(grid, text), 'axis'),
     color: colorsFor(grid.series.map((series) => series.name), theme, text),
     legend: shownLegend,
-    grid: plotArea(shownLegend ? 40 : 16),
-    ...axes(theme, text, grid.categories, bars && chart.type !== 'column'),
+    grid: { ...plotArea(shownLegend ? 40 : 16), right: horizontal && directLabels(grid) ? labelRoom(grid, text) : PLOT_RIGHT },
+    ...axes(theme, text, grid.categories, horizontal),
     series: bars ? barSeries(chart, grid, theme, text) : lineSeries(chart, grid, text),
   }
 }

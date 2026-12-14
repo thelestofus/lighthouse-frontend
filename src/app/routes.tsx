@@ -41,6 +41,7 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: '/training/business-units', role: 'Training', page: lazy(() => import('../pages/training/BusinessUnits')) },
   { path: '/training/business-units/:unitId', role: 'Training', page: lazy(() => import('../pages/training/BusinessUnitDetail')) },
   { path: '/training/business-units/:unitId/people/:personId', role: 'Training', page: lazy(() => import('../pages/training/BusinessUnitPerson')) },
+  { path: '/training/people/:personId', role: 'Training', page: lazy(() => import('../pages/training/BusinessUnitPerson')) },
   { path: '/training/sync', role: 'Training', page: lazy(() => import('../pages/training/Sync')) },
   { path: '/training/approvals', role: 'Training', page: lazy(() => import('../pages/training/Approvals')) },
   { path: '/training/approvals/:requestId', role: 'Training', page: lazy(() => import('../pages/training/RequestDetail')) },

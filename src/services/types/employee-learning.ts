@@ -103,6 +103,7 @@ export interface VoluntaryEnrolment {
 }
 
 export interface PathModule {
+  mandatory?: boolean
   number: number
   code: string
   courseId: string

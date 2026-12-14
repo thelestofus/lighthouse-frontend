@@ -1,3 +1,4 @@
+import { PeriodPresets } from '../../../components/Period/PeriodPresets'
 import { useI18n } from '../../../i18n/useI18n'
 import type { UsagePeriod } from '../../../lib/usagePeriod'
 import { CustomRange } from './CustomRange'
@@ -10,11 +11,7 @@ export function PeriodPicker({ value }: { value: PeriodRange }) {
   const { t } = useI18n()
   return (
     <div className={styles.periodBar}>
-      <div role="group" aria-label={t('Period')} className={styles.periods}>
-        {PERIODS.map(([period, label]) => (
-          <button key={period} type="button" aria-pressed={value.period === period} className={styles.period} onClick={() => value.setPeriod(period)}>{t(label)}</button>
-        ))}
-      </div>
+      <PeriodPresets options={PERIODS.map(([key, label]) => ({ key, label: t(label) }))} value={value.period} onSelect={value.setPeriod} />
       {value.period === 'custom' && <CustomRange applied={value.custom} today={value.today} onRange={value.setCustom} />}
     </div>
   )

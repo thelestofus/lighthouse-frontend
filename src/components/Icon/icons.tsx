@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import styles from './Icon.module.css'
 
 export type IconName =
   | 'add'
@@ -44,6 +45,7 @@ export type IconName =
   | 'question'
   | 'rocky'
   | 'search'
+  | 'stop'
   | 'send'
   | 'shield'
   | 'signOut'
@@ -104,10 +106,11 @@ export const ICONS: Record<IconName, IconDefinition> = {
   micOff: { viewBox: 18, body: <><path d="M11.500 7.500V5a2.500 2.500 0 0 0-4.600-1.400M6.500 7v2a2.500 2.500 0 0 0 4 2M4.500 8.500a4.500 4.500 0 0 0 7.600 3.300M13.500 8.500a4.500 4.500 0 0 1-.300 1.600M9 13v2.500M3 3l12 12" /></> },
   modified: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5 11 10.500H5z" /></> },
   panel: { viewBox: 16, body: <><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6.5 2.5v11" /></> },
-  rocky: { viewBox: 24, body: <><path fill="currentColor" stroke="none" fillRule="evenodd" d="M2.4 14.8C2.4 10.1 5.9 6.2 11 5.7 16.4 5.2 21.6 8.2 21.6 13.6 21.6 18.4 17.8 21.2 12.2 21.2 6.8 21.2 2.4 19.2 2.4 14.8zM12.6 2Q14.3 8.3 19 10.6Q14.3 12.9 12.6 19.2Q10.9 12.9 6.2 10.6Q10.9 8.3 12.6 2z" /></> },
+  rocky: { viewBox: 24, body: <><path fill="currentColor" stroke="none" fillRule="evenodd" d="M2.4 14.8C2.4 10.1 5.9 6.2 11 5.7 16.4 5.2 21.6 8.2 21.6 13.6 21.6 18.4 17.8 21.2 12.2 21.2 6.8 21.2 2.4 19.2 2.4 14.8zM12.6 2Q14.3 8.3 19 10.6Q14.3 12.9 12.6 19.2Q10.9 12.9 6.2 10.6Q10.9 8.3 12.6 2z" /><path className={styles.spark} stroke="none" transform="translate(12.6 10.6) scale(0.72) translate(-12.6 -10.6)" d="M12.6 2Q14.3 8.3 19 10.6Q14.3 12.9 12.6 19.2Q10.9 12.9 6.2 10.6Q10.9 8.3 12.6 2z" /></> },
   plus: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M8 5.300v5.400M5.300 8h5.400" /></> },
   question: { viewBox: 16, body: <><circle cx="8" cy="8" r="6.5" /><path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1M8 11.300v.1" /></> },
   search: { viewBox: 18, body: <><circle cx="8" cy="8" r="5.5" /><path d="m12.2 12.2 3.3 3.3" /></> },
+  stop: { viewBox: 18, body: <rect x="3" y="3" width="12" height="12" rx="2" fill="currentColor" stroke="none" /> },
   send: { viewBox: 18, body: <><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8" /></> },
   shield: { viewBox: 18, body: <><path d="M9 2.500 14.500 4.500v4c0 3.500-2.300 5.800-5.500 7-3.200-1.200-5.500-3.500-5.500-7v-4z" /></> },
   signOut: { viewBox: 16, body: <><path d="M6.5 2.5h-3v11h3M10.5 5l3 3-3 3M13.5 8h-7" /></> },

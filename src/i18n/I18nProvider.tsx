@@ -62,6 +62,7 @@ export function I18nProvider({ children, initialLang }: { children: ReactNode; i
       pending: requested !== lang,
       setLang,
       t: (key, ...values) => fillTemplate(translateTemplate(dictionary, lang, key), values),
+      has: (key) => Object.hasOwn(dictionary, key),
       tr: (key, ...values) => richTemplate(translateTemplate(dictionary, lang, key), values),
       fmt: createFormatter(lang),
     }

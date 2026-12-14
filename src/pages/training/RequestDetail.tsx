@@ -7,6 +7,7 @@ import { ErrorState } from '../../components/Async/ErrorState'
 import { BackLink } from '../../components/BackLink/BackLink'
 import { LiveBrief } from '../../components/Brief/LiveBrief'
 import { Button, ButtonLink } from '../../components/Button/Button'
+import { CellLink } from '../../components/DataTable'
 import { Drawer } from '../../components/Drawer/Drawer'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { EvidencePanel } from '../../components/Evidence/EvidencePanel'
@@ -127,6 +128,15 @@ function DecisionNotice({ detail, decision }: { detail: TrainingRequestDetail; d
   return null
 }
 
+function personPathOf(detail: TrainingRequestDetail): string | null {
+  return detail.personId === null ? null : paths.training.businessUnitPerson(detail.request.businessUnit, detail.personId)
+}
+
+function PersonName({ detail }: { detail: TrainingRequestDetail }) {
+  const path = personPathOf(detail)
+  return path ? <CellLink to={path}>{detail.request.person}</CellLink> : <>{detail.request.person}</>
+}
+
 function LiveRequestBrief({ detail }: { detail: TrainingRequestDetail }) {
   const { t } = useI18n()
   const { request, personId, justification } = detail
@@ -158,11 +168,11 @@ function LiveRequestBrief({ detail }: { detail: TrainingRequestDetail }) {
         <SkeletonBar width={70} />
       </Skeleton>
     )
-  return <LiveBrief subject={subject} records={records.data} insight={insight} note={t('Written by AI from the records behind each value. The decision is yours.')} />
+  return <LiveBrief subject={subject} records={records.data} insight={insight} note={t('Written by AI from the records behind each value. The decision is yours.')} personPath={personPathOf(detail) ?? undefined} />
 }
 
 function Brief({ detail, open }: { detail: TrainingRequestDetail; open: (panel: Panel) => void }) {
-  const { t, fmt } = useI18n()
+  const { t, tr, fmt } = useI18n()
   const { request, brief } = detail
   if (!brief) return <LiveRequestBrief detail={detail} />
   const price = fmt.money(detail.catalogueCostEur ?? 0, 'EUR')
@@ -191,7 +201,7 @@ function Brief({ detail, open }: { detail: TrainingRequestDetail; open: (panel: 
           },
           { label: t('Already assigned'), value: <NumButton onClick={() => open('assign')}>{t('Mandatory, target {0}', fmt.date(brief.assignment.targetDate))}</NumButton> },
           {
-            label: t('Other requests from {0}', request.person),
+            label: tr('Other requests from {0}', <PersonName detail={detail} />),
             value: <NumButton onClick={() => open('others')}>{detail.otherRequests.length === 0 ? t('None') : detail.otherRequests.join(', ')}</NumButton>,
           },
         ]}
@@ -220,7 +230,7 @@ function DetailsCard({ detail }: { detail: TrainingRequestDetail }) {
           { label: t('Catalogue price'), value: detail.catalogueCostEur === null ? <Missing value={null} /> : fmt.money(detail.catalogueCostEur, 'EUR') },
           { label: t('Duration'), value: detail.durationHours === null ? <Missing value={null} /> : fmt.duration(detail.durationHours) },
           ...(detail.hasRecord ? [{ label: t('Cost centre'), value: <Missing value={detail.costCentre} /> }] : []),
-          { label: t('Business unit'), value: request.businessUnit },
+          { label: t('Business unit'), value: <CellLink to={paths.training.businessUnit(request.businessUnit)}>{request.businessUnit}</CellLink> },
           ...(detail.hasRecord ? [{ label: t('Manager'), value: <Missing value={detail.manager} /> }] : []),
         ]}
       />

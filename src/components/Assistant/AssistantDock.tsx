@@ -67,9 +67,20 @@ function useDockWidth() {
 
 function useFollowThread(count: number, last: unknown) {
   const ref = useRef<HTMLDivElement>(null)
+  const following = useRef(true)
   useEffect(() => {
     const node = ref.current
-    if (node) node.scrollTop = node.scrollHeight
+    if (!node) return
+    const track = () => {
+      following.current = node.scrollHeight - node.clientHeight - node.scrollTop < 80
+    }
+    node.addEventListener('scroll', track)
+    return () => node.removeEventListener('scroll', track)
+  }, [])
+  useEffect(() => { following.current = true }, [count])
+  useEffect(() => {
+    const node = ref.current
+    if (node && following.current) node.scrollTop = node.scrollHeight
   }, [count, last])
   return ref
 }
@@ -77,7 +88,7 @@ function useFollowThread(count: number, last: unknown) {
 function Thread({ session, proposal }: { session: AssistantSession; proposal?: Proposal }) {
   const { t } = useI18n()
   const last = session.turns.at(-1)
-  const ref = useFollowThread(session.turns.length, last?.status)
+  const ref = useFollowThread(session.turns.length, last)
   return (
     <div ref={ref} className={styles.thread} data-voice-aside="">
       {session.turns.length === 0 ? (
@@ -175,7 +186,7 @@ function DockPanel({ role, session, proposal }: { role: DockRole; session: Assis
       </header>
       <Thread session={session} proposal={proposal} />
       <div className={styles.composer}>
-        <Composer placeholder={t('Ask Rocky')} disabled={busy || session.opening} onSubmit={(text) => void session.ask(text)} />
+        <Composer placeholder={t('Ask Rocky')} disabled={session.opening} cancelFailed={session.cancelFailed} onCancel={busy ? session.cancel : undefined} onSubmit={(text) => void session.ask(text)} />
       </div>
     </aside>
   )

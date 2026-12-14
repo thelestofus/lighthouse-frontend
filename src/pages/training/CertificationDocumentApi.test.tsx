@@ -81,4 +81,10 @@ describe('Certification review reading the evidence with AI', () => {
     await vi.waitFor(() => expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull(), { timeout: 3000 })
     expect(screen.queryByRole('heading', { name: 'Registered details and the document' })).toBeNull()
   })
+
+  it('links the person to their page', async () => {
+    stubFetch(() => json({ name: 'ISTQB Foundation', issuer: 'ISTQB', person: 'Adriana Esteves', obtained: '2024-02-03', expires: '2027-02-03' }))
+    await renderReview()
+    expect(await screen.findByRole('link', { name: 'Adriana Esteves' }, { timeout: 3000 })).toHaveAttribute('href', '/training/people/p-9')
+  })
 })

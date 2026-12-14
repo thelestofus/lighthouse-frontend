@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Button } from '../../components/Button/Button'
-import { CellOpen, CellSub, DataTable, StaticTable, useTableState } from '../../components/DataTable'
+import { CellLink, CellOpen, CellSub, DataTable, StaticTable, useTableState } from '../../components/DataTable'
 import type { Column, TableFilter } from '../../components/DataTable'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Attachment } from '../../components/Files/Attachment'
@@ -12,16 +12,26 @@ import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { useI18n } from '../../i18n/useI18n'
 import { textSortValue } from '../../lib/sort'
 import { providerLabel } from '../../services/types/employee-records'
-import type { Obligation, PersonCertification, PersonDetailRecord, PersonRecommendation, PersonRequest, PlatformAccess, RecoveryStep } from '../../services/types/manager'
+import type { Obligation, ObligationKind, PersonCertification, PersonDetailRecord, PersonRecommendation, PersonRequest, PlatformAccess, RecoveryStep } from '../../services/types/manager'
 import styles from './PersonDetail.module.css'
 
 const STATE_RANK: Record<string, number> = { 'Non-Compliant': 1, 'At Risk': 2, Compliant: 3, Completed: 5 }
+const KIND_ORDER: readonly ObligationKind[] = ['PIFOR', 'Mandatory', 'PIFOR + Mandatory', 'Certification']
+
 const FILTERS: readonly TableFilter<Obligation>[] = [
   { id: 'st', value: (row) => row.state },
   { id: 'kind', value: (row) => row.kind },
 ]
 
-export function RecoveryPlan({ steps, hours, ranked, onOpenHours }: { steps: RecoveryStep[]; hours: number; ranked: number; onOpenHours: () => void }) {
+interface RecoveryPlanProps {
+  steps: RecoveryStep[]
+  hours: number
+  ranked: number
+  onOpenHours: () => void
+  coursePath?: (courseId: string) => string
+}
+
+export function RecoveryPlan({ steps, hours, ranked, onOpenHours, coursePath }: RecoveryPlanProps) {
   const { t, tr, fmt } = useI18n()
   const noFourth = steps.length === 4 && steps[3]?.durationHours === null
   return (
@@ -33,7 +43,7 @@ export function RecoveryPlan({ steps, hours, ranked, onOpenHours }: { steps: Rec
               {index + 1}
             </span>
             <div className={styles.planMain}>
-              <div className={styles.planTitle}>{step.title}</div>
+              <div className={styles.planTitle}>{coursePath ? <CellLink to={coursePath(step.courseId)}>{step.title}</CellLink> : step.title}</div>
               <div className={styles.planMeta}>{t('{0} · due {1}', step.provider, fmt.date(step.dueDate))}</div>
             </div>
             <span className={styles.planDuration}>{step.durationHours === null ? <span className={styles.muted}>{t('missing')}</span> : fmt.duration(step.durationHours)}</span>
@@ -103,7 +113,7 @@ export function ObligationsTable({ rows, name, onOpen }: { rows: Obligation[]; n
     [t, fmt, onOpen],
   )
   const table = useTableState(rows, { columns, filters: FILTERS, sortKey: 'st' })
-  const kinds = rows.some((row) => row.kind === 'Certification') ? ['PIFOR', 'Mandatory', 'Certification'] : ['PIFOR', 'Mandatory']
+  const kinds = KIND_ORDER.filter((kind) => kind === 'PIFOR' || kind === 'Mandatory' || rows.some((row) => row.kind === kind))
   return (
     <DataTable
       table={table}

@@ -11,15 +11,17 @@ import { Lines } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { NumButton } from '../../components/NumButton/NumButton'
 import { Page } from '../../components/Page/Page'
+import { ReportsTab } from '../../components/Reports/ReportsTab'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
 import { Tabs } from '../../components/Tabs/Tabs'
 import { useCertificationQueue } from '../../hooks/useCertificationQueue'
 import { useI18n } from '../../i18n/useI18n'
+import type { ReportId } from '../../services/types/analytics'
 import type { CertificateRow, CertificationQueue as Queue } from '../../services/types/training-admin'
 import styles from './CertificationQueue.module.css'
 
-type Tab = 'pending' | 'validated' | 'all'
+type Tab = 'pending' | 'validated' | 'all' | 'analytics'
 type Translate = ReturnType<typeof useI18n>['t']
 
 const COMPLIANCE_RANK = { 'Non-Compliant': 0, 'At Risk': 1, Compliant: 2, 'Not counted': 3 } as const
@@ -29,6 +31,8 @@ const FILTERS: readonly TableFilter<CertificateRow>[] = [
   { id: 'roleRelevant', value: (row) => (row.roleRelevant ? 'Yes' : 'No') },
   { id: 'expiry', value: (row) => row.expiryBucket },
 ]
+
+const REPORTS: readonly ReportId[] = ['certifications']
 
 const dateKey = (iso: string): number => Number(iso.replaceAll('-', ''))
 
@@ -205,19 +209,24 @@ function QueueContent({ queue }: { queue: Queue }) {
             { key: 'pending', label: t('Pending validation ({0})', counts.pending) },
             { key: 'validated', label: t('Validated ({0})', counts.validated) },
             { key: 'all', label: t('All ({0})', counts.all) },
+            { key: 'analytics', label: t('Analytics') },
           ]}
           active={tab}
           onSelect={(key) => setTab(key as Tab)}
         />
-        <DataTable
-          table={table}
-          columns={columns}
-          rowTarget={(row) => ({ href: paths.training.certification(row.id) })}
-          caption={t('Certifications')}
-          searchPlaceholder={t('Search people, certificate IDs or issuers')}
-          filters={filters}
-          wideSuggestions
-        />
+        {tab === 'analytics' ? (
+          <ReportsTab ids={REPORTS} />
+        ) : (
+          <DataTable
+            table={table}
+            columns={columns}
+            rowTarget={(row) => ({ href: paths.training.certification(row.id) })}
+            caption={t('Certifications')}
+            searchPlaceholder={t('Search people, certificate IDs or issuers')}
+            filters={filters}
+            wideSuggestions
+          />
+        )}
       </div>
       <CountedPanel queue={queue} open={panel} close={() => setPanel(false)} showCounted={showCounted} />
     </>

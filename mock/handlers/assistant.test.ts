@@ -85,6 +85,24 @@ describe('assistant handlers', () => {
     expect(other.items.map((item) => item.id)).not.toContain(first.conversationId)
   })
 
+  it('interrupts a slow question without adding it to the conversation', async () => {
+    const base = await start()
+    const first = await (await ask(base, 'employee', 'First')).json() as { conversationId: string }
+    const id = crypto.randomUUID()
+    const path = '/api/learning/assistant/questions'
+    const slow = assistantRoutes.find((route) => route.pattern === path && route.roles.includes('employee'))!
+    const pending = slow.handle({
+      method: 'POST', url: new URL(path, base), params: {}, headers: {}, roles: ['employee'], correlationId: id,
+      body: Buffer.from(JSON.stringify({ question: 'slow', conversationId: first.conversationId })),
+    })
+    const cancelled = await fetch(`${base}${path}/${id}/cancel`, { method: 'POST', headers: headersOf('employee') })
+    expect(cancelled.status).toBe(204)
+    expect((await pending).status).toBe(204)
+    await ask(base, 'employee', 'Next', first.conversationId)
+    const result = await (await get(base, 'employee', `conversations/${first.conversationId}`)).json() as { turns: { question: string }[] }
+    expect(result.turns.map((turn) => turn.question)).toEqual(['First', 'Next'])
+  })
+
   it('answers 404 for an unknown conversation', async () => {
     const base = await start()
     expect((await get(base, 'employee', 'conversations/missing')).status).toBe(404)

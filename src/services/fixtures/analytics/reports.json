@@ -1,0 +1,2894 @@
+{
+ "reports": [
+  {
+   "id": "compliance_overview",
+   "title": "Compliance overview",
+   "description": "Compliance by state, business unit, course and deadline."
+  },
+  {
+   "id": "requests_pipeline",
+   "title": "Training requests",
+   "description": "Training requests by stage, state, business unit, cost and month."
+  },
+  {
+   "id": "learning_activity",
+   "title": "Learning activity",
+   "description": "Training hours, completions and content by platform and month."
+  },
+  {
+   "id": "catalogue",
+   "title": "Course catalogue",
+   "description": "Courses by provider, category, duration and cost."
+  },
+  {
+   "id": "certifications",
+   "title": "Certifications",
+   "description": "Certifications by status, expiry month and role relevance."
+  },
+  {
+   "id": "ifcam_history",
+   "title": "IFCAM sync history",
+   "description": "Records and changes of each IFCAM synchronisation."
+  },
+  {
+   "id": "team_overview",
+   "title": "Team overview",
+   "description": "Your team by compliance state, overdue obligations and deadlines."
+  },
+  {
+   "id": "finance_spend",
+   "title": "Paid training spend",
+   "description": "Paid requests by decision, month and business unit."
+  },
+  {
+   "id": "my_progress",
+   "title": "My progress",
+   "description": "Your obligations, deadlines and training hours."
+  }
+ ],
+ "details": {
+  "compliance_overview": {
+   "id": "compliance_overview",
+   "title": "Compliance overview",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "compliance_headline",
+     "type": "kpi",
+     "title": "Compliance at a glance",
+     "unit": "count",
+     "x": "label",
+     "y": [
+      "value"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "label": "People",
+       "value": 1250
+      },
+      {
+       "label": "COMPLIANT",
+       "value": 96
+      },
+      {
+       "label": "AT_RISK",
+       "value": 61
+      },
+      {
+       "label": "NON_COMPLIANT",
+       "value": 1093
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "people_by_unit_state",
+     "type": "stacked_bar",
+     "title": "People by business unit and state",
+     "unit": "count",
+     "x": "business_unit",
+     "y": [
+      "people"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "business_unit": "AZQORE",
+       "state": "COMPLIANT",
+       "people": 3
+      },
+      {
+       "business_unit": "AZQORE",
+       "state": "AT_RISK",
+       "people": 1
+      },
+      {
+       "business_unit": "AZQORE",
+       "state": "NON_COMPLIANT",
+       "people": 26
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "COMPLIANT",
+       "people": 8
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "AT_RISK",
+       "people": 3
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "NON_COMPLIANT",
+       "people": 87
+      },
+      {
+       "business_unit": "CAA",
+       "state": "COMPLIANT",
+       "people": 11
+      },
+      {
+       "business_unit": "CAA",
+       "state": "AT_RISK",
+       "people": 6
+      },
+      {
+       "business_unit": "CAA",
+       "state": "NON_COMPLIANT",
+       "people": 112
+      },
+      {
+       "business_unit": "LCL",
+       "state": "COMPLIANT",
+       "people": 14
+      },
+      {
+       "business_unit": "LCL",
+       "state": "AT_RISK",
+       "people": 8
+      },
+      {
+       "business_unit": "LCL",
+       "state": "NON_COMPLIANT",
+       "people": 157
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "COMPLIANT",
+       "people": 7
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "AT_RISK",
+       "people": 6
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "NON_COMPLIANT",
+       "people": 221
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "COMPLIANT",
+       "people": 15
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "AT_RISK",
+       "people": 1
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "NON_COMPLIANT",
+       "people": 173
+      },
+      {
+       "business_unit": "CAGIP",
+       "state": "COMPLIANT",
+       "people": 9
+      },
+      {
+       "business_unit": "CAGIP",
+       "state": "AT_RISK",
+       "people": 10
+      },
+      {
+       "business_unit": "CAGIP",
+       "state": "NON_COMPLIANT",
+       "people": 148
+      },
+      {
+       "business_unit": "CACEIS",
+       "state": "COMPLIANT",
+       "people": 3
+      },
+      {
+       "business_unit": "CACEIS",
+       "state": "AT_RISK",
+       "people": 6
+      },
+      {
+       "business_unit": "CACEIS",
+       "state": "NON_COMPLIANT",
+       "people": 162
+      },
+      {
+       "business_unit": "Corporate Services",
+       "state": "COMPLIANT",
+       "people": 13
+      },
+      {
+       "business_unit": "Corporate Services",
+       "state": "AT_RISK",
+       "people": 7
+      },
+      {
+       "business_unit": "Corporate Services",
+       "state": "NON_COMPLIANT",
+       "people": 148
+      },
+      {
+       "business_unit": "Business Development",
+       "state": "COMPLIANT",
+       "people": 10
+      },
+      {
+       "business_unit": "Business Development",
+       "state": "AT_RISK",
+       "people": 6
+      },
+      {
+       "business_unit": "Business Development",
+       "state": "NON_COMPLIANT",
+       "people": 86
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "rate_by_unit",
+     "type": "bar",
+     "title": "Employee compliance rate by business unit",
+     "unit": "percent",
+     "x": "business_unit",
+     "y": [
+      "rate"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "business_unit": "Corporate Services",
+       "rate": 16.9
+      },
+      {
+       "business_unit": "CAA",
+       "rate": 15.1
+      },
+      {
+       "business_unit": "Business Development",
+       "rate": 10
+      },
+      {
+       "business_unit": "CAGIP",
+       "rate": 7.7
+      },
+      {
+       "business_unit": "AZQORE",
+       "rate": 6.7
+      },
+      {
+       "business_unit": "CACIB",
+       "rate": 6
+      },
+      {
+       "business_unit": "LCL",
+       "rate": 6
+      },
+      {
+       "business_unit": "CAIWM",
+       "rate": 5.4
+      },
+      {
+       "business_unit": "CACEIS",
+       "rate": 5.3
+      },
+      {
+       "business_unit": "CAPS",
+       "rate": 2.7
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "overdue_courses",
+     "type": "bar",
+     "title": "Courses with the most overdue obligations",
+     "unit": "count",
+     "x": "course",
+     "y": [
+      "overdue_obligations"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "course": "Lutte contre le blanchiment de capitaux et le financement du terrorisme / Anti-Money Laundering and Counter-Terrorist Financing",
+       "overdue_obligations": 951
+      },
+      {
+       "course": "Sanctions internationales : formation générale",
+       "overdue_obligations": 884
+      },
+      {
+       "course": "Règlement général de protection des données (RGPD)",
+       "overdue_obligations": 856
+      },
+      {
+       "course": "Lutte contre la corruption/Fight against corruption",
+       "overdue_obligations": 786
+      },
+      {
+       "course": "Fondamentaux de la Cybersécurité/Fundamentals of cyber security",
+       "overdue_obligations": 714
+      },
+      {
+       "course": "Conflit d'intérêts / Conflict of Interest",
+       "overdue_obligations": 655
+      },
+      {
+       "course": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+       "overdue_obligations": 597
+      },
+      {
+       "course": "Lutte contre la fraude / Fight against fraud",
+       "overdue_obligations": 545
+      },
+      {
+       "course": "Data classification Microsoft 365",
+       "overdue_obligations": 456
+      },
+      {
+       "course": "Les bases de la cybersécurité (Surfclean)",
+       "overdue_obligations": 429
+      },
+      {
+       "course": "Tous acteurs de notre sécurité - Everyone is responsible for our security",
+       "overdue_obligations": 355
+      },
+      {
+       "course": "L'Ethique & Vous – Ethics & You",
+       "overdue_obligations": 295
+      },
+      {
+       "course": "Finance durable – les fondamentaux",
+       "overdue_obligations": 221
+      },
+      {
+       "course": "Les Risques Environnementaux - Niveau 1 / Environmental risks – level 1",
+       "overdue_obligations": 150
+      },
+      {
+       "course": "Determine the risks and limitations of AI",
+       "overdue_obligations": 105
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "deadlines_by_month",
+     "type": "column",
+     "title": "Open obligations by deadline month",
+     "unit": "count",
+     "x": "month",
+     "y": [
+      "obligations"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "month": "2026-07",
+       "state": "OVERDUE",
+       "obligations": 103
+      },
+      {
+       "month": "2026-08",
+       "state": "OVERDUE",
+       "obligations": 194
+      },
+      {
+       "month": "2026-09",
+       "state": "OVERDUE",
+       "obligations": 148
+      },
+      {
+       "month": "2026-10",
+       "state": "OVERDUE",
+       "obligations": 178
+      },
+      {
+       "month": "2026-11",
+       "state": "OVERDUE",
+       "obligations": 201
+      },
+      {
+       "month": "2026-12",
+       "state": "DUE_SOON",
+       "obligations": 166
+      },
+      {
+       "month": "2027-01",
+       "state": "OPEN",
+       "obligations": 242
+      },
+      {
+       "month": "2027-02",
+       "state": "OPEN",
+       "obligations": 273
+      },
+      {
+       "month": "2027-03",
+       "state": "OPEN",
+       "obligations": 129
+      },
+      {
+       "month": "2027-04",
+       "state": "OPEN",
+       "obligations": 384
+      },
+      {
+       "month": "2027-05",
+       "state": "OPEN",
+       "obligations": 214
+      },
+      {
+       "month": "2027-06",
+       "state": "OPEN",
+       "obligations": 368
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "requests_pipeline": {
+   "id": "requests_pipeline",
+   "title": "Training requests",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "requests_headline",
+     "type": "kpi",
+     "title": "Requests at a glance",
+     "unit": "count",
+     "x": "label",
+     "y": [
+      "value"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "label": "Requests",
+       "value": 412
+      },
+      {
+       "label": "PENDING",
+       "value": 37
+      },
+      {
+       "label": "APPROVED",
+       "value": 341
+      },
+      {
+       "label": "REJECTED",
+       "value": 34
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "requests_by_stage",
+     "type": "column",
+     "title": "Open requests by stage",
+     "unit": "count",
+     "x": "stage",
+     "y": [
+      "requests"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "stage": "MANAGER",
+       "requests": 18
+      },
+      {
+       "stage": "TRAINING",
+       "requests": 12
+      },
+      {
+       "stage": "FINANCE",
+       "requests": 5
+      },
+      {
+       "stage": "No stage",
+       "requests": 2
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "requests_by_unit_state",
+     "type": "stacked_bar",
+     "title": "Requests by business unit and state",
+     "unit": "count",
+     "x": "business_unit",
+     "y": [
+      "requests"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "business_unit": "AZQORE",
+       "state": "PENDING",
+       "requests": 5
+      },
+      {
+       "business_unit": "AZQORE",
+       "state": "APPROVED",
+       "requests": 48
+      },
+      {
+       "business_unit": "AZQORE",
+       "state": "REJECTED",
+       "requests": 4
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "PENDING",
+       "requests": 5
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "APPROVED",
+       "requests": 51
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "REJECTED",
+       "requests": 8
+      },
+      {
+       "business_unit": "CAA",
+       "state": "PENDING",
+       "requests": 4
+      },
+      {
+       "business_unit": "CAA",
+       "state": "APPROVED",
+       "requests": 52
+      },
+      {
+       "business_unit": "CAA",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "business_unit": "LCL",
+       "state": "PENDING",
+       "requests": 5
+      },
+      {
+       "business_unit": "LCL",
+       "state": "APPROVED",
+       "requests": 31
+      },
+      {
+       "business_unit": "LCL",
+       "state": "REJECTED",
+       "requests": 3
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "PENDING",
+       "requests": 4
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "APPROVED",
+       "requests": 58
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "REJECTED",
+       "requests": 7
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "PENDING",
+       "requests": 2
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "APPROVED",
+       "requests": 59
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "business_unit": "CAGIP",
+       "state": "PENDING",
+       "requests": 4
+      },
+      {
+       "business_unit": "CAGIP",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "business_unit": "CAGIP",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "business_unit": "CACEIS",
+       "state": "PENDING",
+       "requests": 8
+      },
+      {
+       "business_unit": "CACEIS",
+       "state": "APPROVED",
+       "requests": 23
+      },
+      {
+       "business_unit": "CACEIS",
+       "state": "REJECTED",
+       "requests": 5
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "cost_by_unit",
+     "type": "bar",
+     "title": "Requested cost by business unit",
+     "unit": "currency",
+     "x": "business_unit",
+     "y": [
+      "cost_eur"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "business_unit": "CAPS",
+       "cost_eur": 14900
+      },
+      {
+       "business_unit": "CAIWM",
+       "cost_eur": 14400
+      },
+      {
+       "business_unit": "CAGIP",
+       "cost_eur": 14400
+      },
+      {
+       "business_unit": "CACEIS",
+       "cost_eur": 14400
+      },
+      {
+       "business_unit": "CAA",
+       "cost_eur": 10200
+      },
+      {
+       "business_unit": "CACIB",
+       "cost_eur": 8300
+      },
+      {
+       "business_unit": "AZQORE",
+       "cost_eur": 3800
+      },
+      {
+       "business_unit": "LCL",
+       "cost_eur": 3800
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "paid_split",
+     "type": "segmented",
+     "title": "Paid and free requests",
+     "unit": "count",
+     "x": "kind",
+     "y": [
+      "requests"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "kind": "Paid",
+       "requests": 118
+      },
+      {
+       "kind": "Free",
+       "requests": 294
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "requests_by_month",
+     "type": "column",
+     "title": "Requests by month",
+     "unit": "count",
+     "x": "month",
+     "y": [
+      "requests"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "month": "2025-01",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2025-01",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2025-02",
+       "state": "APPROVED",
+       "requests": 10
+      },
+      {
+       "month": "2025-02",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2025-03",
+       "state": "APPROVED",
+       "requests": 9
+      },
+      {
+       "month": "2025-03",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2025-04",
+       "state": "APPROVED",
+       "requests": 6
+      },
+      {
+       "month": "2025-04",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2025-05",
+       "state": "APPROVED",
+       "requests": 9
+      },
+      {
+       "month": "2025-05",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2025-06",
+       "state": "APPROVED",
+       "requests": 13
+      },
+      {
+       "month": "2025-06",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2025-07",
+       "state": "APPROVED",
+       "requests": 9
+      },
+      {
+       "month": "2025-07",
+       "state": "REJECTED",
+       "requests": 3
+      },
+      {
+       "month": "2025-08",
+       "state": "APPROVED",
+       "requests": 9
+      },
+      {
+       "month": "2025-08",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "month": "2025-09",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2025-09",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2025-10",
+       "state": "APPROVED",
+       "requests": 13
+      },
+      {
+       "month": "2025-10",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2025-11",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2025-11",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2025-12",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2025-12",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2026-01",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2026-01",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "month": "2026-02",
+       "state": "APPROVED",
+       "requests": 20
+      },
+      {
+       "month": "2026-02",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2026-03",
+       "state": "APPROVED",
+       "requests": 16
+      },
+      {
+       "month": "2026-03",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "month": "2026-04",
+       "state": "APPROVED",
+       "requests": 9
+      },
+      {
+       "month": "2026-04",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "month": "2026-05",
+       "state": "APPROVED",
+       "requests": 14
+      },
+      {
+       "month": "2026-05",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2026-06",
+       "state": "APPROVED",
+       "requests": 17
+      },
+      {
+       "month": "2026-06",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2026-07",
+       "state": "APPROVED",
+       "requests": 16
+      },
+      {
+       "month": "2026-07",
+       "state": "REJECTED",
+       "requests": 1
+      },
+      {
+       "month": "2026-08",
+       "state": "APPROVED",
+       "requests": 6
+      },
+      {
+       "month": "2026-08",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2026-09",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2026-09",
+       "state": "REJECTED",
+       "requests": 0
+      },
+      {
+       "month": "2026-10",
+       "state": "APPROVED",
+       "requests": 16
+      },
+      {
+       "month": "2026-10",
+       "state": "REJECTED",
+       "requests": 3
+      },
+      {
+       "month": "2026-10",
+       "state": "PENDING",
+       "requests": 3
+      },
+      {
+       "month": "2026-11",
+       "state": "APPROVED",
+       "requests": 18
+      },
+      {
+       "month": "2026-11",
+       "state": "REJECTED",
+       "requests": 3
+      },
+      {
+       "month": "2026-11",
+       "state": "PENDING",
+       "requests": 14
+      },
+      {
+       "month": "2026-12",
+       "state": "APPROVED",
+       "requests": 19
+      },
+      {
+       "month": "2026-12",
+       "state": "REJECTED",
+       "requests": 2
+      },
+      {
+       "month": "2026-12",
+       "state": "PENDING",
+       "requests": 8
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "learning_activity": {
+   "id": "learning_activity",
+   "title": "Learning activity",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "hours_by_month",
+     "type": "line",
+     "title": "Training hours by month and platform",
+     "unit": "hours",
+     "x": "month",
+     "y": [
+      "hours"
+     ],
+     "series": "provider",
+     "rows": [
+      {
+       "month": "2025-01",
+       "provider": "IFCAM",
+       "hours": 509
+      },
+      {
+       "month": "2025-01",
+       "provider": "LinkedIn",
+       "hours": 191
+      },
+      {
+       "month": "2025-01",
+       "provider": "Pluralsight",
+       "hours": 108
+      },
+      {
+       "month": "2025-02",
+       "provider": "IFCAM",
+       "hours": 587
+      },
+      {
+       "month": "2025-02",
+       "provider": "LinkedIn",
+       "hours": 102
+      },
+      {
+       "month": "2025-02",
+       "provider": "Pluralsight",
+       "hours": 60
+      },
+      {
+       "month": "2025-03",
+       "provider": "IFCAM",
+       "hours": 841
+      },
+      {
+       "month": "2025-03",
+       "provider": "LinkedIn",
+       "hours": 161
+      },
+      {
+       "month": "2025-03",
+       "provider": "Pluralsight",
+       "hours": 55
+      },
+      {
+       "month": "2025-04",
+       "provider": "IFCAM",
+       "hours": 703
+      },
+      {
+       "month": "2025-04",
+       "provider": "LinkedIn",
+       "hours": 192
+      },
+      {
+       "month": "2025-04",
+       "provider": "Pluralsight",
+       "hours": 54
+      },
+      {
+       "month": "2025-05",
+       "provider": "IFCAM",
+       "hours": 757
+      },
+      {
+       "month": "2025-05",
+       "provider": "LinkedIn",
+       "hours": 136
+      },
+      {
+       "month": "2025-05",
+       "provider": "Pluralsight",
+       "hours": 40
+      },
+      {
+       "month": "2025-06",
+       "provider": "IFCAM",
+       "hours": 542
+      },
+      {
+       "month": "2025-06",
+       "provider": "LinkedIn",
+       "hours": 237
+      },
+      {
+       "month": "2025-06",
+       "provider": "Pluralsight",
+       "hours": 119
+      },
+      {
+       "month": "2025-07",
+       "provider": "IFCAM",
+       "hours": 709
+      },
+      {
+       "month": "2025-07",
+       "provider": "LinkedIn",
+       "hours": 217
+      },
+      {
+       "month": "2025-07",
+       "provider": "Pluralsight",
+       "hours": 112
+      },
+      {
+       "month": "2025-08",
+       "provider": "IFCAM",
+       "hours": 484
+      },
+      {
+       "month": "2025-08",
+       "provider": "LinkedIn",
+       "hours": 176
+      },
+      {
+       "month": "2025-08",
+       "provider": "Pluralsight",
+       "hours": 34
+      },
+      {
+       "month": "2025-09",
+       "provider": "IFCAM",
+       "hours": 639
+      },
+      {
+       "month": "2025-09",
+       "provider": "LinkedIn",
+       "hours": 160
+      },
+      {
+       "month": "2025-09",
+       "provider": "Pluralsight",
+       "hours": 97
+      },
+      {
+       "month": "2025-10",
+       "provider": "IFCAM",
+       "hours": 872
+      },
+      {
+       "month": "2025-10",
+       "provider": "LinkedIn",
+       "hours": 147
+      },
+      {
+       "month": "2025-10",
+       "provider": "Pluralsight",
+       "hours": 39
+      },
+      {
+       "month": "2025-11",
+       "provider": "IFCAM",
+       "hours": 612
+      },
+      {
+       "month": "2025-11",
+       "provider": "LinkedIn",
+       "hours": 90
+      },
+      {
+       "month": "2025-11",
+       "provider": "Pluralsight",
+       "hours": 86
+      },
+      {
+       "month": "2025-12",
+       "provider": "IFCAM",
+       "hours": 651
+      },
+      {
+       "month": "2025-12",
+       "provider": "LinkedIn",
+       "hours": 161
+      },
+      {
+       "month": "2025-12",
+       "provider": "Pluralsight",
+       "hours": 71
+      },
+      {
+       "month": "2026-01",
+       "provider": "IFCAM",
+       "hours": 774
+      },
+      {
+       "month": "2026-01",
+       "provider": "LinkedIn",
+       "hours": 125
+      },
+      {
+       "month": "2026-01",
+       "provider": "Pluralsight",
+       "hours": 95
+      },
+      {
+       "month": "2026-02",
+       "provider": "IFCAM",
+       "hours": 394
+      },
+      {
+       "month": "2026-02",
+       "provider": "LinkedIn",
+       "hours": 114
+      },
+      {
+       "month": "2026-02",
+       "provider": "Pluralsight",
+       "hours": 74
+      },
+      {
+       "month": "2026-03",
+       "provider": "IFCAM",
+       "hours": 485
+      },
+      {
+       "month": "2026-03",
+       "provider": "LinkedIn",
+       "hours": 190
+      },
+      {
+       "month": "2026-03",
+       "provider": "Pluralsight",
+       "hours": 49
+      },
+      {
+       "month": "2026-04",
+       "provider": "IFCAM",
+       "hours": 503
+      },
+      {
+       "month": "2026-04",
+       "provider": "LinkedIn",
+       "hours": 179
+      },
+      {
+       "month": "2026-04",
+       "provider": "Pluralsight",
+       "hours": 63
+      },
+      {
+       "month": "2026-05",
+       "provider": "IFCAM",
+       "hours": 419
+      },
+      {
+       "month": "2026-05",
+       "provider": "LinkedIn",
+       "hours": 199
+      },
+      {
+       "month": "2026-05",
+       "provider": "Pluralsight",
+       "hours": 102
+      },
+      {
+       "month": "2026-06",
+       "provider": "IFCAM",
+       "hours": 856
+      },
+      {
+       "month": "2026-06",
+       "provider": "LinkedIn",
+       "hours": 224
+      },
+      {
+       "month": "2026-06",
+       "provider": "Pluralsight",
+       "hours": 88
+      },
+      {
+       "month": "2026-07",
+       "provider": "IFCAM",
+       "hours": 879
+      },
+      {
+       "month": "2026-07",
+       "provider": "LinkedIn",
+       "hours": 65
+      },
+      {
+       "month": "2026-07",
+       "provider": "Pluralsight",
+       "hours": 96
+      },
+      {
+       "month": "2026-08",
+       "provider": "IFCAM",
+       "hours": 693
+      },
+      {
+       "month": "2026-08",
+       "provider": "LinkedIn",
+       "hours": 190
+      },
+      {
+       "month": "2026-08",
+       "provider": "Pluralsight",
+       "hours": 110
+      },
+      {
+       "month": "2026-09",
+       "provider": "IFCAM",
+       "hours": 399
+      },
+      {
+       "month": "2026-09",
+       "provider": "LinkedIn",
+       "hours": 84
+      },
+      {
+       "month": "2026-09",
+       "provider": "Pluralsight",
+       "hours": 28
+      },
+      {
+       "month": "2026-10",
+       "provider": "IFCAM",
+       "hours": 436
+      },
+      {
+       "month": "2026-10",
+       "provider": "LinkedIn",
+       "hours": 75
+      },
+      {
+       "month": "2026-10",
+       "provider": "Pluralsight",
+       "hours": 21
+      },
+      {
+       "month": "2026-11",
+       "provider": "IFCAM",
+       "hours": 695
+      },
+      {
+       "month": "2026-11",
+       "provider": "LinkedIn",
+       "hours": 230
+      },
+      {
+       "month": "2026-11",
+       "provider": "Pluralsight",
+       "hours": 39
+      },
+      {
+       "month": "2026-12",
+       "provider": "IFCAM",
+       "hours": 449
+      },
+      {
+       "month": "2026-12",
+       "provider": "LinkedIn",
+       "hours": 96
+      },
+      {
+       "month": "2026-12",
+       "provider": "Pluralsight",
+       "hours": 87
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "completions_by_platform",
+     "type": "column",
+     "title": "Completed activities by platform",
+     "unit": "count",
+     "x": "provider",
+     "y": [
+      "completions"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "provider": "IFCAM",
+       "completions": 8412
+      },
+      {
+       "provider": "LinkedIn",
+       "completions": 1736
+      },
+      {
+       "provider": "Pluralsight",
+       "completions": 604
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "top_content",
+     "type": "bar",
+     "title": "Most completed content",
+     "unit": "count",
+     "x": "content",
+     "y": [
+      "completions"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "content": "Lutte contre le blanchiment de capitaux et le financement du terrorisme / Anti-Money Laundering and Counter-Terrorist Financing",
+       "completions": 1173
+      },
+      {
+       "content": "Sanctions internationales : formation générale",
+       "completions": 1099
+      },
+      {
+       "content": "Règlement général de protection des données (RGPD)",
+       "completions": 1016
+      },
+      {
+       "content": "Lutte contre la corruption/Fight against corruption",
+       "completions": 966
+      },
+      {
+       "content": "Fondamentaux de la Cybersécurité/Fundamentals of cyber security",
+       "completions": 892
+      },
+      {
+       "content": "Conflit d'intérêts / Conflict of Interest",
+       "completions": 822
+      },
+      {
+       "content": "Ethique professionnelle et déontologie / Ethics and professional conduct",
+       "completions": 766
+      },
+      {
+       "content": "Lutte contre la fraude / Fight against fraud",
+       "completions": 699
+      },
+      {
+       "content": "Data classification Microsoft 365",
+       "completions": 642
+      },
+      {
+       "content": "Les bases de la cybersécurité (Surfclean)",
+       "completions": 570
+      },
+      {
+       "content": "Tous acteurs de notre sécurité - Everyone is responsible for our security",
+       "completions": 486
+      },
+      {
+       "content": "L'Ethique & Vous – Ethics & You",
+       "completions": 414
+      },
+      {
+       "content": "Finance durable – les fondamentaux",
+       "completions": 371
+      },
+      {
+       "content": "Les Risques Environnementaux - Niveau 1 / Environmental risks – level 1",
+       "completions": 281
+      },
+      {
+       "content": "Determine the risks and limitations of AI",
+       "completions": 227
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "hours_by_platform_type",
+     "type": "treemap",
+     "title": "Hours by platform and content type",
+     "unit": "hours",
+     "x": "content_type",
+     "y": [
+      "hours"
+     ],
+     "series": "provider",
+     "rows": [
+      {
+       "provider": "IFCAM",
+       "content_type": "Course",
+       "hours": 9120
+      },
+      {
+       "provider": "IFCAM",
+       "content_type": "Learning path",
+       "hours": 2410
+      },
+      {
+       "provider": "IFCAM",
+       "content_type": "Assessment",
+       "hours": 380
+      },
+      {
+       "provider": "LinkedIn",
+       "content_type": "Video",
+       "hours": 2760
+      },
+      {
+       "provider": "LinkedIn",
+       "content_type": "Course",
+       "hours": 940
+      },
+      {
+       "provider": "Pluralsight",
+       "content_type": "Course",
+       "hours": 1210
+      },
+      {
+       "provider": "Pluralsight",
+       "content_type": "Assessment",
+       "hours": 160
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "catalogue": {
+   "id": "catalogue",
+   "title": "Course catalogue",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "catalogue_headline",
+     "type": "kpi",
+     "title": "Catalogue at a glance",
+     "unit": "count",
+     "x": "label",
+     "y": [
+      "value"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "label": "Courses",
+       "value": 1018
+      },
+      {
+       "label": "Active",
+       "value": 1002
+      },
+      {
+       "label": "Paid",
+       "value": 143
+      },
+      {
+       "label": "Self-enrol",
+       "value": 655
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "courses_by_provider_category",
+     "type": "treemap",
+     "title": "Courses by provider and category",
+     "unit": "count",
+     "x": "category",
+     "y": [
+      "courses"
+     ],
+     "series": "provider",
+     "rows": [
+      {
+       "provider": "IFCAM",
+       "category": "Compliance",
+       "courses": 212
+      },
+      {
+       "provider": "IFCAM",
+       "category": "Strategic",
+       "courses": 388
+      },
+      {
+       "provider": "LinkedIn",
+       "category": "Strategic",
+       "courses": 271
+      },
+      {
+       "provider": "LinkedIn",
+       "category": "Compliance",
+       "courses": 18
+      },
+      {
+       "provider": "Pluralsight",
+       "category": "Strategic",
+       "courses": 129
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "courses_by_duration",
+     "type": "column",
+     "title": "Courses by duration",
+     "unit": "count",
+     "x": "duration_band",
+     "y": [
+      "courses"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "duration_band": "No duration",
+       "courses": 164
+      },
+      {
+       "duration_band": "Under 1 h",
+       "courses": 402
+      },
+      {
+       "duration_band": "1 to 2 h",
+       "courses": 251
+      },
+      {
+       "duration_band": "2 to 4 h",
+       "courses": 118
+      },
+      {
+       "duration_band": "4 to 8 h",
+       "courses": 57
+      },
+      {
+       "duration_band": "8 h or more",
+       "courses": 26
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "duration_coverage",
+     "type": "segmented",
+     "title": "Courses with and without a duration",
+     "unit": "count",
+     "x": "coverage",
+     "y": [
+      "courses"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "coverage": "With duration",
+       "courses": 854
+      },
+      {
+       "coverage": "No duration",
+       "courses": 164
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "certifications": {
+   "id": "certifications",
+   "title": "Certifications",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "certifications_by_status",
+     "type": "segmented",
+     "title": "Certifications by status",
+     "unit": "count",
+     "x": "status",
+     "y": [
+      "certifications"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "status": "VALIDATED",
+       "certifications": 74
+      },
+      {
+       "status": "PENDING_VALIDATION",
+       "certifications": 9
+      },
+      {
+       "status": "REJECTED",
+       "certifications": 6
+      },
+      {
+       "status": "EXPIRED",
+       "certifications": 11
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "expiring_by_month",
+     "type": "column",
+     "title": "Certifications expiring by month",
+     "unit": "count",
+     "x": "month",
+     "y": [
+      "certifications"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "month": "2027-01",
+       "certifications": 1
+      },
+      {
+       "month": "2027-02",
+       "certifications": 1
+      },
+      {
+       "month": "2027-03",
+       "certifications": 4
+      },
+      {
+       "month": "2027-04",
+       "certifications": 1
+      },
+      {
+       "month": "2027-05",
+       "certifications": 1
+      },
+      {
+       "month": "2027-06",
+       "certifications": 2
+      },
+      {
+       "month": "2027-07",
+       "certifications": 5
+      },
+      {
+       "month": "2027-08",
+       "certifications": 4
+      },
+      {
+       "month": "2027-09",
+       "certifications": 3
+      },
+      {
+       "month": "2027-10",
+       "certifications": 7
+      },
+      {
+       "month": "2027-11",
+       "certifications": 1
+      },
+      {
+       "month": "2027-12",
+       "certifications": 3
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "role_relevance",
+     "type": "column",
+     "title": "Certifications by status and role relevance",
+     "unit": "count",
+     "x": "relevance",
+     "y": [
+      "certifications"
+     ],
+     "series": "status",
+     "rows": [
+      {
+       "relevance": "Role relevant",
+       "status": "VALIDATED",
+       "certifications": 51
+      },
+      {
+       "relevance": "Role relevant",
+       "status": "PENDING_VALIDATION",
+       "certifications": 6
+      },
+      {
+       "relevance": "Role relevant",
+       "status": "EXPIRED",
+       "certifications": 4
+      },
+      {
+       "relevance": "Not role relevant",
+       "status": "VALIDATED",
+       "certifications": 23
+      },
+      {
+       "relevance": "Not role relevant",
+       "status": "PENDING_VALIDATION",
+       "certifications": 3
+      },
+      {
+       "relevance": "Not role relevant",
+       "status": "EXPIRED",
+       "certifications": 7
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "ifcam_history": {
+   "id": "ifcam_history",
+   "title": "IFCAM sync history",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "sync_runs",
+     "type": "column",
+     "title": "Records per sync run",
+     "unit": "count",
+     "x": "run",
+     "y": [
+      "records"
+     ],
+     "series": "measure",
+     "rows": [
+      {
+       "run": "2026-11-03 09:12",
+       "measure": "Kept",
+       "records": 1188
+      },
+      {
+       "run": "2026-11-03 09:12",
+       "measure": "Added",
+       "records": 10
+      },
+      {
+       "run": "2026-11-03 09:12",
+       "measure": "Removed",
+       "records": 2
+      },
+      {
+       "run": "2026-11-03 09:12",
+       "measure": "Field changes",
+       "records": 81
+      },
+      {
+       "run": "2026-11-17 09:05",
+       "measure": "Kept",
+       "records": 1194
+      },
+      {
+       "run": "2026-11-17 09:05",
+       "measure": "Added",
+       "records": 11
+      },
+      {
+       "run": "2026-11-17 09:05",
+       "measure": "Removed",
+       "records": 3
+      },
+      {
+       "run": "2026-11-17 09:05",
+       "measure": "Field changes",
+       "records": 134
+      },
+      {
+       "run": "2026-12-01 09:20",
+       "measure": "Kept",
+       "records": 1200
+      },
+      {
+       "run": "2026-12-01 09:20",
+       "measure": "Added",
+       "records": 21
+      },
+      {
+       "run": "2026-12-01 09:20",
+       "measure": "Removed",
+       "records": 12
+      },
+      {
+       "run": "2026-12-01 09:20",
+       "measure": "Field changes",
+       "records": 256
+      },
+      {
+       "run": "2026-12-08 14:41",
+       "measure": "Kept",
+       "records": 1206
+      },
+      {
+       "run": "2026-12-08 14:41",
+       "measure": "Added",
+       "records": 12
+      },
+      {
+       "run": "2026-12-08 14:41",
+       "measure": "Removed",
+       "records": 13
+      },
+      {
+       "run": "2026-12-08 14:41",
+       "measure": "Field changes",
+       "records": 301
+      },
+      {
+       "run": "2026-12-10 08:58",
+       "measure": "Kept",
+       "records": 1212
+      },
+      {
+       "run": "2026-12-10 08:58",
+       "measure": "Added",
+       "records": 18
+      },
+      {
+       "run": "2026-12-10 08:58",
+       "measure": "Removed",
+       "records": 11
+      },
+      {
+       "run": "2026-12-10 08:58",
+       "measure": "Field changes",
+       "records": 212
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "changes_by_field",
+     "type": "bar",
+     "title": "Field changes by field",
+     "unit": "count",
+     "x": "field",
+     "y": [
+      "changes"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "field": "PositionTitle",
+       "changes": 612
+      },
+      {
+       "field": "ManagerExternalId#",
+       "changes": 143
+      },
+      {
+       "field": "CostCenter",
+       "changes": 96
+      },
+      {
+       "field": "BusinessUnit",
+       "changes": 41
+      },
+      {
+       "field": "Email",
+       "changes": 22
+      },
+      {
+       "field": "Country",
+       "changes": 9
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "changes_by_cause",
+     "type": "bar",
+     "title": "Changes by cause",
+     "unit": "count",
+     "x": "cause",
+     "y": [
+      "changes"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "cause": "Real job title replaces the generic one",
+       "changes": 588
+      },
+      {
+       "cause": "New manager in HR",
+       "changes": 143
+      },
+      {
+       "cause": "Cost centre moved",
+       "changes": 96
+      },
+      {
+       "cause": "Business unit transfer",
+       "changes": 41
+      },
+      {
+       "cause": "Email corrected",
+       "changes": 22
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "team_overview": {
+   "id": "team_overview",
+   "title": "Team overview",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "team_headline",
+     "type": "kpi",
+     "title": "Team at a glance",
+     "unit": "count",
+     "x": "label",
+     "y": [
+      "value"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "label": "People",
+       "value": 56
+      },
+      {
+       "label": "COMPLIANT",
+       "value": 1
+      },
+      {
+       "label": "AT_RISK",
+       "value": 2
+      },
+      {
+       "label": "NON_COMPLIANT",
+       "value": 53
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "team_people_state",
+     "type": "segmented",
+     "title": "Team by compliance state",
+     "unit": "count",
+     "x": "state",
+     "y": [
+      "people"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "state": "NON_COMPLIANT",
+       "people": 53
+      },
+      {
+       "state": "AT_RISK",
+       "people": 2
+      },
+      {
+       "state": "COMPLIANT",
+       "people": 1
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "overdue_by_person",
+     "type": "bar",
+     "title": "Overdue obligations by person",
+     "unit": "count",
+     "x": "person",
+     "y": [
+      "overdue_obligations"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "person": "Duarte Azevedo",
+       "overdue_obligations": 14
+      },
+      {
+       "person": "Raquel Valente",
+       "overdue_obligations": 14
+      },
+      {
+       "person": "Ricardo Teixeira",
+       "overdue_obligations": 13
+      },
+      {
+       "person": "Tiago Valente",
+       "overdue_obligations": 13
+      },
+      {
+       "person": "Andre Teixeira",
+       "overdue_obligations": 12
+      },
+      {
+       "person": "Ines Xavier",
+       "overdue_obligations": 12
+      },
+      {
+       "person": "Tiago Xavier",
+       "overdue_obligations": 11
+      },
+      {
+       "person": "Beatriz Valente",
+       "overdue_obligations": 11
+      },
+      {
+       "person": "Francisco Xavier",
+       "overdue_obligations": 10
+      },
+      {
+       "person": "Luis Valente",
+       "overdue_obligations": 10
+      },
+      {
+       "person": "Martim Xavier",
+       "overdue_obligations": 9
+      },
+      {
+       "person": "Ana Reis",
+       "overdue_obligations": 9
+      },
+      {
+       "person": "Andre Brito",
+       "overdue_obligations": 8
+      },
+      {
+       "person": "Andre Tavares",
+       "overdue_obligations": 8
+      },
+      {
+       "person": "Camila Ramos",
+       "overdue_obligations": 7
+      },
+      {
+       "person": "Catarina Figueira",
+       "overdue_obligations": 7
+      },
+      {
+       "person": "David Coelho",
+       "overdue_obligations": 6
+      },
+      {
+       "person": "David Correia",
+       "overdue_obligations": 6
+      },
+      {
+       "person": "Diana Macedo",
+       "overdue_obligations": 5
+      },
+      {
+       "person": "Duarte Pires",
+       "overdue_obligations": 5
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "team_deadlines",
+     "type": "column",
+     "title": "Open obligations by deadline month",
+     "unit": "count",
+     "x": "month",
+     "y": [
+      "obligations"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "month": "2026-07",
+       "state": "OVERDUE",
+       "obligations": 19
+      },
+      {
+       "month": "2026-08",
+       "state": "OVERDUE",
+       "obligations": 22
+      },
+      {
+       "month": "2026-09",
+       "state": "OVERDUE",
+       "obligations": 26
+      },
+      {
+       "month": "2026-10",
+       "state": "OVERDUE",
+       "obligations": 26
+      },
+      {
+       "month": "2026-11",
+       "state": "OVERDUE",
+       "obligations": 29
+      },
+      {
+       "month": "2026-12",
+       "state": "DUE_SOON",
+       "obligations": 36
+      },
+      {
+       "month": "2027-01",
+       "state": "OPEN",
+       "obligations": 33
+      },
+      {
+       "month": "2027-02",
+       "state": "OPEN",
+       "obligations": 32
+      },
+      {
+       "month": "2027-03",
+       "state": "OPEN",
+       "obligations": 36
+      },
+      {
+       "month": "2027-04",
+       "state": "OPEN",
+       "obligations": 43
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "finance_spend": {
+   "id": "finance_spend",
+   "title": "Paid training spend",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "spend_headline",
+     "type": "kpi",
+     "title": "Spend at a glance",
+     "unit": "currency",
+     "x": "label",
+     "y": [
+      "value"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "label": "PENDING",
+       "value": 4200
+      },
+      {
+       "label": "APPROVED",
+       "value": 58350
+      },
+      {
+       "label": "REJECTED",
+       "value": 6900
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "spend_by_month",
+     "type": "column",
+     "title": "Paid request cost by month",
+     "unit": "currency",
+     "x": "month",
+     "y": [
+      "cost_eur"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "month": "2025-01",
+       "state": "APPROVED",
+       "cost_eur": 3500
+      },
+      {
+       "month": "2025-01",
+       "state": "REJECTED",
+       "cost_eur": 600
+      },
+      {
+       "month": "2025-02",
+       "state": "APPROVED",
+       "cost_eur": 2200
+      },
+      {
+       "month": "2025-02",
+       "state": "REJECTED",
+       "cost_eur": 300
+      },
+      {
+       "month": "2025-03",
+       "state": "APPROVED",
+       "cost_eur": 3900
+      },
+      {
+       "month": "2025-03",
+       "state": "REJECTED",
+       "cost_eur": 600
+      },
+      {
+       "month": "2025-04",
+       "state": "APPROVED",
+       "cost_eur": 1900
+      },
+      {
+       "month": "2025-04",
+       "state": "REJECTED",
+       "cost_eur": 0
+      },
+      {
+       "month": "2025-05",
+       "state": "APPROVED",
+       "cost_eur": 1900
+      },
+      {
+       "month": "2025-05",
+       "state": "REJECTED",
+       "cost_eur": 500
+      },
+      {
+       "month": "2025-06",
+       "state": "APPROVED",
+       "cost_eur": 3100
+      },
+      {
+       "month": "2025-06",
+       "state": "REJECTED",
+       "cost_eur": 400
+      },
+      {
+       "month": "2025-07",
+       "state": "APPROVED",
+       "cost_eur": 3900
+      },
+      {
+       "month": "2025-07",
+       "state": "REJECTED",
+       "cost_eur": 500
+      },
+      {
+       "month": "2025-08",
+       "state": "APPROVED",
+       "cost_eur": 1500
+      },
+      {
+       "month": "2025-08",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2025-09",
+       "state": "APPROVED",
+       "cost_eur": 3400
+      },
+      {
+       "month": "2025-09",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2025-10",
+       "state": "APPROVED",
+       "cost_eur": 3700
+      },
+      {
+       "month": "2025-10",
+       "state": "REJECTED",
+       "cost_eur": 500
+      },
+      {
+       "month": "2025-11",
+       "state": "APPROVED",
+       "cost_eur": 2800
+      },
+      {
+       "month": "2025-11",
+       "state": "REJECTED",
+       "cost_eur": 400
+      },
+      {
+       "month": "2025-12",
+       "state": "APPROVED",
+       "cost_eur": 2500
+      },
+      {
+       "month": "2025-12",
+       "state": "REJECTED",
+       "cost_eur": 300
+      },
+      {
+       "month": "2026-01",
+       "state": "APPROVED",
+       "cost_eur": 3600
+      },
+      {
+       "month": "2026-01",
+       "state": "REJECTED",
+       "cost_eur": 300
+      },
+      {
+       "month": "2026-02",
+       "state": "APPROVED",
+       "cost_eur": 3600
+      },
+      {
+       "month": "2026-02",
+       "state": "REJECTED",
+       "cost_eur": 200
+      },
+      {
+       "month": "2026-03",
+       "state": "APPROVED",
+       "cost_eur": 3000
+      },
+      {
+       "month": "2026-03",
+       "state": "REJECTED",
+       "cost_eur": 300
+      },
+      {
+       "month": "2026-04",
+       "state": "APPROVED",
+       "cost_eur": 2100
+      },
+      {
+       "month": "2026-04",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2026-05",
+       "state": "APPROVED",
+       "cost_eur": 2700
+      },
+      {
+       "month": "2026-05",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2026-06",
+       "state": "APPROVED",
+       "cost_eur": 3700
+      },
+      {
+       "month": "2026-06",
+       "state": "REJECTED",
+       "cost_eur": 500
+      },
+      {
+       "month": "2026-07",
+       "state": "APPROVED",
+       "cost_eur": 1900
+      },
+      {
+       "month": "2026-07",
+       "state": "REJECTED",
+       "cost_eur": 400
+      },
+      {
+       "month": "2026-08",
+       "state": "APPROVED",
+       "cost_eur": 3600
+      },
+      {
+       "month": "2026-08",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2026-09",
+       "state": "APPROVED",
+       "cost_eur": 1800
+      },
+      {
+       "month": "2026-09",
+       "state": "REJECTED",
+       "cost_eur": 600
+      },
+      {
+       "month": "2026-10",
+       "state": "APPROVED",
+       "cost_eur": 800
+      },
+      {
+       "month": "2026-10",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2026-10",
+       "state": "PENDING",
+       "cost_eur": 1100
+      },
+      {
+       "month": "2026-11",
+       "state": "APPROVED",
+       "cost_eur": 900
+      },
+      {
+       "month": "2026-11",
+       "state": "REJECTED",
+       "cost_eur": 400
+      },
+      {
+       "month": "2026-11",
+       "state": "PENDING",
+       "cost_eur": 1800
+      },
+      {
+       "month": "2026-12",
+       "state": "APPROVED",
+       "cost_eur": 1400
+      },
+      {
+       "month": "2026-12",
+       "state": "REJECTED",
+       "cost_eur": 100
+      },
+      {
+       "month": "2026-12",
+       "state": "PENDING",
+       "cost_eur": 1900
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "spend_by_unit",
+     "type": "bar",
+     "title": "Paid request cost by business unit",
+     "unit": "currency",
+     "x": "business_unit",
+     "y": [
+      "cost_eur"
+     ],
+     "series": "state",
+     "rows": [
+      {
+       "business_unit": "AZQORE",
+       "state": "APPROVED",
+       "cost_eur": 9000
+      },
+      {
+       "business_unit": "AZQORE",
+       "state": "REJECTED",
+       "cost_eur": 300
+      },
+      {
+       "business_unit": "AZQORE",
+       "state": "PENDING",
+       "cost_eur": 100
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "APPROVED",
+       "cost_eur": 8300
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "REJECTED",
+       "cost_eur": 0
+      },
+      {
+       "business_unit": "CACIB",
+       "state": "PENDING",
+       "cost_eur": 800
+      },
+      {
+       "business_unit": "CAA",
+       "state": "APPROVED",
+       "cost_eur": 7900
+      },
+      {
+       "business_unit": "CAA",
+       "state": "REJECTED",
+       "cost_eur": 1100
+      },
+      {
+       "business_unit": "CAA",
+       "state": "PENDING",
+       "cost_eur": 100
+      },
+      {
+       "business_unit": "LCL",
+       "state": "APPROVED",
+       "cost_eur": 5300
+      },
+      {
+       "business_unit": "LCL",
+       "state": "REJECTED",
+       "cost_eur": 1100
+      },
+      {
+       "business_unit": "LCL",
+       "state": "PENDING",
+       "cost_eur": 1000
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "APPROVED",
+       "cost_eur": 7500
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "REJECTED",
+       "cost_eur": 900
+      },
+      {
+       "business_unit": "CAPS",
+       "state": "PENDING",
+       "cost_eur": 800
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "APPROVED",
+       "cost_eur": 9000
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "REJECTED",
+       "cost_eur": 1100
+      },
+      {
+       "business_unit": "CAIWM",
+       "state": "PENDING",
+       "cost_eur": 600
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "requests_by_decision",
+     "type": "segmented",
+     "title": "Paid requests by decision",
+     "unit": "count",
+     "x": "decision",
+     "y": [
+      "requests"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "decision": "APPROVED",
+       "requests": 96
+      },
+      {
+       "decision": "REJECTED",
+       "requests": 13
+      },
+      {
+       "decision": "PENDING",
+       "requests": 9
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  },
+  "my_progress": {
+   "id": "my_progress",
+   "title": "My progress",
+   "dataAsOf": "2026-12-10",
+   "from": null,
+   "to": null,
+   "charts": [
+    {
+     "id": "my_headline",
+     "type": "kpi",
+     "title": "My training at a glance",
+     "unit": "count",
+     "x": "label",
+     "y": [
+      "value"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "label": "Obligations",
+       "value": 12
+      },
+      {
+       "label": "COMPLETED",
+       "value": 7
+      },
+      {
+       "label": "AT_RISK",
+       "value": 1
+      },
+      {
+       "label": "NON_COMPLIANT",
+       "value": 4
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "my_obligations_state",
+     "type": "segmented",
+     "title": "My obligations by state",
+     "unit": "count",
+     "x": "state",
+     "y": [
+      "obligations"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "state": "COMPLIANT",
+       "obligations": 7
+      },
+      {
+       "state": "AT_RISK",
+       "obligations": 1
+      },
+      {
+       "state": "NON_COMPLIANT",
+       "obligations": 4
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "my_deadlines",
+     "type": "column",
+     "title": "My open obligations by deadline month",
+     "unit": "count",
+     "x": "month",
+     "y": [
+      "obligations"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "month": "2026-10",
+       "obligations": 2
+      },
+      {
+       "month": "2026-11",
+       "obligations": 2
+      },
+      {
+       "month": "2026-12",
+       "obligations": 1
+      },
+      {
+       "month": "2027-02",
+       "obligations": 1
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "my_hours_by_month",
+     "type": "line",
+     "title": "My training hours by month",
+     "unit": "hours",
+     "x": "month",
+     "y": [
+      "hours"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "month": "2025-01",
+       "hours": 0.5
+      },
+      {
+       "month": "2025-02",
+       "hours": 0.25
+      },
+      {
+       "month": "2025-03",
+       "hours": 3.75
+      },
+      {
+       "month": "2025-04",
+       "hours": 1.25
+      },
+      {
+       "month": "2025-05",
+       "hours": 3.5
+      },
+      {
+       "month": "2025-06",
+       "hours": 1.5
+      },
+      {
+       "month": "2025-07",
+       "hours": 1.25
+      },
+      {
+       "month": "2025-08",
+       "hours": 3.75
+      },
+      {
+       "month": "2025-09",
+       "hours": 3.75
+      },
+      {
+       "month": "2025-10",
+       "hours": 5
+      },
+      {
+       "month": "2025-11",
+       "hours": 1.5
+      },
+      {
+       "month": "2025-12",
+       "hours": 5.5
+      },
+      {
+       "month": "2026-01",
+       "hours": 0.25
+      },
+      {
+       "month": "2026-02",
+       "hours": 4.25
+      },
+      {
+       "month": "2026-03",
+       "hours": 2.5
+      },
+      {
+       "month": "2026-04",
+       "hours": 4.75
+      },
+      {
+       "month": "2026-05",
+       "hours": 4
+      },
+      {
+       "month": "2026-06",
+       "hours": 4.75
+      },
+      {
+       "month": "2026-07",
+       "hours": 0.75
+      },
+      {
+       "month": "2026-08",
+       "hours": 5.5
+      },
+      {
+       "month": "2026-09",
+       "hours": 3
+      },
+      {
+       "month": "2026-10",
+       "hours": 5
+      },
+      {
+       "month": "2026-11",
+       "hours": 2.5
+      },
+      {
+       "month": "2026-12",
+       "hours": 5.25
+      }
+     ],
+     "truncated": false
+    },
+    {
+     "id": "my_hours_by_platform",
+     "type": "bar",
+     "title": "My training hours by platform",
+     "unit": "hours",
+     "x": "provider",
+     "y": [
+      "hours"
+     ],
+     "series": null,
+     "rows": [
+      {
+       "provider": "IFCAM",
+       "hours": 31.5
+      },
+      {
+       "provider": "LinkedIn",
+       "hours": 9.25
+      },
+      {
+       "provider": "Pluralsight",
+       "hours": 2.5
+      }
+     ],
+     "truncated": false
+    }
+   ]
+  }
+ }
+}

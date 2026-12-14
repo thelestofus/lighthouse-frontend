@@ -33,14 +33,21 @@ const SKILLS: Record<string, readonly [string, string]> = {
 }
 
 const TOOLS: Record<string, string> = {
+  review_certification_files: 'Compares uploaded certificates with registered details',
+  get_ifcam_sync: 'Reads IFCAM sync results and offers CSV downloads',
+  list_learning_paths: 'Lists learning paths and progress for people this role can see',
   list_views: 'Lists the analytics views with their columns',
   describe_view: 'Describes one analytics view: description and columns',
   run_sql: 'Runs one read-only SELECT over the analytics views',
   get_evidence: 'Fetches the rows of an analytics view by id',
   build_chart: 'Runs one read-only SELECT and turns the rows into a chart for the answer',
+  build_report: 'Builds a ready-made report of charts over the analytics views',
 }
 
 const ACTIONS: Record<string, string> = {
+  run_ifcam_sync: 'Runs an IFCAM synchronisation when explicitly requested',
+  create_path: 'Creates a learning path from active catalogue courses, when asked',
+  assign_path: 'Assigns an existing learning path to one person with a deadline, when asked',
   decide_request: 'Approves or rejects a request waiting for this role, when the person asks for it',
   decide_certification: 'Validates or rejects a certification, when the person asks for it',
   accept_recommendations: 'Accepts recommended courses, when the person asks for it',

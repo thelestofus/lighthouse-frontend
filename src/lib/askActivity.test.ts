@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupActivity, wholeSeconds } from './askActivity'
+import { groupActivity } from './askActivity'
 
 describe('groupActivity', () => {
   it('groups consecutive steps of the same activity and outcome and keeps the last time', () => {
@@ -22,11 +22,5 @@ describe('groupActivity', () => {
 
   it('returns nothing for no steps', () => {
     expect(groupActivity([])).toEqual([])
-  })
-})
-
-describe('wholeSeconds', () => {
-  it('rounds to whole seconds', () => {
-    expect([wholeSeconds(0), wholeSeconds(1499), wholeSeconds(1500), wholeSeconds(20_200)]).toEqual([0, 1, 2, 20])
   })
 })

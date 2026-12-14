@@ -29,3 +29,7 @@
 .logo {
   color: var(--color-logo);
 }
+
+.spark {
+  fill: var(--color-logo);
+}

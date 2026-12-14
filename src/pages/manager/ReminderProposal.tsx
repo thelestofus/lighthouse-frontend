@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button/Button'
 import { TextArea } from '../../components/Form/TextArea'
+import { Icon } from '../../components/Icon/Icon'
 import { Modal } from '../../components/Modal/Modal'
 import { useReminderSend } from '../../hooks/useReminderSend'
 import { useI18n } from '../../i18n/useI18n'
@@ -62,7 +63,13 @@ export function ReminderProposal({ draft }: { draft: ReminderDraft }) {
   return (
     <>
       <div className={styles.action}>
-        <b>{t('Remind these {0} people', draft.recipients.length)}</b>
+        <span className={styles.intro}>
+          <span className={styles.prepared}>
+            <Icon name="rocky" size={14} strokeWidth={1.5} />
+            {t('Prepared by Rocky · nothing is sent until you confirm')}
+          </span>
+          <b className={styles.title}>{t('Remind these {0} people', draft.recipients.length)}</b>
+        </span>
         <Button onClick={() => setOpen(true)}>{t('Review and send')}</Button>
       </div>
       <Modal

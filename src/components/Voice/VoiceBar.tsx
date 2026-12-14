@@ -59,7 +59,11 @@ export function VoiceBar({ voice }: { voice: Voice }) {
           <span className={cx(styles.label, off && styles.labelQuiet)}>{label}</span>
           {text !== '' && <span className={styles.text}>{text}</span>}
         </span>
-        <Tail phase={phase} hearing={voice.hearing} />
+        {voice.busy && !voice.talking ? (
+          <button type="button" className={cx(styles.close, 'quiet')} aria-label={t('Stop Rocky')} title={t('Stop Rocky')} onClick={voice.stop}>
+            <Icon name="stop" size={18} />
+          </button>
+        ) : <Tail phase={phase} hearing={voice.hearing} />}
         <span className={styles.actions}>
           <button type="button" className={cx(styles.action, 'quiet')} onClick={voice.openHelp}>
             <Icon name="question" size={16} strokeWidth={1.6} />

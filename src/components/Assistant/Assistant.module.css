@@ -9,40 +9,70 @@
   font-size: var(--font-18);
 }
 
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+}
+
 .scope {
   margin: 0;
   font-size: var(--font-14);
   color: var(--color-muted);
 }
 
-.trace {
-  font-size: var(--font-14);
+.traceToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--size-28);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-6);
+  background: none;
   color: var(--color-muted);
-  interpolate-size: allow-keywords;
-}
-
-.trace::details-content {
-  block-size: 0;
-  opacity: 0;
-  overflow: clip;
+  font-size: var(--font-14);
   transition:
-    block-size var(--dur-base) var(--ease-out),
-    opacity var(--dur-base) var(--ease-out),
-    content-visibility var(--dur-base) allow-discrete;
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-.trace[open]::details-content {
-  block-size: auto;
-  opacity: 1;
+.traceToggle:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
 }
 
-.summary {
-  cursor: pointer;
+.chevron {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.traceToggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.feedback {
+  margin-left: auto;
 }
 
 .traceList {
-  margin: var(--space-6) 0 0;
+  margin: calc(var(--space-8) * -1) 0 0;
   padding-left: var(--space-20);
+  font-size: var(--font-14);
+  color: var(--color-muted);
+  animation: trace-in var(--dur-base) var(--ease-out);
+}
+
+.traceList[hidden] {
+  display: none;
+}
+
+@keyframes trace-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .composer {

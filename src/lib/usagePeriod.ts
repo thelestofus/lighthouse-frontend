@@ -8,10 +8,14 @@ const MS_PER_DAY = 86_400_000
 
 export const MAX_USAGE_DAYS = 92
 
-export function periodRange(period: UsagePreset, today: string): UsageRange {
+export function lastDays(days: number, today: string): UsageRange {
   const start = new Date(`${today}T00:00:00Z`)
-  start.setUTCDate(start.getUTCDate() - (DAYS[period] - 1))
+  start.setUTCDate(start.getUTCDate() - (days - 1))
   return { from: start.toISOString().slice(0, 10), to: today }
+}
+
+export function periodRange(period: UsagePreset, today: string): UsageRange {
+  return lastDays(DAYS[period], today)
 }
 
 export function checkUsageRange(range: UsageRange, today: string): UsageRangeProblem | null {

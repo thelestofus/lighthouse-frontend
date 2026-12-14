@@ -37,6 +37,7 @@ function template(text: string, ...values: Value[]): Templated {
 function moduleOf(module: ApiPathModule): PathModule {
   return {
     number: module.number,
+    mandatory: module.mandatory,
     code: module.moduleId,
     courseId: module.courseId,
     title: module.title,

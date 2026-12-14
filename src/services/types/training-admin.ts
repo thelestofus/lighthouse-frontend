@@ -477,6 +477,7 @@ export interface CertificationReview {
   referenceDate: string
   reviewer: string
   certificate: CertificateRow
+  personId: string | null
   cost: number
   request?: CertificationRequestLink | null
   windowDays: number

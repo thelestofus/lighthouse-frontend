@@ -1,21 +1,29 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { CellLink, CellMuted, CellSub, DataTable, useTableState } from '../../components/DataTable'
 import type { Column, FilterControl } from '../../components/DataTable'
 import { Icon } from '../../components/Icon/Icon'
+import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
 import { Section } from '../../components/Layout/Section'
 import { Page } from '../../components/Page/Page'
+import { ReportsTab } from '../../components/Reports/ReportsTab'
 import { RequestSubject } from '../../components/Request/RequestSubject'
 import { TablePageSkeleton } from '../../components/Skeleton/Composed'
 import { StateBadge } from '../../components/StateBadge/StateBadge'
+import { Tabs } from '../../components/Tabs/Tabs'
 import { paths } from '../../app/paths'
 import { useFinanceApprovals } from '../../hooks/useFinanceApprovals'
 import { useI18n } from '../../i18n/useI18n'
 import { textSortValue } from '../../lib/sort'
+import type { ReportId } from '../../services/types/analytics'
 import type { FinanceApprovals, FinanceInbox, FinanceRow } from '../../services/types/finance'
 import styles from './Approvals.module.css'
+
+type ApprovalsTab = 'requests' | 'analytics'
+
+const REPORTS: readonly ReportId[] = ['finance_spend', 'requests_pipeline']
 
 function Stage({ name, count }: { name: string; count: string }) {
   return (
@@ -114,18 +122,31 @@ function useHeading(data: FinanceApprovals): string {
   return t('Nothing waits for Finance today. {0} paid requests were approved on {1}, {2} in total.', data.decidedApproved, dates[0] ?? '', total)
 }
 
-function ApprovalsContent({ data }: { data: FinanceApprovals }) {
+function RequestSections({ data }: { data: FinanceApprovals }) {
   const { t } = useI18n()
-  const heading = useHeading(data)
   return (
-    <>
-      <PageHeader title={t('Approvals')} subtitle={heading} />
+    <Stack gap={36}>
       <Section title={t('To decide')}>
         {data.pending.length > 0 ? <RequestsTable rows={data.pending} caption={t('Paid requests waiting for Finance')} /> : <InboxEmpty inbox={data.inbox} />}
       </Section>
       <Section title={t('Decided')} note={t('{0} paid requests with a Finance decision', data.rows.length)}>
         <RequestsTable rows={data.rows} caption={t('Paid requests decided by Finance')} />
       </Section>
+    </Stack>
+  )
+}
+
+function ApprovalsContent({ data }: { data: FinanceApprovals }) {
+  const { t } = useI18n()
+  const heading = useHeading(data)
+  const [tab, setTab] = useState<ApprovalsTab>('requests')
+  return (
+    <>
+      <PageHeader title={t('Approvals')} subtitle={heading} />
+      <Stack gap={24}>
+        <Tabs items={[{ key: 'requests', label: t('Requests') }, { key: 'analytics', label: t('Analytics') }]} active={tab} onSelect={(key) => setTab(key === 'analytics' ? 'analytics' : 'requests')} />
+        {tab === 'requests' ? <RequestSections data={data} /> : <ReportsTab ids={REPORTS} />}
+      </Stack>
     </>
   )
 }

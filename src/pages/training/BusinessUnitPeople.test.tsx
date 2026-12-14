@@ -10,6 +10,7 @@ const pages = (
   <Routes>
     <Route path="/training/business-units/:unitId" element={<BusinessUnitDetail />} />
     <Route path="/training/business-units/:unitId/people/:personId" element={<BusinessUnitPerson />} />
+    <Route path="/training/people/:personId" element={<BusinessUnitPerson />} />
   </Routes>
 )
 
@@ -47,7 +48,7 @@ describe('Business unit people', () => {
     expect(within(table).getByText('Developer Mainframe')).toBeInTheDocument()
     await user.click(link)
     expect(await screen.findByRole('heading', { level: 1, name: 'Adriana Esteves' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'LCL' })).toHaveAttribute('href', '/training/business-units/b7')
+    expect(screen.getAllByRole('link', { name: 'LCL' }).map((item) => item.getAttribute('href'))).toEqual(['/training/business-units/b7', '/training/business-units/b7'])
     expect(screen.getByText('9 mandatory trainings: 3 completed, 4 overdue, 1 At Risk, 1 Compliant')).toBeInTheDocument()
     expect(screen.getByText('Adriana Ramos')).toBeInTheDocument()
     expect(screen.getByText('FBI - BUS')).toBeInTheDocument()
@@ -61,6 +62,37 @@ describe('Business unit people', () => {
     await user.click(within(table).getAllByRole('button', { name: /Ethics/ })[0])
     const panel = await screen.findByRole('complementary', { name: 'Details' })
     expect(within(panel).getByRole('heading', { name: 'Where this deadline comes from' })).toBeInTheDocument()
+  })
+
+  it('links each overdue training to its course', async () => {
+    await renderWithProviders(pages, { role: 'Training', route: '/training/business-units/b7/people/adriana.esteves.00279' })
+    await screen.findByRole('heading', { level: 1, name: 'Adriana Esteves' })
+    const courses = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/training/catalogue/'))
+    expect(courses.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ["L'Ethique & Vous – Ethics & You", '/training/catalogue/C00012'],
+      ['Ethique professionnelle et déontologie / Ethics and professional conduct', '/training/catalogue/C00010'],
+      ['At the heart of the Societal Project', '/training/catalogue/C00013'],
+      ['Media update: From text-to-image to 3D and beyond', '/training/catalogue/C00055'],
+    ])
+  })
+
+  it('opens the course from where a deadline comes from', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(pages, { role: 'Training', route: '/training/business-units/b7/people/adriana.esteves.00279' })
+    const table = await screen.findByRole('table', { name: 'Mandatory trainings of Adriana Esteves' })
+    await user.click(within(table).getByRole('button', { name: "L'Ethique & Vous – Ethics & You" }))
+    const panel = await screen.findByRole('complementary', { name: 'Details' })
+    expect(within(panel).getByRole('link', { name: 'Open the course' })).toHaveAttribute('href', '/training/catalogue/C00012')
+  })
+
+  it('opens a person without the business unit in the address and goes back to their unit', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(pages, { role: 'Training', route: '/training/people/adriana.esteves.00279' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Adriana Esteves' })).toBeInTheDocument()
+    const units = screen.getAllByRole('link', { name: 'LCL' })
+    expect(units.map((item) => item.getAttribute('href'))).toEqual(['/training/business-units/LCL', '/training/business-units/LCL'])
+    await user.click(units[0] as HTMLElement)
+    expect(await screen.findByRole('table', { name: 'People of LCL' })).toBeInTheDocument()
   })
 
   it('shows the counts when the demo data has no obligations for the person', async () => {

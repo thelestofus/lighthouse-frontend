@@ -63,7 +63,7 @@ function seedAssignments(courses: MockCourse[]): MockAssignment[] {
   })
 }
 
-function teamNames(): Map<string, string> {
+export function teamNames(): Map<string, string> {
   const team = JSON.parse(fs.readFileSync(TEAM_FILE, 'utf8')) as { rows: { id: string; name: string }[] }
   return new Map(team.rows.map((row) => [row.id, row.name]))
 }

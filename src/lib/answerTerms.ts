@@ -25,6 +25,38 @@ export const TERMS: Record<string, { label: string; state?: StateKey }> = {
   OVERDUE: { label: 'Overdue' },
   DUE_SOON: { label: 'Due soon' },
   OPEN: { label: 'Not due yet' },
+  LINKEDIN_LEARNING: { label: 'LinkedIn Learning' },
+  PLURALSIGHT: { label: 'Pluralsight' },
+  SUPPLEMENTARY: { label: 'Supplementary activity' },
 }
+
+export const CHART_LABELS: ReadonlySet<string> = new Set([
+  'No stage',
+  'Paid',
+  'Free',
+  'Requests',
+  'People',
+  'Obligations',
+  'Courses',
+  'Self-enrol',
+  'No duration',
+  'With duration',
+  'Under 1 h',
+  '1 to 2 h',
+  '2 to 4 h',
+  '4 to 8 h',
+  '8 h or more',
+  'Role relevant',
+  'Not role relevant',
+  'Kept',
+  'Added',
+  'Removed',
+  'Field changes',
+  'Active',
+  'No type',
+  'No category',
+  'No provider',
+  'No name',
+])
 
 export const isTerm = (token: string): boolean => token in TERMS

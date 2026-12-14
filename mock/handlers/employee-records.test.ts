@@ -3,6 +3,7 @@ import type { Server } from 'node:http'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createMockServer } from '../server'
 import { createEmployeeRecordsRoutes } from './employee-records'
+import { EMPLOYEE_ID } from './learning-assignments'
 import type { LearningRequest } from './finance'
 
 let server: Server | null = null
@@ -30,6 +31,31 @@ function upload(base: string, fields: Record<string, string>, fileName: string |
 afterEach(async () => {
   await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()))
   server = null
+})
+
+describe('learning path routes', () => {
+  it('shares an edited path with the employee and preserves the first deadline on replay', async () => {
+    const base = await start()
+    const paths = base + '/api/learning/paths'
+    const [course] = await items(base, '/api/learning/catalog')
+    const modules = [{ courseId: course.id, mandatory: true }]
+    const send = (url: string, body: unknown, method = 'POST') =>
+      fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const created = await send(paths, { title: 'Starter', modules })
+    expect(created.status).toBe(201)
+    const { pathId, revision } = await created.json() as { pathId: string; revision: number }
+    const url = paths + '/' + pathId
+    const edited = await send(url, { title: 'Introduction', modules, revision }, 'PUT')
+    expect(edited.status).toBe(200)
+    const assignment = { personId: EMPLOYEE_ID, targetDate: '2099-12-01', revision }
+    expect((await send(url + '/assignments', assignment)).status).toBe(409)
+    assignment.revision = (await edited.json() as { revision: number }).revision
+    expect(await (await send(url + '/assignments', assignment)).json()).toMatchObject({ created: true })
+    const replay = await send(url + '/assignments', { ...assignment, targetDate: '2099-12-02' })
+    expect(await replay.json()).toMatchObject({ created: false, targetDate: assignment.targetDate })
+    const mine = await (await fetch(paths + '/mine')).json() as { pathId: string }[]
+    expect(mine.filter((item) => item.pathId === pathId)).toEqual([expect.objectContaining({ title: 'Introduction', dueOn: assignment.targetDate })])
+  })
 })
 
 describe('employee requests routes', () => {
