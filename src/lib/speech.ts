@@ -100,10 +100,18 @@ export function stopSpeaking(): void {
   if (speechSupported()) window.speechSynthesis.cancel()
 }
 
-export function spokenText(paragraphs: readonly string[], all: boolean): string {
-  const lines = paragraphs.filter((line) => !TABLE_LINE.test(line)).map((line) => line
-    .replace(/\[\[(?:chart|requests):[^\]]*\]\]/gi, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(MARKDOWN, '').trim()).filter((line) => line !== '')
-  return all ? lines.join(' ') : (lines[0] ?? '')
+export function spokenText(paragraphs: readonly string[], readAll: boolean): string {
+  return paragraphs.flatMap((paragraph) => paragraph.split('\n')).map((line) => {
+    if (TABLE_LINE.test(line)) {
+      if (!readAll || /^[\s|:-]+$/.test(line)) return ''
+      line = line.split('|').map((cell) => cell.trim()).filter(Boolean).join(', ') + '.'
+    }
+    if (!readAll && /^\s*#{1,6}\s/.test(line)) return ''
+    return line
+      .replace(/\[\[(?:chart|requests):[^\]]*\]\]/gi, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/https?:\/\/\S+/gi, '')
+      .replace(/^\s*[-+*]\s+/, '')
+      .replace(MARKDOWN, '').trim()
+  }).filter(Boolean).join(' ')
 }

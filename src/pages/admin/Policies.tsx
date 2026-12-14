@@ -33,6 +33,8 @@ const SKILLS: Record<string, readonly [string, string]> = {
 }
 
 const TOOLS: Record<string, string> = {
+  review_certification_files: 'Compares uploaded certificates with registered details',
+  get_ifcam_sync: 'Reads IFCAM sync results and offers CSV downloads',
   list_learning_paths: 'Lists learning paths and progress for people this role can see',
   list_views: 'Lists the analytics views with their columns',
   describe_view: 'Describes one analytics view: description and columns',
@@ -43,6 +45,7 @@ const TOOLS: Record<string, string> = {
 }
 
 const ACTIONS: Record<string, string> = {
+  run_ifcam_sync: 'Runs an IFCAM synchronisation when explicitly requested',
   create_path: 'Creates a learning path from active catalogue courses, when asked',
   assign_path: 'Assigns an existing learning path to one person with a deadline, when asked',
   decide_request: 'Approves or rejects a request waiting for this role, when the person asks for it',

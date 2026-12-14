@@ -13,6 +13,7 @@ import { AnswerFeedback } from './AnswerFeedback'
 import { AnswerContent } from './AnswerContent'
 import answerStyles from './AnswerContent.module.css'
 import { AskActivity } from './AskActivity'
+import { IfcamResult } from './IfcamResult'
 import { RequestDecisions } from './RequestDecisions'
 import styles from './AskConversation.module.css'
 
@@ -51,13 +52,14 @@ function Blocks({ reply, proposal }: { reply: AskReply; proposal?: Proposal }) {
   return (
     <>
       {proposal?.(reply)}
+      {reply.ifcamSync && <IfcamResult report={reply.ifcamSync} />}
       <OtherDecisions reply={reply} />
     </>
   )
 }
 
 function reportWorthy(reply: AskReply): boolean {
-  return reply.charts.length > 0 || answerBlocks(reply.paragraphs).some((block) => block.kind === 'table')
+  return !!reply.ifcamSync || reply.charts.length > 0 || answerBlocks(reply.paragraphs).some((block) => block.kind === 'table')
 }
 
 function ReportLink({ reply, report }: { reply: AskReply; report: string | null }) {
@@ -103,6 +105,7 @@ export interface TurnProps {
 export function Turn({ turn, conversationId, proposal, onRetry }: TurnProps) {
   const { t } = useI18n()
   const report = useReportPath(conversationId, turn.status === 'answered' ? turn.turnId : undefined)
+  const syncAttempt = turn.activity.steps.find((step) => step.activity === 'run_ifcam_sync' && step.outcome !== 'rejected')
   return (
     <div className={styles.turn}>
       <div className={styles.bubble}>{turn.question}</div>
@@ -121,12 +124,21 @@ export function Turn({ turn, conversationId, proposal, onRetry }: TurnProps) {
       {turn.status === 'failed' && (
         <div className={styles.failed}>
           <AskActivity log={turn.activity} phase="failed" />
-          <ProblemText problem={turn.problem} />
-          <div>
-            <Button kind="out" onClick={onRetry}>
-              {t('Try again')}
-            </Button>
-          </div>
+          {syncAttempt ? (
+            <p role="alert" className={styles.problem}>
+              {syncAttempt.outcome === 'success' ? t('IFCAM sync completed') : t('IFCAM sync unconfirmed')}
+              {' · '}{t('Check IFCAM history before starting another run.')}
+            </p>
+          ) : (
+            <>
+              <ProblemText problem={turn.problem} />
+              <div>
+                <Button kind="out" onClick={onRetry}>
+                  {t('Try again')}
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

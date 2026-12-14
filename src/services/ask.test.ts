@@ -31,6 +31,26 @@ afterEach(() => {
 })
 
 describe('askAssistant', () => {
+  it('streams a short narration independently of the visible draft only in spoken mode', async () => {
+    const speech = 'Two exceptions. One needs review.'
+    const events = [
+      { type: 'speech', text: 'Two exceptions. ' },
+      { type: 'speech', text: 'One needs review.' },
+      { type: 'delta', text: base.answer },
+      { type: 'answer', ...base, speech },
+    ]
+    fetchMock.mockResolvedValueOnce(new Response(events.map((event) => JSON.stringify(event)).join('\n'), {
+      headers: { 'Content-Type': 'application/x-ndjson' },
+    }))
+    const onDraft = vi.fn()
+    const onSpeech = vi.fn()
+    const result = await askAssistant('Summarize', null, vi.fn(), null, { id: 'r', signal: new AbortController().signal, onDraft, onSpeech })
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ question: 'Summarize', spoken: true })
+    expect(onSpeech.mock.calls.map(([text]) => text)).toEqual(['Two exceptions. ', speech, speech + ' '])
+    expect(onDraft).toHaveBeenCalledExactlyOnceWith({ paragraphs: base.answer.split('\n'), charts: [] })
+    expect(result.reply).toMatchObject({ speech, paragraphs: ['First line.', 'Second line.'] })
+  })
+
   it('sends the scenario id only when one is given', async () => {
     fetchMock.mockImplementation(async () => json(base))
     await askAssistant('How many?', null, () => undefined, 'copy-2')

@@ -47,7 +47,7 @@ export interface Voice {
   openHelp: () => void
   registerAssistant: (bridge: AssistantBridge) => () => void
   assistantDraft: (paragraphs: readonly string[]) => void
-  assistantAnswered: (paragraphs: readonly string[] | null) => void
+  assistantAnswered: (paragraphs: readonly string[] | null, speech?: string) => void
 }
 
 export const VoiceContext = createContext<Voice | null>(null)

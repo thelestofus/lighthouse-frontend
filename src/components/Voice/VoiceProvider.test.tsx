@@ -73,6 +73,26 @@ afterEach(() => {
 })
 
 describe('VoiceProvider', () => {
+  it('speaks the streamed briefing once and keeps the full reply for a local read-all command', async () => {
+    let resolve!: (value: unknown) => void
+    questions.askAssistant.mockImplementationOnce(() => new Promise((done) => { resolve = done }))
+    await renderWithProviders(
+      <VoiceProvider role="Training"><AssistantSessionProvider><Bar /></AssistantSessionProvider></VoiceProvider>,
+      { role: 'Training', lang: 'pt' },
+    )
+    await utter('Como foi a sincronização?')
+    const request = questions.askAssistant.mock.calls.at(-1)?.[4]
+    await act(async () => request.onSpeech('Uma exceção. '))
+    expect(spoken.lines.at(-1)).toBe('Uma exceção.')
+    await act(async () => resolve({ conversationId: 'c1', reply: { paragraphs: ['Resumo. Detalhe. Fim. Última linha.'], speech: 'Uma exceção.' } }))
+    expect(spoken.lines.filter((line) => line === 'Uma exceção.')).toHaveLength(1)
+    expect(spoken.lines).not.toContain('Detalhe.')
+    const calls = questions.askAssistant.mock.calls.length
+    await utter('Rocky, leia tudo')
+    expect(questions.askAssistant).toHaveBeenCalledTimes(calls)
+    expect(spoken.lines.slice(-4)).toEqual(['Resumo.', 'Detalhe.', 'Fim.', 'Última linha.'])
+  })
+
   it('sends what was said to the assistant and never opens or presses anything on the screen', async () => {
     const asked = vi.fn()
     const opened = vi.fn()
@@ -247,13 +267,18 @@ describe('VoiceProvider', () => {
     )
     await utter('Which requests are pending?')
     const request = questions.askAssistant.mock.calls.at(-1)?.[4]
-    request.onDraft({ paragraphs: ['Two requests. One'], charts: [] })
+    await act(async () => {
+      request.onDraft({ paragraphs: ['Full report. More'], charts: [] })
+      request.onSpeech('Two requests. One')
+    })
     await waitFor(() => expect(spoken.lines).toContain('Two requests.'))
+    expect(spoken.lines).not.toContain('Full report.')
     await user.keyboard('{Escape}')
     expect(request.signal.aborted).toBe(true)
     await act(async () => {
       request.onDraft({ paragraphs: ['Two requests. One was late. More'], charts: [] })
-      finish({ conversationId: 'c1', reply: { paragraphs: ['Two requests. One was late.'] } })
+      request.onSpeech('Two requests. One was late. More')
+      finish({ conversationId: 'c1', reply: { paragraphs: ['Full report. More details.'], speech: 'Two requests. One was late.' } })
     })
     expect(spoken.lines.filter((text) => text === 'Two requests.')).toHaveLength(1)
     expect(spoken.lines).not.toContain('One was late.')

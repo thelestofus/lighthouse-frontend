@@ -19,7 +19,7 @@ function advance(text: string, start: number, count: number) {
   return last ? last.index + last.segment.length : end
 }
 
-export function draftPlayback(render: (draft: AskDraft) => void, narrate?: (paragraphs: string[]) => void) {
+export function draftPlayback(render: (draft: AskDraft) => void) {
   const instant = prefersReducedMotion()
   let latest: AskDraft
   let text = ''
@@ -35,7 +35,6 @@ export function draftPlayback(render: (draft: AskDraft) => void, narrate?: (para
     frame = undefined
     const elapsed = previous ? Math.max(0, now - previous) : 16
     if (received) {
-      narrate?.(latest.paragraphs)
       text = latest.paragraphs.join('\n')
       deadline = now + BUFFER_MS
       received = false

@@ -2,6 +2,8 @@ import { prepareSpeech, speak, spokenText, stopSpeaking } from './speech'
 import type { VoiceLang } from './voiceCommands'
 
 const MAX_LENGTH = 600
+const BRIEF_WORDS = 40
+const BRIEF_SENTENCES = 3
 
 function sentences(text: string, final: boolean): string[] {
   const result: string[] = []
@@ -19,6 +21,17 @@ function sentences(text: string, final: boolean): string[] {
     rest = rest.slice(end).trimStart()
   }
   return result
+}
+
+function brief(lines: string[]): string[] {
+  let words = 0
+  const selected: string[] = []
+  for (const sentence of lines) {
+    words += sentence.split(/\s+/).length
+    if (words > BRIEF_WORDS || sentence.length >= MAX_LENGTH || selected.length === BRIEF_SENTENCES) break
+    selected.push(sentence)
+  }
+  return selected
 }
 
 export function answerSpeech(lang: VoiceLang, speaking: (text: string) => void, finished: () => void) {
@@ -55,11 +68,15 @@ export function answerSpeech(lang: VoiceLang, speaking: (text: string) => void, 
   }
 
   return {
-    update(paragraphs: readonly string[], final: boolean) {
+    update(paragraphs: readonly string[], final: boolean, readAll = false) {
       if (signal.aborted || complete) return
-      const text = spokenText(paragraphs, true)
+      const text = spokenText(paragraphs, readAll)
       const trailingSpace = /\s$/.test(paragraphs.join('\n'))
-      const next = sentences(text + (trailingSpace ? ' ' : ''), final)
+      const lines = sentences(text + (trailingSpace ? ' ' : ''), final)
+      const next = readAll ? lines : brief(lines)
+      if (final && !readAll && !next.length && paragraphs.length) {
+        next.push(lang === 'pt' ? 'Deixei os detalhes na tela.' : 'The details are on screen.')
+      }
       if (queue.slice(0, started).some((line, index) => line !== next[index])) {
         if (!final) return
         controller.abort()

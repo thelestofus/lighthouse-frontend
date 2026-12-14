@@ -1,3 +1,15 @@
+import type { IfcamSyncSummaryWire } from './compliance-api'
+
+export type SyncSnapshot = Pick<IfcamSyncSummaryWire, 'id' | 'createdAt' | 'referenceDate' | 'kept' | 'added' | 'removed' | 'modifiedRecords' | 'fieldChanges' | 'exceptions' | 'quarantined'>
+
+export interface IfcamSyncReport {
+  current: SyncSnapshot
+  previous: SyncSnapshot | null
+  executed: boolean
+  historyComplete: boolean
+  exceptionsByCode: Record<string, number> | null
+}
+
 export interface ApiEvidenceRef {
   label: string
   view: string
@@ -71,6 +83,8 @@ export interface ApiChart {
 }
 
 export interface ApiAssistantAnswer {
+  speech?: string
+  ifcamSync?: IfcamSyncReport
   investigationId: string
   mode: string
   answer: string
@@ -132,6 +146,8 @@ export interface AnswerChart {
 }
 
 export interface AskReply {
+  speech?: string
+  ifcamSync?: IfcamSyncReport
   paragraphs: string[]
   evidence: AskEvidence[]
   dataAsOf: string | null
@@ -147,7 +163,7 @@ export interface AskedReply {
   turnId: string | null
 }
 
-export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'build_chart' | 'build_report' | 'other'
+export type AskActivity = 'list_views' | 'describe_view' | 'run_sql' | 'build_chart' | 'build_report' | 'review_certification_files' | 'get_ifcam_sync' | 'run_ifcam_sync' | 'other'
 
 export type AskOutcome = 'success' | 'rejected' | 'failed'
 

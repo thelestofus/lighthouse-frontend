@@ -3,6 +3,7 @@ import { ASSISTANT } from '../../app/paths'
 import { AsyncContent } from '../../components/Async/AsyncContent'
 import { ErrorState } from '../../components/Async/ErrorState'
 import { AnswerContent } from '../../components/Assistant/AnswerContent'
+import { IfcamResult } from '../../components/Assistant/IfcamResult'
 import { BackLink } from '../../components/BackLink/BackLink'
 import { ButtonLink } from '../../components/Button/Button'
 import { PrintButton } from '../../components/Button/PrintButton'
@@ -57,6 +58,7 @@ function ReportBody({ report }: { report: ConversationReport }) {
       </p>
       <div className={styles.content}>
         <AnswerContent lines={turn.reply.paragraphs} charts={turn.reply.charts} />
+        {turn.reply.ifcamSync && <IfcamResult report={turn.reply.ifcamSync} />}
       </div>
     </article>
   )

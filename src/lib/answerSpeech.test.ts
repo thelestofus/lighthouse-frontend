@@ -5,6 +5,30 @@ import * as speech from './speech'
 afterEach(() => vi.restoreAllMocks())
 
 describe('answer narration', () => {
+  it('limits automatic narration to complete sentences and leaves visual details for read all', async () => {
+    const speak = vi.spyOn(speech, 'speak').mockResolvedValue(undefined)
+    vi.spyOn(speech, 'prepareSpeech').mockImplementation(() => undefined)
+    const answer = ['## Overview', 'Two overdue. One is urgent. Check today. More details.', '| Team | Due |', '|---|---|', '| Audit | 2 |', '[[chart:c1]]']
+    const finished = vi.fn()
+    answerSpeech('en', vi.fn(), finished).update(answer, true)
+    await vi.waitFor(() => expect(finished).toHaveBeenCalledOnce())
+    expect(speak.mock.calls.map(([text]) => text)).toEqual(['Two overdue.', 'One is urgent.', 'Check today.'])
+    speak.mockClear()
+    answerSpeech('en', vi.fn(), finished).update(answer, true, true)
+    await vi.waitFor(() => expect(finished).toHaveBeenCalledTimes(2))
+    expect(speak.mock.calls.map(([text]) => text)).toEqual(['Overview Two overdue.', 'One is urgent.', 'Check today.', 'More details.', 'Team, Due.', 'Audit, 2.'])
+  })
+
+  it('never begins a long list or cuts a number at the word limit', async () => {
+    const speak = vi.spyOn(speech, 'speak').mockResolvedValue(undefined)
+    vi.spyOn(speech, 'prepareSpeech').mockImplementation(() => undefined)
+    const done = vi.fn()
+    const narrator = answerSpeech('pt', vi.fn(), done)
+    narrator.update(['Há 3.500 cursos. ' + 'item '.repeat(39) + '1.000 euros.'], true)
+    await vi.waitFor(() => expect(done).toHaveBeenCalledOnce())
+    expect(speak.mock.calls.map(([text]) => text)).toEqual(['Há 3.500 cursos.'])
+  })
+
   it('waits for complete sentences, prepares the next one and never replays text on completion', async () => {
     let finish!: () => void
     const speak = vi.spyOn(speech, 'speak').mockResolvedValue(undefined)

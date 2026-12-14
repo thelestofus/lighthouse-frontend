@@ -6,7 +6,7 @@ import { useVoiceCapture } from '../../hooks/useVoiceCapture'
 import type { Utterance } from '../../hooks/useVoiceCapture'
 import { useI18n } from '../../i18n/useI18n'
 import { answerSpeech } from '../../lib/answerSpeech'
-import { prepareSpeech, speak, spokenText, stopSpeaking } from '../../lib/speech'
+import { prepareSpeech, speak, stopSpeaking } from '../../lib/speech'
 import { ACKNOWLEDGEMENTS, acknowledgementFor, addressed, fixedCommandOf, voiceLangOf } from '../../lib/voiceCommands'
 import type { FixedCommand, VoiceLang } from '../../lib/voiceCommands'
 import { echoesVocabulary, screenVocabulary } from '../../lib/voiceVocabulary'
@@ -115,7 +115,7 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
       turnOff: () => disable(),
       readAll: () => {
         silence()
-        narrate(lastAnswer.current, true)
+        narrate(lastAnswer.current, true, true)
       },
     }
     actions[command]()
@@ -233,13 +233,13 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
     return () => window.removeEventListener('pointerdown', resume)
   }, [capture])
 
-  const narrate = useCallback((paragraphs: readonly string[], final: boolean) => {
+  const narrate = useCallback((paragraphs: readonly string[], final: boolean, readAll = false) => {
     if (!voiceLang || talkingRef.current || paused.current) return
     narration.current ??= answerSpeech(voiceLang, (text) => show('speaking', text), () => {
       narration.current = null
       show('listening')
     })
-    narration.current.update(paragraphs, final)
+    narration.current.update(paragraphs, final, readAll)
   }, [show, voiceLang])
 
   const value = useMemo<Voice>(
@@ -277,16 +277,16 @@ export function VoiceProvider({ role, children }: { role: VoiceRole; children: R
       assistantDraft: (paragraphs) => {
         if (enabled && awaitingAnswer.current) narrate(paragraphs, false)
       },
-      assistantAnswered: (paragraphs) => {
+      assistantAnswered: (paragraphs, speech) => {
         if (!enabled || !awaitingAnswer.current) return
         awaitingAnswer.current = false
         if (paragraphs === null) {
           silence()
-          void say('missed', t('The assistant could not answer. Nothing was changed.'))
+          void say('missed', t('I couldn’t finish the answer. Check any requested changes before trying again.'))
           return
         }
         lastAnswer.current = paragraphs
-        narrate(paragraphs, true)
+        narrate(speech ? [speech] : paragraphs, true)
       },
     }),
     [enabled, status, capture.hearing, talking, changeTalking, interrupt, stop, helpOpen, setupOpen, disable, say, narrate, silence, t],

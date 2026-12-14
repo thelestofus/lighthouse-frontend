@@ -91,7 +91,7 @@ export function useAskAssistant(onAnswered: () => void) {
     const steps: AskProgress[] = []
     const playback = draftPlayback((draft) => {
       update(id, (turn) => turn.status === 'asking' ? { ...turn, draft } : turn)
-    }, spoken ? voice?.assistantDraft : undefined)
+    })
     signal.addEventListener('abort', playback.stop, { once: true })
     const finished = (): AskActivityLog => ({ steps: [...steps], durationMs: performance.now() - startedAt, startedAt })
     const progress = (step: AskProgress) => {
@@ -103,12 +103,17 @@ export function useAskAssistant(onAnswered: () => void) {
       await cancelling.current
       if (signal.aborted) return
       request.sent = true
-      const asked = await askAssistant(question, currentId.current, progress, askedScenarioId, { id: request.id, signal, onDraft: playback.push })
+      const asked = await askAssistant(question, currentId.current, progress, askedScenarioId, {
+        id: request.id, signal, onDraft: playback.push,
+        onSpeech: spoken ? (text) => {
+          if (!signal.aborted) voice?.assistantDraft([text])
+        } : undefined,
+      })
       if (signal.aborted) return
       setCancelFailed(false)
       remember(asked.conversationId)
       settle({ id, question, activity: finished(), status: 'answered', reply: asked.reply, ...(asked.turnId ? { turnId: asked.turnId } : {}) })
-      if (spoken) voice?.assistantAnswered(asked.reply.paragraphs)
+      if (spoken) voice?.assistantAnswered(asked.reply.paragraphs, asked.reply.speech)
       onAnswered()
     } catch (error) {
       if (signal.aborted) return

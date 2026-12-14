@@ -17,6 +17,9 @@ function useStepLabel() {
     run_sql: { success: t('Query finished'), rejected: t('Query refused'), failed: t('Query failed') },
     build_chart: { success: t('Chart built'), rejected: t('Chart refused'), failed: t('Chart failed') },
     build_report: { success: t('Report built'), rejected: t('Report refused'), failed: t('Report failed') },
+    review_certification_files: { success: t('File review finished'), rejected: t('File review refused'), failed: t('File review unavailable') },
+    get_ifcam_sync: { success: t('IFCAM history checked'), rejected: t('IFCAM history unavailable'), failed: t('IFCAM history unavailable') },
+    run_ifcam_sync: { success: t('IFCAM sync completed'), rejected: t('IFCAM sync refused'), failed: t('IFCAM sync unconfirmed') },
     other: { success: t('Step finished'), rejected: t('Step refused'), failed: t('Step failed') },
   }
   return (group: ActivityGroup) => labels[group.activity][group.outcome]

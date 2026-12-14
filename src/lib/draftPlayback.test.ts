@@ -4,21 +4,18 @@ import { draftPlayback } from './draftPlayback'
 afterEach(() => vi.useRealTimers())
 
 describe('draft playback', () => {
-  it('paces bursts across frames while sending the full text to speech immediately', () => {
+  it('paces visual bursts across frames without breaking Unicode characters', () => {
     vi.useFakeTimers()
     const text = 'Olá 🌊! '.repeat(16)
     const shown: string[] = []
-    const speak = vi.fn()
-    const playback = draftPlayback((draft) => shown.push(draft.paragraphs.join('\n')), speak)
+    const playback = draftPlayback((draft) => shown.push(draft.paragraphs.join('\n')))
     playback.push({ paragraphs: [text], charts: [] })
     vi.advanceTimersToNextFrame()
-    expect(speak).toHaveBeenCalledWith([text])
     expect(shown[0].length).toBeLessThan(text.length)
     vi.advanceTimersByTime(500)
     expect(shown.length).toBeGreaterThan(15)
     expect(shown.every((line) => text.startsWith(line) && !/[\uD800-\uDBFF]$/.test(line))).toBe(true)
     expect(shown.at(-1)).toBe(text)
-    expect(speak).toHaveBeenCalledOnce()
   })
 
   it('reveals complete chart markers and drops all pending frames when stopped', () => {
