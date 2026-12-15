@@ -5,6 +5,7 @@ import { ChartGrid } from '../Charts/ChartGrid'
 import { EmptyState } from '../EmptyState/EmptyState'
 import { Grid, Stack } from '../Layout/Blocks'
 import { Section } from '../Layout/Section'
+import { Presentation } from '../Presentation/Presentation'
 import { PeriodPresets } from '../Period/PeriodPresets'
 import { Skeleton, SkeletonBar, SkeletonBox } from '../Skeleton/Skeleton'
 import { useAnalyticsReports } from '../../hooks/useAnalyticsReports'
@@ -47,7 +48,7 @@ function ReportNote({ report }: { report: Report }) {
 function ReportSection({ report }: { report: Report }) {
   const { t } = useI18n()
   return (
-    <Section title={t(report.title)} note={<ReportNote report={report} />}>
+    <Section title={t(report.title)} note={<ReportNote report={report} />} actions={<Presentation report={report} />}>
       {report.charts.length === 0 ? <EmptyState title={t('No data for this period')} text={t('Try a longer period, or check again after the next data load.')} /> : <ChartGrid charts={report.charts} />}
     </Section>
   )

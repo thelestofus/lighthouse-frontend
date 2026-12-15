@@ -83,5 +83,17 @@ function FixtureAssistant() {
 export default function Assistant() {
   const { t } = useI18n()
   if (dataSource() !== 'api') return <FixtureAssistant />
-  return <LiveAssistantPage title={t('Ask about training requests')} placeholder={t('Ask about training requests')} suggestions={[t('How many requests wait for Training?'), t('Which business units send the most requests?')]} />
+  return (
+    <LiveAssistantPage
+      title={t('Ask about training requests')}
+      placeholder={t('Ask about training requests')}
+      suggestions={[t('How many requests wait for Training?'), t('Which business units send the most requests?')]}
+      presentations={[
+        { label: t('Quarterly compliance'), question: t('Create an executive presentation on compliance for the last completed quarter.') },
+        { label: t('CACIB managers'), question: t('Prepare five slides for the CACIB managers.') },
+        { label: t('Certifications in 60 days'), question: t('Prepare slides on certifications expiring in the next 60 days and the associated risks.') },
+        { label: t('30-day plan'), question: t('Create a presentation comparing all business units and propose a 30-day action plan.') },
+      ]}
+    />
+  )
 }

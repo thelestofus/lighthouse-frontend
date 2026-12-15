@@ -24,6 +24,7 @@ export interface LiveAskProps {
   title: string
   placeholder: string
   suggestions: readonly string[]
+  presentations?: readonly { label: string; question: string }[]
   proposal?: Proposal
 }
 
@@ -58,7 +59,7 @@ function ReopenBar({ onShow, onNew }: { onShow: () => void; onNew: () => void })
   )
 }
 
-export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskProps) {
+export function LiveAsk({ title, placeholder, suggestions, presentations, proposal }: LiveAskProps) {
   const { t } = useI18n()
   const { state } = useLocation()
   const conversations = useConversations()
@@ -125,6 +126,18 @@ export function LiveAsk({ title, placeholder, suggestions, proposal }: LiveAskPr
                   {next.map((question) => (
                     <Button key={question} kind="pill" onClick={() => void ask(question)}>
                       {question}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!opening && turns.length === 0 && presentations && (
+              <div>
+                <div className={styles.tryLabel}>{t('Create a presentation')}</div>
+                <div role="group" aria-label={t('Create a presentation')} className={styles.chips}>
+                  {presentations.map(({ label, question }) => (
+                    <Button key={label} kind="out" size="sm" title={question} onClick={() => void ask(question)}>
+                      <Icon name="board" />{label}
                     </Button>
                   ))}
                 </div>

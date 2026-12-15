@@ -11,6 +11,7 @@ import { renderWithProviders } from '../../test/render'
 import EmployeeAssistant from '../employee/Assistant'
 import FinanceAssistant from '../finance/Assistant'
 import ManagerAssistant from '../manager/Assistant'
+import TrainingAssistant from '../training/Assistant'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -719,5 +720,28 @@ describe('Request decisions in the assistant', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }))
     expect(posts(decisionsPath)).toHaveLength(0)
     expect(screen.getByRole('button', { name: 'Reject Ana Costa · Ethics' })).toBeEnabled()
+  })
+})
+
+describe('Training slide shortcuts', () => {
+  it.each([
+    ['Quarterly compliance', 'last completed quarter'],
+    ['CACIB managers', 'five slides'],
+    ['Certifications in 60 days', 'next 60 days'],
+    ['30-day plan', 'all business units'],
+  ])('submits the %s brief and opens slides without another question', async (label, phrase) => {
+    const user = userEvent.setup()
+    fetchMock.mockResolvedValueOnce(json({
+      ...answer, mode: 'model', answer: '# Training review\n## Evidence\nThree courses.\n## Risk\nOne deadline.\n## Priorities\nReview dates.\n## Plan\nFollow up.',
+      conversationId: 'c1', turnId: 't1',
+    }))
+    await renderWithProviders(<TrainingAssistant />, { role: 'Training' })
+    await user.click(await screen.findByRole('button', { name: label }))
+    await user.click(await screen.findByRole('button', { name: 'View slides' }))
+    const viewer = within(screen.getByRole('dialog', { name: 'Presentation' }))
+    expect(viewer.getByText('Slide 1 of 5')).toBeVisible()
+    const calls = posts('/api/learning/assistant/questions')
+    expect(calls).toHaveLength(1)
+    expect(JSON.parse(String(calls[0][1]?.body)).question).toContain(phrase)
   })
 })

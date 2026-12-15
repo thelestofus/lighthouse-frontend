@@ -10,6 +10,7 @@ import { PrintButton } from '../../components/Button/PrintButton'
 import { EmptyState } from '../../components/EmptyState/EmptyState'
 import { Stack } from '../../components/Layout/Blocks'
 import { PageHeader } from '../../components/Layout/PageHeader'
+import { Presentation } from '../../components/Presentation/Presentation'
 import { Page } from '../../components/Page/Page'
 import { PageHeaderSkeleton, TableSkeleton } from '../../components/Skeleton/Composed'
 import { Skeleton } from '../../components/Skeleton/Skeleton'
@@ -52,7 +53,7 @@ function ReportBody({ report }: { report: ConversationReport }) {
       <div className={styles.screenOnly}>
         <BackLink to={back}>{t('Back to the assistant')}</BackLink>
       </div>
-      <PageHeader title={report.title} subtitle={turn.question === report.title ? undefined : turn.question} actions={<div className={styles.screenOnly}><PrintButton /></div>} />
+      <PageHeader title={report.title} subtitle={turn.question === report.title ? undefined : turn.question} actions={<div className={styles.screenOnly}><Presentation reply={turn.reply} question={turn.question} /> <PrintButton /></div>} />
       <p className={styles.meta}>
         {dataDate} · {t('Asked on {0}', fmt.date(turn.askedAt))}
       </p>

@@ -7,6 +7,7 @@ import type { AskReply } from '../../services/types/ask'
 import { useSession } from '../../session/useSession'
 import { Button, ButtonLink } from '../Button/Button'
 import { Icon } from '../Icon/Icon'
+import { Presentation } from '../Presentation/Presentation'
 import { AIAnswer } from './AIAnswer'
 import assistantStyles from './Assistant.module.css'
 import { AnswerFeedback } from './AnswerFeedback'
@@ -75,14 +76,17 @@ function ReportLink({ reply, report }: { reply: AskReply; report: string | null 
   )
 }
 
-function Answer({ reply, proposal, report, feedback }: { reply: AskReply; proposal?: Proposal; report: string | null; feedback?: ReactNode }) {
+function Answer({ question, reply, proposal, report, feedback }: { question: string; reply: AskReply; proposal?: Proposal; report: string | null; feedback?: ReactNode }) {
   const { t, fmt } = useI18n()
   const trace = reply.evidence.map((item) => (item.sources.length > 0 ? t('{0} · {1} records', item.label, item.sources.length) : item.label))
   const scope = reply.dataAsOf ? t('Data as of {0}', fmt.date(reply.dataAsOf)) : t('Data date not available')
   const blocks = (
     <>
       <Blocks reply={reply} proposal={proposal} />
-      <ReportLink reply={reply} report={report} />
+      <div className={styles.chips}>
+        <ReportLink reply={reply} report={report} />
+        {(reportWorthy(reply) || reply.evidence.length > 0 || reply.paragraphs.length > 1) && <Presentation question={question} reply={reply} />}
+      </div>
     </>
   )
   return <AIAnswer paragraphs={[]} body={<AnswerContent lines={reply.paragraphs} decisions={reply.decisions} charts={reply.charts} />} blocks={blocks} trace={trace} scope={scope} feedback={feedback} />
@@ -118,7 +122,7 @@ export function Turn({ turn, conversationId, proposal, onRetry }: TurnProps) {
       {turn.status === 'answered' && (
         <>
           <AskActivity log={turn.activity} phase="done" />
-          <Answer reply={turn.reply} proposal={proposal} report={report} feedback={turn.turnId && !turn.stored ? <AnswerFeedback turnId={turn.turnId} /> : undefined} />
+          <Answer question={turn.question} reply={turn.reply} proposal={proposal} report={report} feedback={turn.turnId && !turn.stored ? <AnswerFeedback turnId={turn.turnId} /> : undefined} />
         </>
       )}
       {turn.status === 'failed' && (

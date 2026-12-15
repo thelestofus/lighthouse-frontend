@@ -315,3 +315,14 @@
     --scale-dialog: 1;
   }
 }
+
+:root {
+  --slide-ink: #1b3a4b;
+  --slide-muted: #506874;
+  --slide-paper: #ffffff;
+  --slide-stripe: #eef4f6;
+  --slide-accent: #007c89;
+  --slide-review: #00626d;
+  --slide-risk: #67243c;
+  --slide-warning: #a31d38;
+}
